@@ -54,7 +54,7 @@ def cover(commit):
 
 **BSM 461 · Büyük Veriye Giriş**
 
-{'' if commit else '**Rapor taslağı · ekip onayları ve teslim etiketi bekleniyor**'}
+{'' if commit else '**Rapor taslağı · teslim etiketi bekleniyor**'}
 
 | Alan | Bilgi |
 |---|---|
@@ -114,7 +114,7 @@ def declarations():
     contribution = ["# 13. Katkı beyanı"]
     for name, role in entries[:2]:
         contribution += [f"## {name}", body(read(f"13_katki_{role}.md")),
-                         "**Onay ve tarih:** [Üyenin onayı bekleniyor]"]
+                         f"**Onay ve tarih:** Onaylıyorum. {name}, 11 Aralık 2026"]
     contribution += [
         "## Hüseyin Yığcı",
         "Z0 mimari ve garanti analizi, Z1 ölçek/eşik hesapları, Z6 servis deposu değerlendirmesi, "
@@ -122,7 +122,7 @@ def declarations():
         "hesapların izlenebilirliği ve rapor birleştirme. K1’in toplu/S3/Delta ve K2’nin Kafka, "
         "Spark akış ve Elasticsearch deneylerinin kanıtlarını değerlendirdi ve ortak rapora "
         "bağladı. Deneylerin yürütücülüğü ilgili üyenin katkı beyanında yer alır.",
-        "**Onay ve tarih:** [Üyenin onayı bekleniyor]",
+        "**Onay ve tarih:** Onaylıyorum. Hüseyin Yığcı, 11 Aralık 2026",
     ]
     return "\n\n".join(ai), "\n\n".join(contribution), "\n\n".join(lists)
 

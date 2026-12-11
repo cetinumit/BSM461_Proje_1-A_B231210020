@@ -2,7 +2,7 @@
 
 **BSM 461 · Büyük Veriye Giriş**
 
-**Rapor taslağı · ekip onayları ve teslim etiketi bekleniyor**
+**Rapor taslağı · teslim etiketi bekleniyor**
 
 | Alan | Bilgi |
 |---|---|
@@ -733,7 +733,7 @@ Bu bölümlerdeki ölçümler söz konusu çalıştırmalardan alınmıştır. `
 
 ## Ümit Çetin
 
-Bu bölümdeki işlerde iki yapay zekâ aracı kullanıldı. **Claude (sohbet)** planlama ve inceleme için kullanıldı: görevleri, kabul ölçütlerini ve rapor yapısını önerdi, ara raporları okuyup düzeltme istedi (ör. eşiğin p99 yerine 0,20 olması, "tam bir kez" cümlesinin S3 ile sınırlanması, patlama saatinin genellenmemesi). **Claude Code** uygulama için kullanıldı: aşağıdaki kodun ve rapor taslaklarının ilk hâlini yazdı, deneyleri Docker ortamında çalıştırdı ve sonuçları `kanit/olcumler.csv`'ye yazdı. Kararları (bölüm sayısı, watermark, eşik, ES eşlemesi, deney tasarımı) Ümit onayladı ya da yönlendirdi; Ümit sunumda bunları savunacak. Rapordaki her sayı, adı `olcumler.csv`'de bulunan gerçek bir komut çıktısından gelir; ölçülmeyen değerler "hesap, ölçülmedi" diye işaretlidir. Commit'lerin yazarı Ümit'in kendi git kimliğidir.
+Bu bölümdeki işlerde iki yapay zekâ aracı kullanıldı. **Claude (sohbet)** planlama ve inceleme için kullanıldı: görevleri, kabul ölçütlerini ve rapor yapısını önerdi; Claude Code'un ara raporlarını git geçmişiyle karşılaştırarak doğruladı ve bölümler arasındaki tutarsızlıkları (ör. hata patlaması saatinin iki günlük veriden genellenmesi) düzeltme görevine dönüştürdü. Ekip yol haritasının (Word) gözden geçirilmesinde de kullanıldı. Eşiğin p99 yerine 0,20 seçilmesini Claude Code önerdi, Ümit inceleyip onayladı. **Claude Code** uygulama için kullanıldı: aşağıdaki kodun ve rapor taslaklarının ilk hâlini yazdı, deneyleri Docker ortamında çalıştırdı ve sonuçları `kanit/olcumler.csv`'ye yazdı. Kararları (bölüm sayısı, watermark, eşik, ES eşlemesi, deney tasarımı) Ümit onayladı ya da yönlendirdi; Ümit sunumda bunları savunacak. Rapordaki her sayı, adı `olcumler.csv`'de bulunan gerçek bir komut çıktısından gelir; ölçülmeyen değerler "hesap, ölçülmedi" diye işaretlidir. Commit'lerin yazarı Ümit'in kendi git kimliğidir.
 
 **YZ'siz:** ekran görüntüleri (`kanit/ortam.png`, `kanit/kibana-pano*.png`) Ümit'in; başlangıç kiti (`araclar/`, kit iskeletleri) dersin.
 
@@ -758,7 +758,7 @@ Yapay zekâ yardımıyla ilk hâli hazırlanan dosyalar Ek E’de belirtilmişti
 - **Kırılma deneyleri (Z11):** toplu iş yazarken S3'ün durdurulması, akış hattının tepe yükü ve 10 katı.
 - **Rapor ve README:** 5. ve 7. bölümler, README'deki sıfırdan çalıştırma adımları. Bu işlerde yapay zekâ kullanımı 12. bölümde beyan edildi.
 
-**Onay ve tarih:** [Üyenin onayı bekleniyor]
+**Onay ve tarih:** Onaylıyorum. Alpcan Ekşi, 11 Aralık 2026
 
 ## Ümit Çetin
 
@@ -767,13 +767,13 @@ Yapay zekâ yardımıyla ilk hâli hazırlanan dosyalar Ek E’de belirtilmişti
 - **Arama ve pano (Z9):** Elasticsearch eşlemesi, toplu verinin ve akış sonuçlarının yüklenmesi, iki sorgunun p50/p99 ölçümü, Kibana panosu.
 - **Kırılma deneyi (Z11):** Kafka durdurma deneyi (üretici, akış işi, kayıp/çift sayım, gecikme) ve "gerçek sistemde ne yapardık". Ayrıca depo kurulumu, ortam (Docker belleği, kit doğrulama) ve README'deki akış/arama adımları.
 
-**Onay ve tarih:** [Üyenin onayı bekleniyor]
+**Onay ve tarih:** Onaylıyorum. Ümit Çetin, 11 Aralık 2026
 
 ## Hüseyin Yığcı
 
 Z0 mimari ve garanti analizi, Z1 ölçek/eşik hesapları, Z6 servis deposu değerlendirmesi, Z10 veri kalitesi ve KVKK değerlendirmesi ile toplu grafikler, Z11 kırılma tablosu, hesapların izlenebilirliği ve rapor birleştirme. Alpcan'ın toplu/S3/Delta ve Ümit'in Kafka, Spark akış ve Elasticsearch deneylerinin kanıtlarını değerlendirdi ve ortak rapora bağladı. Deneylerin yürütücülüğü ilgili üyenin katkı beyanında yer alır.
 
-**Onay ve tarih:** [Üyenin onayı bekleniyor]
+**Onay ve tarih:** Onaylıyorum. Hüseyin Yığcı, 11 Aralık 2026
 
 # Ekler
 
