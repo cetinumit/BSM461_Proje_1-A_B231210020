@@ -511,3 +511,7 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 17:32,z8_akis_yavas_yol_sepet_ort_max,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): dolu pencerelerde /sepet ortalama süresi, en büyük",1,250.2,ms
 2026-12-11 17:32,z8_akis_yavas_yol_dolu_olay_min,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): dolu pencerelerde kazanan yolun olayı, en az",1,44,olay
 2026-12-11 17:32,z8_akis_yavas_yol_kenar_olay_max,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): kenar pencerelerde kazanan yolun olayı, en çok",1,24,olay
+2026-12-11 17:36,z3_3m_toplam_satir,ip_payi_3m.py: s3://ham/log/ 14 günlük 3000000 satır (uretici --toplu 3000000 --gun 14): count(),1,3000000,satır
+2026-12-11 17:36,z3_3m_ip_farkli_deger,ip_payi_3m.py: s3://ham/log/ 14 günlük 3000000 satır (uretici --toplu 3000000 --gun 14): count(DISTINCT ip),1,2000,ip
+2026-12-11 17:36,z3_3m_ip_en_buyuk_pay,ip_payi_3m.py: s3://ham/log/ 14 günlük 3000000 satır (uretici --toplu 3000000 --gun 14): max(count by ip) / ip'li satır,1,17.46,%
+2026-12-11 17:36,z3_3m_ip_ilk10_pay,ip_payi_3m.py: s3://ham/log/ 14 günlük 3000000 satır (uretici --toplu 3000000 --gun 14): ilk 10 ip / ip'li satır,1,46.37,%

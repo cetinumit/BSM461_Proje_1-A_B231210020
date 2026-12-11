@@ -1,10 +1,15 @@
 # Ek A — Akış hattı ve arama (Elasticsearch) ayrıntısı (8. ve 9b bölümleri için)
 
 > 8. bölümden taşınan ayrıntılar: ölçüm adları (köşeli parantez = `kanit/olcumler.csv`'deki satır), tam tablolar ve deney zaman çizelgeleri. Ham kanıtlar: `kanit/watermark-deneyi.md`, `kanit/yeniden-baslatma-deneyi.md`, `kanit/kirilma-deneyi-kafka.md`, `kanit/uyari-gosterimi.md`.
+>
+> **Koşu adları** (kanıt dosyalarının adları): **g10** ilk akış koşusu (kart koşulu, 12 dk) · **g12** Kafka durdurma deneyi ·
+> **w-kart / w-gec30 / w-gec30-10dk** geç veri (watermark) deneyi koşuları · **r1 / r2** yeniden başlatma deneyleri
+> (`kill -9` yığınlar arasında / yığın ortasında) · **es1** sonuçları Elasticsearch'e de yazan koşu ·
+> **uyari-demo / uyari-demo2** düşük eşikli uyarı gösterimi (0,10 / 0,05).
 
 ## A.1 Eşik ve canlı uyarı (8.1'e)
 
-**Eşik 0,20 (K17).** Toplu verideki 2.874 adet 5 dk pencerede 5xx oranı:
+**Eşik 0,20.** Toplu verideki 2.874 adet 5 dk pencerede 5xx oranı:
 - p50 0,0574 `[z8_esik_5xx_p50]`
 - p95 0,1045 `[z8_esik_5xx_p95]`
 - p99 0,7596 `[z8_esik_5xx_p99]`
@@ -33,7 +38,7 @@ r2 koşusunda da (gerçek eşik 0,20) 12:16–12:21 penceresi 2 olayla (oran 0,5
   - Üretimde her yazmada en yavaş ISR kopyasını beklemek.
   - Bu kitte ölçülebilir bir bedel yok: tek bölümde acks=all medyan 132.918,8 kayıt/s `[z8_kapasite_uretici_acks_all]`, acks=1 + idempotent kapalı 120.772,9 kayıt/s `[z8_kapasite_uretici_acks_1]`. Fark koşular arası oynamanın içinde. RF 1'de ISR tek kopya.
 - **Senaryomuz için doğru mu? Evet.**
-  - G12'de (Kafka 61 sn kapalı) üretici 7 bağlantı hatası verdi ama hiçbir mesajı kaybetmedi. Kafka dönünce kuyruğu gönderdi ve hiçbiri çift yazılmadı. Kafka'daki fazla mesaj (57) tam olarak üreticinin bilerek gönderdiği tekrar sayısı `[z8_g12_kafka_tekrar]`.
+  - Kafka durdurma deneyinde (g12, Kafka 61 sn kapalı) üretici 7 bağlantı hatası verdi ama hiçbir mesajı kaybetmedi. Kafka dönünce kuyruğu gönderdi ve hiçbiri çift yazılmadı. Kafka'daki fazla mesaj (57) tam olarak üreticinin bilerek gönderdiği tekrar sayısı `[z8_g12_kafka_tekrar]`.
   - Kartın kayıp sınırı %1 ve uyarının doğruluğu, birkaç ms'lik gecikmeden önemli.
 
 ## A.3 Watermark deneyi (8.4'e)
@@ -67,16 +72,16 @@ Kaynak: `[z8_<koşu>_kafka_gec_120sn_ustu]`, `[z8_<koşu>_spark_watermark_dusen_
 |---|---|---|
 | Üretici → Kafka | `acks=all` + idempotent üretici | Bölüm içinde yeniden denemede çift yazmaz (idempotent üretici). Üreticinin **bilerek** gönderdiği tekrarlar ayrı olaylardır. |
 | Kafka → Spark | Ofsetler checkpoint'te (`s3a://islenmis/_checkpoint/log/<deney>/`). Yeniden başlayınca son tamamlanmamış yığın aynı ofset aralığıyla yeniden işlenir | En az bir kez okuma |
-| Spark → S3 Parquet (`hata_orani`, `kirli`) | Dosya hedefinin commit günlüğü `_spark_metadata`: bir yığının dosyaları ancak günlüğe yazılınca görünür. Yeniden işlenen yığın ikinci kez eklenmez | Tam bir kez, okuyucu `_spark_metadata`'yı kullanırsa (r1, r2, G12 ile gösterildi) |
-| Spark → S3 `yavas_yol` (foreachBatch) | Her yığın `batch_id=N` klasörüne `overwrite`. Yeniden işlenince aynı klasörün üstüne yazılır | Tam bir kez (idempotent yazma; r1, r2, G12'de sabit pencerelerde kaçan 0, fazla 0) |
+| Spark → S3 Parquet (`hata_orani`, `kirli`) | Dosya hedefinin commit günlüğü `_spark_metadata`: bir yığının dosyaları ancak günlüğe yazılınca görünür. Yeniden işlenen yığın ikinci kez eklenmez | Tam bir kez, okuyucu `_spark_metadata`'yı kullanırsa (r1, r2, g12 ile gösterildi) |
+| Spark → S3 `yavas_yol` (foreachBatch) | Her yığın `batch_id=N` klasörüne `overwrite`. Yeniden işlenince aynı klasörün üstüne yazılır | Tam bir kez (idempotent yazma; r1, r2, g12'de sabit pencerelerde kaçan 0, fazla 0) |
 | Spark → Elasticsearch | `_id = deney\|pencere_baslangic` ile `_bulk index`, S3'ten ayrı bir sorgu ve ayrı checkpoint | Idempotent yazma (aynı `_id` aynı belgenin üstüne yazar), **deneyle doğrulanmadı**: yeniden başlatma deneyleri `--es` olmadan yapıldı |
 | Mantıksal tekrarlar | `dropDuplicatesWithinWatermark(8 alan)` | Watermark içinde gelen tekrar 1 kez sayılır |
 
 **Deneyle gösterdiklerimiz:**
-- **Kafka 61 sn durdu, iş çöktü ve yeniden başlatıldı (G12):** kayan pencerelerde beklenen 81.987 ↔ sayılan 81.987, en büyük fark 0 `[z8_g12_kayan_pencere_max_fark]`. Sabit pencerelerde kaçan 0 `[z8_g12_sabit_pencere_kacan]`.
+- **Kafka 61 sn durdu, iş çöktü ve yeniden başlatıldı (g12):** kayan pencerelerde beklenen 81.987 ↔ sayılan 81.987, en büyük fark 0 `[z8_g12_kayan_pencere_max_fark]`. Sabit pencerelerde kaçan 0 `[z8_g12_sabit_pencere_kacan]`.
 - **İş `kill -9` ile öldürüldü ve aynı checkpoint ile yeniden başlatıldı, yığınlar arasında (r1) ve yığın ortasında (r2):** kayıp 0, çift sayım 0, S3'te kayıtsız dosya 0. Bkz. A.5.
 
-**Ortak cümlemiz:** S3'teki pencere sonuçlarında tam bir kez gösterdik (r1, r2, G12 deneyleri); Elasticsearch dahil bütün hat için bu iddiayı kurmuyoruz — ES ile S3 ortak commit kullanmıyor.
+**Ortak cümlemiz:** S3'teki pencere sonuçlarında tam bir kez gösterdik (yeniden başlatma deneyleri r1, r2 ve Kafka durdurma deneyi); Elasticsearch dahil bütün hat için bu iddiayı kurmuyoruz — ES ile S3 ortak commit kullanmıyor.
 
 Spark yığınları yeniden **işliyor** (okuma en az bir kez), ama S3'e sonucu ikinci kez **yazmıyor**. ES'ye yazma ile S3'e yazma ayrı sorgularda, ayrı checkpoint'lerle yürüyor. Biri yazıp öteki yazmadan iş ölürse iki depo bir süre farklı olabilir. Bu yüzden iddiayı S3 ile sınırlıyoruz.
 
