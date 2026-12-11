@@ -1,10 +1,10 @@
 # 3. Mimari şema ve garanti tablosu (Z0)
 
-Sentetik üretici Python 3.12 ile iki kipte çalışır: tarih bölümlü JSONL ve IP boyutu S3'e yazılır; gerçek zamanlı örnekler Kafka'ya gönderilir. Spark 3.5.3 toplu hatta temizleme, tekilleştirme, JOIN ve özetleme; akışta olay zamanı pencereleri, watermark ve tekilleştirme yapar. SeaweedFS 4.48, Parquet, Delta Lake 3.2.1 ve checkpoint verilerini taşır. Elasticsearch 8.15.3, Python geçmiş olay yükleyicisi ve Spark akış özetlerini indeksler; Kibana 8.15.3 bunları görüntüler. Kafka 4.0.0 konusu 6 bölüm ve tek replika ile ölçülmüştür. 17 numaralı ok G17’de gerçekleştirilen Spark sonuç CSV’lerinin Python ile Elasticsearch’e yüklenmesidir; Delta doğrudan okunmaz.
+Sentetik üretici Python 3.12 ile iki kipte çalışır: tarih bölümlü JSONL ve IP boyutu S3'e yazılır; gerçek zamanlı örnekler Kafka'ya gönderilir. Spark 3.5.3 toplu hatta temizleme, tekilleştirme, JOIN ve özetleme; akışta olay zamanı pencereleri, watermark ve tekilleştirme yapar. SeaweedFS 4.48, Parquet, Delta Lake 3.2.1 ve checkpoint verilerini taşır. Elasticsearch 8.15.3, Python geçmiş olay yükleyicisi ve Spark akış özetlerini indeksler; Kibana 8.15.3 bunları görüntüler. Kafka 4.0.0 konusu 6 bölüm ve tek replika ile ölçülmüştür. Ayrıntılı şemada 17 numaralı ok, Spark sonuç CSV’lerinin Python ile Elasticsearch’e yüklenmesidir.
 
-![Şekil 3.1 — Güncel sistem omurgası](../analiz/k3/grafikler/mimari.png)
+![Şekil 3.1 — Sadeleştirilmiş laboratuvar mimarisi](../analiz/k3/grafikler/mimari_sade.png)
 
-**Şekil 3.1.** Laboratuvar mimarisi; 17 numaralı ok gerçekleşen toplu CSV aktarımı.
+**Şekil 3.1.** Toplu sonuçlar Spark çıktısı CSV’lerden Python yükleyiciyle Elasticsearch’e aktarılır. S3 ile akış işlemcisi arasındaki dönüş oku checkpoint okumayı gösterir. [Ayrıntılı şema](../analiz/k3/grafikler/mimari.png)
 
 **Tablo 3.1.** Ok bazında kopya, sıra ve ağ bölünmesi davranışı. Kopya dayanıklı bağımsız replika anlamındadır; aşağıda belirtilen tüm S3 çıktıları aynı yerel servis/volume üzerindedir.
 
