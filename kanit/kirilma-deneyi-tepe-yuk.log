@@ -1,0 +1,37 @@
+17:24:32 UTC  
+17:24:32 UTC  === DENEY: tepe-1x (hedef 1200 olay/s) 
+17:25:13 UTC  üretici başladı
+17:29:17 UTC  üretici bitti: 288000 olay, 244 sn
+17:32:49 UTC    ÖLÇÜM tepe_1x_gonderilen = 288000 olay
+17:32:49 UTC    ÖLÇÜM tepe_1x_gercek_hiz = 1180 olay/s
+17:32:49 UTC  akış işi çökmeden süresini tamamladı
+17:32:50 UTC    ÖLÇÜM tepe_1x_yigin_satir = 36074 satır
+17:32:50 UTC    ÖLÇÜM tepe_1x_yigin_orta = 8.0 sn
+17:32:50 UTC    ÖLÇÜM tepe_1x_yigin_max = 13.5 sn
+17:33:00 UTC    ÖLÇÜM tepe_1x_pencere_beklenen = 183334 olay
+17:33:00 UTC    ÖLÇÜM tepe_1x_pencere_max_fark = 0 olay
+17:33:00 UTC    ÖLÇÜM tepe_1x_cevap_max = 480.0 sn
+17:33:00 UTC  
+17:33:00 UTC  === DENEY: tepe-10x (hedef 12000 olay/s) 
+17:33:41 UTC  üretici başladı
+17:37:00 UTC  üretici bitti: 2160000 olay, 199 sn
+17:37:00 UTC    ÖLÇÜM tepe_10x_gonderilen = 2160000 olay
+17:37:00 UTC    ÖLÇÜM tepe_10x_gercek_hiz = 10854 olay/s
+17:37:00 UTC  AKIŞ İŞİ ÇÖKTÜ: java.lang.OutOfMemoryError: Java heap space
+17:37:00 UTC    ÖLÇÜM tepe_10x_cokme = 121 sn
+17:37:00 UTC    ÖLÇÜM tepe_10x_yigin_satir = 324637 satır
+17:37:01 UTC    ÖLÇÜM tepe_10x_yigin_orta = 8.6 sn
+17:37:01 UTC    ÖLÇÜM tepe_10x_yigin_max = 9.9 sn
+17:37:01 UTC  
+17:37:01 UTC  === DENEY: tepe-10x-rocksdb (hedef 12000 olay/s) --conf spark.sql.streaming.stateStore.providerClass=org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider
+17:37:41 UTC  üretici başladı
+17:41:01 UTC  üretici bitti: 2160000 olay, 200 sn
+17:45:07 UTC    ÖLÇÜM tepe_10x_rocksdb_gonderilen = 2160000 olay
+17:45:07 UTC    ÖLÇÜM tepe_10x_rocksdb_gercek_hiz = 10800 olay/s
+17:45:07 UTC  akış işi çökmeden süresini tamamladı
+17:45:08 UTC    ÖLÇÜM tepe_10x_rocksdb_yigin_satir = 324652 satır
+17:45:08 UTC    ÖLÇÜM tepe_10x_rocksdb_yigin_orta = 6.7 sn
+17:45:08 UTC    ÖLÇÜM tepe_10x_rocksdb_yigin_max = 9.2 sn
+17:45:19 UTC    ÖLÇÜM tepe_10x_rocksdb_pencere_beklenen =  olay
+17:45:19 UTC    ÖLÇÜM tepe_10x_rocksdb_pencere_max_fark =  olay
+17:45:19 UTC    ÖLÇÜM tepe_10x_rocksdb_cevap_max =  sn

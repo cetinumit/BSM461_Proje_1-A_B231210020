@@ -503,3 +503,25 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 16:24,z8_yavas_yol_ortanca,yavas_yol.py: 2.988.051 temiz satır / 14 gün; 13 yol kalıbının ortalamalarının ortancası,1,49.1,ms
 2026-12-11 16:24,z8_yavas_yol_1_pencere,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /sepet en yavaş olduğu 5 dk pencere (toplam 4032),1,3836,pencere
 2026-12-11 16:24,z8_yavas_yol_1_pencere_payi,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /sepet en yavaş olduğu pencere / 4032,1,95.1,%
+2026-12-11 17:32,z11_tepe_1x_gonderilen,kirilma_tepe_yuk.sh: üreticinin gönderdiği,1,288000,olay
+2026-12-11 17:32,z11_tepe_1x_gercek_hiz,kirilma_tepe_yuk.sh: gönderilen / üretici süresi,1,1180,olay/s
+2026-12-11 17:32,z11_tepe_1x_yigin_satir,kirilma_tepe_yuk.sh: en büyük yığın,1,36074,satır
+2026-12-11 17:32,z11_tepe_1x_yigin_orta,kirilma_tepe_yuk.sh: dolu yığınların ortanca süresi (tetik 30 sn),1,8.0,sn
+2026-12-11 17:32,z11_tepe_1x_yigin_max,kirilma_tepe_yuk.sh: dolu yığınların en uzunu (tetik 30 sn),1,13.5,sn
+2026-12-11 17:33,z11_tepe_1x_pencere_beklenen,kirilma_tepe_yuk.sh: yazılan kayan pencerelerde beklenen toplam,1,183334,olay
+2026-12-11 17:33,z11_tepe_1x_pencere_max_fark,kirilma_tepe_yuk.sh: yazılan kayan pencerelerde en büyük fark (0 = kayıp yok),1,0,olay
+2026-12-11 17:33,z11_tepe_1x_cevap_max,kirilma_tepe_yuk.sh: pencere başlangıcından yazılmasına en uzun süre,1,480.0,sn
+2026-12-11 17:37,z11_tepe_10x_gonderilen,kirilma_tepe_yuk.sh: üreticinin gönderdiği,1,2160000,olay
+2026-12-11 17:37,z11_tepe_10x_gercek_hiz,kirilma_tepe_yuk.sh: gönderilen / üretici süresi,1,10854,olay/s
+2026-12-11 17:37,z11_tepe_10x_cokme,kirilma_tepe_yuk.sh: üretici başladıktan akış işinin çökmesine kadar (OutOfMemoryError),1,121,sn
+2026-12-11 17:37,z11_tepe_10x_yigin_satir,kirilma_tepe_yuk.sh: en büyük yığın,1,324637,satır
+2026-12-11 17:37,z11_tepe_10x_yigin_orta,kirilma_tepe_yuk.sh: dolu yığınların ortanca süresi (tetik 30 sn),1,8.6,sn
+2026-12-11 17:37,z11_tepe_10x_yigin_max,kirilma_tepe_yuk.sh: dolu yığınların en uzunu (tetik 30 sn),1,9.9,sn
+2026-12-11 17:45,z11_tepe_10x_rocksdb_gonderilen,kirilma_tepe_yuk.sh: üreticinin gönderdiği,1,2160000,olay
+2026-12-11 17:45,z11_tepe_10x_rocksdb_gercek_hiz,kirilma_tepe_yuk.sh: gönderilen / üretici süresi,1,10800,olay/s
+2026-12-11 17:45,z11_tepe_10x_rocksdb_yigin_satir,kirilma_tepe_yuk.sh: en büyük yığın,1,324652,satır
+2026-12-11 17:45,z11_tepe_10x_rocksdb_yigin_orta,kirilma_tepe_yuk.sh: dolu yığınların ortanca süresi (tetik 30 sn),1,6.7,sn
+2026-12-11 17:45,z11_tepe_10x_rocksdb_yigin_max,kirilma_tepe_yuk.sh: dolu yığınların en uzunu (tetik 30 sn),1,9.2,sn
+2026-12-11 17:45,z11_tepe_10x_rocksdb_pencere_beklenen,kirilma_tepe_yuk.sh: yazılan kayan pencerelerde beklenen toplam,1,1073743,olay
+2026-12-11 17:45,z11_tepe_10x_rocksdb_pencere_max_fark,kirilma_tepe_yuk.sh: yazılan kayan pencerelerde en büyük fark (0 = kayıp yok),1,0,olay
+2026-12-11 17:45,z11_tepe_10x_rocksdb_cevap_max,kirilma_tepe_yuk.sh: pencere başlangıcından yazılmasına en uzun süre,1,480.0,sn
