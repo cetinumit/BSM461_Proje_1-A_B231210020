@@ -19,6 +19,7 @@ ap.add_argument("--deney", required=True)
 ap.add_argument("--konu", default="web-loglari")
 ap.add_argument("--gonderilen", type=int, default=None, help="üreticinin yazdığı '✓ toplam N olay'")
 ap.add_argument("--kaydet", action="store_true")
+ap.add_argument("--yalniz", default=None, help="--kaydet ile yalnızca bu ölçüm adlarını yaz (virgüllü), ör. önceki koşuda kaydedilenleri tekrarlamamak için")
 ap.add_argument("--ornek", default=None, help="örnek çıktı satırlarının yazılacağı dosya (/kit altına göre)")
 a = ap.parse_args()
 
@@ -100,17 +101,25 @@ olc("oran_5xx_max", "max(oran_5xx)", gs[6], "oran")
 
 # Kayan pencerelerde de karşılaştır (1 dk kayma → kesinti dakikasını içeren pencereler ayrı ayrı görünür)
 bek_kayan = (tekil.groupBy(F.window("olay_zamani", "5 minutes", "1 minute").start.alias("pencere_baslangic"))
-                  .agg(F.count("*").alias("beklenen")))
-kk = (h.select("pencere_baslangic", F.col("olay_sayisi").alias("sayilan"))
+                  .agg(F.count("*").alias("beklenen"),
+                       F.round(F.avg((F.col("durum") >= 500).cast("double")), 4).alias("beklenen_oran")))
+kk = (h.select("pencere_baslangic", F.col("olay_sayisi").alias("sayilan"), "oran_5xx", "uyari", "esik")
        .join(bek_kayan, "pencere_baslangic", "left").withColumn("fark", F.col("beklenen") - F.col("sayilan"))
        .orderBy("pencere_baslangic"))
 yaz("\n[Akış 1 — kayan pencereler: beklenen (Kafka) ↔ sayılan (akış)]")
 for r in kk.collect():
-    yaz(f"   {r['pencere_baslangic']}  beklenen {r['beklenen']}  sayılan {r['sayilan']}  fark {r['fark']}")
+    yaz(f"   {r['pencere_baslangic']}  beklenen {r['beklenen']}  sayılan {r['sayilan']}  fark {r['fark']}"
+        f"  ·  oran beklenen {r['beklenen_oran']}  akış {r['oran_5xx']}  uyarı {r['uyari']}")
 kt = kk.agg(F.sum("beklenen"), F.sum("sayilan"), F.max(F.abs("fark"))).first()
 olc("kayan_pencere_beklenen_toplam", "hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür)", kt[0], "olay")
 olc("kayan_pencere_sayilan_toplam", "hata_orani olay_sayisi toplamı", kt[1], "olay")
 olc("kayan_pencere_max_fark", "max |beklenen − sayılan| (pencere başına)", kt[2], "olay")
+ku = kk.agg(F.sum((F.col("uyari") & (F.col("beklenen_oran") <= F.col("esik"))).cast("int")),
+            F.sum((~F.col("uyari") & (F.col("beklenen_oran") > F.col("esik"))).cast("int")),
+            F.max(F.abs(F.col("beklenen_oran") - F.col("oran_5xx")))).first()
+olc("yanlis_uyari", "akış uyarı verdi ama Kafka'nın tamamına göre oran ≤ eşik (pencere)", ku[0], "pencere")
+olc("kacan_uyari", "Kafka'nın tamamına göre oran > eşik ama akış uyarı vermedi (pencere)", ku[1], "pencere")
+olc("oran_max_fark", "max |beklenen_oran − akış oran_5xx| (pencere başına)", ku[2], "oran")
 
 kirli_akis = spark.read.parquet(f"{TABAN}/kirli").count()
 olc("akis_kirli", "kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı)", kirli_akis, "satır")
@@ -147,8 +156,8 @@ if os.path.exists(gunluk):
 
 if a.kaydet:
     with open("/kit/kanit/olcumler.csv", "a", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerows(OLC)
-    print(f"✓ {len(OLC)} ölçüm kanit/olcumler.csv'ye eklendi")
+        csv.writer(f).writerows([r for r in OLC if not a.yalniz or r[1].split(f"z8_{a.deney}_")[1] in a.yalniz.split(",")])
+    print(f"✓ {len(OLC) if not a.yalniz else len(a.yalniz.split(','))} ölçüm kanit/olcumler.csv'ye eklendi")
 if a.ornek:
     with open(os.path.join("/kit", a.ornek), "w", encoding="utf-8") as f:
         f.write(f"# Akış deneyi {a.deney} — komut: docker compose exec spark spark-submit is/akis_ozet.py --deney {a.deney}"
