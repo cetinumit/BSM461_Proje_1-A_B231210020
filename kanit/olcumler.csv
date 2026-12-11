@@ -414,3 +414,28 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 12:45,z8_esik_gece_pencere_olay_min,kanit/esik-hesabi.txt: 2026-12-09 00:48–00:50 eşik aşan 3 pencerenin en az olay sayısı,1,52,olay
 2026-12-11 12:45,z8_esik_gece_pencere_olay_max,aynı 3 pencerenin en çok olay sayısı,1,59,olay
 2026-12-11 12:45,z8_g12_yeniden_islenen_yigin_satir,kanit/akis-ilerleme-g12.jsonl: yeniden başlatmadan sonra hata_orani/kirli batch 6 numInputRows,1,1503,satır
+2026-12-11 13:00,z10_ham_satir,toplu_is.py: ham JSON count() (3M satır / 14 gün),1,3000000,satır
+2026-12-11 13:00,z10_kirli_satir,toplu_is.py: en az bir alanı eksik/null → karantina (3M satır / 14 gün),1,6027,satır
+2026-12-11 13:00,z10_kirli_orani,toplu_is.py: kirli / ham (3M satır / 14 gün),1,0.201,%
+2026-12-11 13:00,z10_kirli_eksik_alan,toplu_is.py: ham metinde alan adı hiç yok (3M satır / 14 gün),1,3036,satır
+2026-12-11 13:00,z10_kirli_null_deger,toplu_is.py: ham metinde değer null (3M satır / 14 gün),1,2991,satır
+2026-12-11 13:00,z10_tekrar_satir,toplu_is.py: ham − kirli − temiz (3M satır / 14 gün),1,5922,satır
+2026-12-11 13:00,z10_temiz_satir,toplu_is.py: temiz Parquet count() (3M satır / 14 gün),1,2988051,satır
+2026-12-11 13:00,z5_temizle_yaz_suresi,toplu_is.py: oku → karantina → dedup → Parquet (3M satır / 14 gün),1,11.5,sn
+2026-12-11 13:00,z5_join_broadcast_sure,toplu_is.py: broadcast JOIN ortalaması; tek tek: 0.434 / 0.312 / 0.350 / 0.317 / 0.330 (3M satır / 14 gün),5,0.349,sn
+2026-12-11 13:00,z5_join_sort_merge_sure,toplu_is.py: sort_merge JOIN ortalaması; tek tek: 0.585 / 0.514 / 0.482 / 0.501 / 0.529 (3M satır / 14 gün),5,0.522,sn
+2026-12-11 13:14,z2_json_boyut,"bicim_olcum.py: s3a://ham/log/ toplamı, 14 dosya (3M satır / 14 gün)",1,540.0,MB
+2026-12-11 13:14,z2_parquet_snappy_boyut,"bicim_olcum.py: Parquet snappy, 14 dosya (3M satır / 14 gün)",1,53.1,MB
+2026-12-11 13:14,z2_json_parquet_snappy_oran,bicim_olcum.py: JSON boyutu / Parquet snappy boyutu (3M satır / 14 gün),1,10.16,kat
+2026-12-11 13:14,z2_parquet_zstd_boyut,"bicim_olcum.py: Parquet zstd, 14 dosya (3M satır / 14 gün)",1,39.0,MB
+2026-12-11 13:14,z2_json_parquet_zstd_oran,bicim_olcum.py: JSON boyutu / Parquet zstd boyutu (3M satır / 14 gün),1,13.86,kat
+2026-12-11 13:14,z2_parquet_gzip_boyut,"bicim_olcum.py: Parquet gzip, 14 dosya (3M satır / 14 gün)",1,38.7,MB
+2026-12-11 13:14,z2_json_parquet_gzip_oran,bicim_olcum.py: JSON boyutu / Parquet gzip boyutu (3M satır / 14 gün),1,13.97,kat
+2026-12-11 13:14,z2_sorgu_json_sure,"bicim_olcum.py: yola göre 5xx sayımı, json; tek tek: 0.634 / 0.596 / 0.581 / 0.617 / 0.540 (3M satır / 14 gün)",5,0.593,sn
+2026-12-11 13:14,z2_sorgu_snappy_sure,"bicim_olcum.py: yola göre 5xx sayımı, snappy; tek tek: 0.174 / 0.141 / 0.120 / 0.117 / 0.124 (3M satır / 14 gün)",5,0.135,sn
+2026-12-11 13:14,z2_sorgu_zstd_sure,"bicim_olcum.py: yola göre 5xx sayımı, zstd; tek tek: 0.130 / 0.118 / 0.112 / 0.094 / 0.094 (3M satır / 14 gün)",5,0.11,sn
+2026-12-11 13:14,z2_sorgu_gzip_sure,"bicim_olcum.py: yola göre 5xx sayımı, gzip; tek tek: 0.129 / 0.128 / 0.125 / 0.107 / 0.110 (3M satır / 14 gün)",5,0.12,sn
+2026-12-11 13:14,z2_tam_okuma_json_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, json; tek tek: 0.839 / 1.036 / 0.840 / 0.885 / 0.843 (3M satır / 14 gün)",5,0.889,sn
+2026-12-11 13:14,z2_tam_okuma_snappy_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, snappy; tek tek: 0.131 / 0.194 / 0.162 / 0.145 / 0.145 (3M satır / 14 gün)",5,0.155,sn
+2026-12-11 13:14,z2_tam_okuma_zstd_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, zstd; tek tek: 0.141 / 0.208 / 0.143 / 0.132 / 0.188 (3M satır / 14 gün)",5,0.162,sn
+2026-12-11 13:14,z2_tam_okuma_gzip_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, gzip; tek tek: 0.176 / 0.159 / 0.165 / 0.188 / 0.165 (3M satır / 14 gün)",5,0.17,sn
