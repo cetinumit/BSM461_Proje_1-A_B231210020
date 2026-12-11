@@ -634,6 +634,8 @@ Kaynak: `is/toplu_is.py`, `is/akis_log.py`, `is/es_yukle.py`, `kanit/olcumler.cs
 
 Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halkamız tek Kafka düğümü:** bir dakikalık kesinti akış hattını durdurdu ve 600 sn'lik cevap sınırımızı aştırdı. **En tehlikeli kırılmalarımız ise hata vermeyenler:** ikisinde sistem sessizce bekledi ya da eksik sonuç verdi.
 
+Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazılmasına kadar geçen en uzun süredir. Uyarının kullanıcının ekranına ulaşmasını ayrıca ölçmedik.
+
 **Tablo 11.1. Kırılma noktaları**
 
 | # | Kırılma noktası | Tetikleyen ne? | Belirtisi ne? | Ne yaparız? | Denendi mi? |
@@ -650,7 +652,7 @@ Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halk
 
 ### Deney 1: Kafka'yı durdurduk (`kanit/kirilma-deneyi-kafka.md`)
 
-- **Ne gördük?** Kafka 61 sn kapalı kaldı, toplam 88 sn erişilemedi. Akış işi 60 sn sonra çöktü, çöküşten 131 sn sonra elle başlattık. En kötü cevap süresi **690 sn** oldu, sınırımız 600 sn. Yazılan pencerelerde kayıp ve çift sayım **0**: üretici mesajları bellekte bekletti, Spark checkpoint'ten devam etti.
+- **Ne gördük?** Kafka 61 sn kapalı kaldı, toplam 88 sn erişilemedi. Akış işi 60 sn sonra çöktü, çöküşten 131 sn sonra elle başlattık. En uzun sonuç süresi **690 sn** oldu, sınırımız 600 sn. Yazılan pencerelerde kayıp ve çift sayım **0**: üretici mesajları bellekte bekletti, Spark checkpoint'ten devam etti.
 - **Neye bakınca gördük?** Üretici günlüğünde `Connection refused`, Spark günlüğünde `TimeoutException … 60000ms`.
 - **Gerçek sistemde ne yapardık?** Üç Kafka düğümü kurardık, biri ölünce diğerleri devam ederdi. Çöken işi insan beklemeden yeniden başlatan bir denetleyici eklerdik; 131 sn'lik bekleyişin sebebi buydu.
 
@@ -683,7 +685,7 @@ Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halk
 
 ### Deney 5: Akış işini öldürdük (`kanit/yeniden-baslatma-deneyi.md`)
 
-- **Ne gördük?** İki denemede iş 62 ve 63 sn kapalı kaldı. Yazılan pencerelerde kayıp ve çift sayım **0**. En kötü cevap 570 sn, sınırın içinde ama ucu ucuna.
+- **Ne gördük?** İki denemede iş 62 ve 63 sn kapalı kaldı. Yazılan pencerelerde kayıp ve çift sayım **0**. En uzun sonuç süresi 570 sn, sınırın içinde ama ucu ucuna.
 - **Neye bakınca gördük?** İlerleme günlüğüne: ikinci denemede yarım kalan 10 numaralı yığın aynı verilerle yeniden işlendi.
 - **Gerçek sistemde ne yapardık?** İşi bir küme yöneticisinde (ör. Kubernetes) otomatik yeniden başlatırdık.
 
@@ -695,7 +697,7 @@ Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halk
 ## 11.3 Ne öğrendik?
 
 1. **Hata mesajı beklemek yetmiyor.** Deney 2, 3 ve 4'te sistem şikâyet etmedi. Alarm yalnızca hataya değil; iş süresine, satır sayısına ve kayıp olaya da kurulmalı.
-2. **Checkpoint veriyi koruyor, zamanı korumuyor.** Kafka kesintisinde hiçbir olay kaybolmadı ama cevap sınırı aşıldı. Eksik olan, işi kendiliğinden yeniden başlatacak bir denetleyici.
+2. **Checkpoint veriyi koruyor, zamanı korumuyor.** Kafka kesintisinde yazılan pencerelerde olay kaybolmadı ama 600 sn sınırı aşıldı. Eksik olan, işi kendiliğinden yeniden başlatacak bir denetleyici.
 
 # 12. Yapay zekâ kullanım beyanı
 
@@ -709,12 +711,12 @@ Bu bölümdeki işlerde **Claude (sohbet)** ve **Claude Code** kullanıldı.
 
 - **Kurulum ve veri:** Docker ortamını kurdu, çıkan hataları giderdi, 3 milyon satırlık veriyi üretti.
 - **Kod:** Claude Code'un dosyaları doğrudan yazması yerine, neyin nerede olduğunu öğrenmek için kodları depoya kendisi ekledi.
-- **Deneyler:** Kayda geçen bütün K1 deneylerini kendi bilgisayarında çalıştırdı: toplu iş, biçim ve dosya düzeni ölçümleri, yarıda kesilen yazma, S3 durdurma. Toplu hattı ve biçim ölçümünü önce kaydetmeden denedi, sonuçlar beklenenle tutunca kaydetti.
+- **Deneyler:** Kayda geçen kendi bölümündeki bütün deneyleri kendi bilgisayarında çalıştırdı: toplu iş, biçim ve dosya düzeni ölçümleri, yarıda kesilen yazma, S3 durdurma. Toplu hattı ve biçim ölçümünü önce kaydetmeden denedi, sonuçlar beklenenle tutunca kaydetti.
 - **Kanıt:** Spark UI'da ilgili aşamayı bulup görev sürelerini gösteren ekran görüntülerini aldı.
 - **Karar:** Önerilen kararları inceleyip kabul etti, sunumda savunacak.
 - **Ekip:** Dal, commit ve main'e birleştirme işlerini yürüttü; bölümler arasındaki tutarsızlıkları ekip arkadaşlarına iletip düzeltilmelerini takip etti.
 
-Rapordaki K1 ölçümleri bu çalıştırmalardan gelir. `olcumler.csv`'deki `z5_ui_*`, `z5_s1_*`, `z5_s2_*`, `z5_genel_*`, `z5_patlama_*` ve `z5_normal_*` satırları, ekran görüntülerinden ve `analiz/sonuc_*.csv` dosyalarından Claude Code yardımıyla çıkarıldı.
+Rapordaki bu ölçümler bu çalıştırmalardan gelir. `olcumler.csv`'deki `z5_ui_*`, `z5_s1_*`, `z5_s2_*`, `z5_genel_*`, `z5_patlama_*` ve `z5_normal_*` satırları, ekran görüntülerinden ve `analiz/sonuc_*.csv` dosyalarından Claude Code yardımıyla çıkarıldı.
 
 ## Ümit Çetin
 
@@ -724,11 +726,11 @@ Bu bölümdeki işlerde iki yapay zekâ aracı kullanıldı. **Claude (sohbet)**
 
 ## Hüseyin Yığcı
 
-K3 çalışmalarında ChatGPT ve VS Code içindeki Codex, ödev yönergesinin yorumlanması, iş planı, kaynak kodu ve mevcut deney kanıtlarının incelenmesi, Z1/Z6/Z10/Z11 analiz taslakları, ayrı hesap CSV'si, Z0 şeması ve garanti tablosu, grafik betiği ve rapor taslaklarının hazırlanmasında kullanıldı. ChatGPT, teslim öncesi verilen proje ZIP'inin kopyası üzerinde çalıştı; grafikler mevcut Spark sonuç CSV'lerinden Python/Matplotlib ile üretildi ve sayım toplamları kontrol edildi. Yeni Docker/Spark/Kafka/ES deneyi çalıştırılmadı; deney ölçümleri ekip tarafından üretilmiş `kanit/olcumler.csv` ve kanıt dosyalarından alındı. Hesaplanmış değerler `kanit/hesaplar.csv` içinde ayrı tutuldu. Diğer ekip üyelerinin kaynak kodları ve ortak ölçüm dosyası değiştirilmedi.
+Bu çalışmalarda ChatGPT ve VS Code içindeki Codex, ödev yönergesinin yorumlanması, iş planı, kaynak kodu ve mevcut deney kanıtlarının incelenmesi, Z1/Z6/Z10/Z11 analiz taslakları, ayrı hesap CSV'si, Z0 şeması ve garanti tablosu, grafik betiği ve rapor taslaklarının hazırlanmasında kullanıldı. ChatGPT, teslim öncesi verilen proje ZIP'inin kopyası üzerinde çalıştı; grafikler mevcut Spark sonuç CSV'lerinden Python/Matplotlib ile üretildi ve sayım toplamları kontrol edildi. Yeni Docker/Spark/Kafka/ES deneyi çalıştırılmadı; deney ölçümleri ekip tarafından üretilmiş `kanit/olcumler.csv` ve kanıt dosyalarından alındı. Hesaplanmış değerler `kanit/hesaplar.csv` içinde ayrı tutuldu. Diğer ekip üyelerinin kaynak kodları ve ortak ölçüm dosyası değiştirilmedi.
 
-Ekip geri bildirimiyle ChatGPT, H01 sayfa atfını, gün-saat sonuç CSV’sindeki hata patlaması bulgusunu ve deney kanıtlarının kapsamını kontrol etti; Z1 darboğaz kararını, Z0/Z3 tutarlılık dilini ve Z11 kanıt açıklamalarını güncelledi. Yeni deney çalıştırılmadı. Bu beyan K3 çalışmasını kapsar.
+Ekip geri bildirimiyle ChatGPT, H01 sayfa atfını, gün-saat sonuç CSV’sindeki hata patlaması bulgusunu ve deney kanıtlarının kapsamını kontrol etti; Z1 darboğaz kararını, Z0/Z3 tutarlılık dilini ve Z11 kanıt açıklamalarını güncelledi. Yeni deney çalıştırılmadı. Bu beyan Hüseyin'in çalışmasını kapsar.
 
-Son güncellemede ChatGPT, ekipçe kaydedilen S3 kesinti ve G17 ES toplu yükleme kanıtlarını, gün-saat CSV’sini ve Bölüm 7.2’yi karşılaştırdı; K3 analiz ve rapor metinleri ile mimari şemayı güncelledi. Yeni Docker deneyi yapılmadı.
+Son güncellemede ChatGPT, ekipçe kaydedilen S3 kesinti ve Elasticsearch toplu yükleme kanıtlarını, gün-saat CSV’sini ve Bölüm 7.2’yi karşılaştırdı; analiz ve rapor metinleri ile mimari şemayı güncelledi. Yeni Docker deneyi yapılmadı.
 
 Yapay zekânın ilk hâlini yazdığı dosyaların listesi Ek E'dedir.
 
@@ -758,11 +760,13 @@ Son rapor hazırlığında Codex, yönerge, kaynak, CSV ve deney kanıtlarını 
 
 ## Hüseyin Yığcı
 
-Z0 mimari ve garanti analizi, Z1 ölçek/eşik hesapları, Z6 servis deposu değerlendirmesi, Z10 veri kalitesi ve KVKK değerlendirmesi ile toplu grafikler, Z11 kırılma tablosu, hesapların izlenebilirliği ve rapor birleştirme. K1’in toplu/S3/Delta ve K2’nin Kafka, Spark akış ve Elasticsearch deneylerinin kanıtlarını değerlendirdi ve ortak rapora bağladı. Deneylerin yürütücülüğü ilgili üyenin katkı beyanında yer alır.
+Z0 mimari ve garanti analizi, Z1 ölçek/eşik hesapları, Z6 servis deposu değerlendirmesi, Z10 veri kalitesi ve KVKK değerlendirmesi ile toplu grafikler, Z11 kırılma tablosu, hesapların izlenebilirliği ve rapor birleştirme. Alpcan'ın toplu/S3/Delta ve Ümit'in Kafka, Spark akış ve Elasticsearch deneylerinin kanıtlarını değerlendirdi ve ortak rapora bağladı. Deneylerin yürütücülüğü ilgili üyenin katkı beyanında yer alır.
 
 **Onay ve tarih:** [Üyenin onayı bekleniyor]
 
-# 14. Kaynakça
+# Ekler
+
+## Kaynakça
 
 1. Sümeyye Kaynak. *BSM 461 Büyük Veriye Giriş — Dönem Projesi: Ödev Yönergesi*, 2026–2027 Güz. Bölümler 3–10.
 2. BSM 461, *Hafta 1 Ders Notu* (H01-ders-notu.pdf), s. 11, §7. Tek makine eşik tablosu.
@@ -773,8 +777,6 @@ Z0 mimari ve garanti analizi, Z1 ölçek/eşik hesapları, Z6 servis deposu değ
 7. MongoDB. *Database Manual v7.0*: [Sharding](https://www.mongodb.com/docs/v7.0/sharding/) ve [Atomicity and Transactions](https://www.mongodb.com/docs/v7.0/core/write-operations-atomicity/).
 8. Apache Spark. [Spark 3.5.3 Structured Streaming Programming Guide](https://spark.apache.org/docs/3.5.3/structured-streaming-programming-guide.html).
 
-
-# 15. Ekler
 
 ## Ek A — Akış hattı ve arama (Elasticsearch) ayrıntısı (Bölüm 8 ve 9.2)
 

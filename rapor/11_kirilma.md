@@ -4,6 +4,8 @@
 
 Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halkamız tek Kafka düğümü:** bir dakikalık kesinti akış hattını durdurdu ve 600 sn'lik cevap sınırımızı aştırdı. **En tehlikeli kırılmalarımız ise hata vermeyenler:** ikisinde sistem sessizce bekledi ya da eksik sonuç verdi.
 
+Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazılmasına kadar geçen en uzun süredir. Uyarının kullanıcının ekranına ulaşmasını ayrıca ölçmedik.
+
 **Tablo 11.1. Kırılma noktaları**
 
 | # | Kırılma noktası | Tetikleyen ne? | Belirtisi ne? | Ne yaparız? | Denendi mi? |
@@ -20,7 +22,7 @@ Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halk
 
 ### Deney 1: Kafka'yı durdurduk (`kanit/kirilma-deneyi-kafka.md`)
 
-- **Ne gördük?** Kafka 61 sn kapalı kaldı, toplam 88 sn erişilemedi. Akış işi 60 sn sonra çöktü, çöküşten 131 sn sonra elle başlattık. En kötü cevap süresi **690 sn** oldu, sınırımız 600 sn. Yazılan pencerelerde kayıp ve çift sayım **0**: üretici mesajları bellekte bekletti, Spark checkpoint'ten devam etti.
+- **Ne gördük?** Kafka 61 sn kapalı kaldı, toplam 88 sn erişilemedi. Akış işi 60 sn sonra çöktü, çöküşten 131 sn sonra elle başlattık. En uzun sonuç süresi **690 sn** oldu, sınırımız 600 sn. Yazılan pencerelerde kayıp ve çift sayım **0**: üretici mesajları bellekte bekletti, Spark checkpoint'ten devam etti.
 - **Neye bakınca gördük?** Üretici günlüğünde `Connection refused`, Spark günlüğünde `TimeoutException … 60000ms`.
 - **Gerçek sistemde ne yapardık?** Üç Kafka düğümü kurardık, biri ölünce diğerleri devam ederdi. Çöken işi insan beklemeden yeniden başlatan bir denetleyici eklerdik; 131 sn'lik bekleyişin sebebi buydu.
 
@@ -53,7 +55,7 @@ Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halk
 
 ### Deney 5: Akış işini öldürdük (`kanit/yeniden-baslatma-deneyi.md`)
 
-- **Ne gördük?** İki denemede iş 62 ve 63 sn kapalı kaldı. Yazılan pencerelerde kayıp ve çift sayım **0**. En kötü cevap 570 sn, sınırın içinde ama ucu ucuna.
+- **Ne gördük?** İki denemede iş 62 ve 63 sn kapalı kaldı. Yazılan pencerelerde kayıp ve çift sayım **0**. En uzun sonuç süresi 570 sn, sınırın içinde ama ucu ucuna.
 - **Neye bakınca gördük?** İlerleme günlüğüne: ikinci denemede yarım kalan 10 numaralı yığın aynı verilerle yeniden işlendi.
 - **Gerçek sistemde ne yapardık?** İşi bir küme yöneticisinde (ör. Kubernetes) otomatik yeniden başlatırdık.
 
@@ -65,4 +67,4 @@ Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halk
 ## 11.3 Ne öğrendik?
 
 1. **Hata mesajı beklemek yetmiyor.** Deney 2, 3 ve 4'te sistem şikâyet etmedi. Alarm yalnızca hataya değil; iş süresine, satır sayısına ve kayıp olaya da kurulmalı.
-2. **Checkpoint veriyi koruyor, zamanı korumuyor.** Kafka kesintisinde hiçbir olay kaybolmadı ama cevap sınırı aşıldı. Eksik olan, işi kendiliğinden yeniden başlatacak bir denetleyici.
+2. **Checkpoint veriyi koruyor, zamanı korumuyor.** Kafka kesintisinde yazılan pencerelerde olay kaybolmadı ama 600 sn sınırı aşıldı. Eksik olan, işi kendiliğinden yeniden başlatacak bir denetleyici.

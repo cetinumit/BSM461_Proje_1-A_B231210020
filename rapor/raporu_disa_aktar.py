@@ -57,6 +57,11 @@ def parse(markdown_text, base):
     root = html.fragment_fromstring(rendered, create_parent="div")
     for node in root.xpath(".//script | .//iframe | .//object"):
         node.drop_tree()
+    for link in root.xpath(".//a[@href]"):            # yerel bağlantılar PDF'te açılmaz: teslim etiketindeki GitHub adresine çevir
+        href = link.get("href")
+        if not re.match(r"(https?:|mailto:|#)", href):
+            target = (base / href).resolve().relative_to(HERE.parent).as_posix()
+            link.set("href", f"https://github.com/cetinumit/BSM461_Proje_1-A_B231210020/blob/teslim/{target}")
     for img in root.xpath(".//img"):
         path = (base / img.get("src")).resolve()
         if not path.is_file() or path.suffix.lower() != ".png":
@@ -285,9 +290,9 @@ def main():
         parser.error("PDF ve DOCX için Git deposu dışında bir çıktı klasörü kullanın.")
     text = args.kaynak.read_text(encoding="utf-8")
     cover, content = text.split("# 2. Özet", 1)
-    main_text, appendix = content.split("# 15. Ekler", 1)
+    main_text, appendix = content.split("\n# Ekler", 1)
     parts = [parse(t, args.kaynak.resolve().parent)
-             for t in [cover, "# 2. Özet" + main_text, "# 15. Ekler" + appendix]]
+             for t in [cover, "# 2. Özet" + main_text, "# Ekler" + appendix]]
     output.mkdir(parents=True, exist_ok=True)
     name = BASE + ("_TASLAK" if "Rapor taslağı" in text else "")      # commit kimliği yazılınca asıl teslim adı
     docx = output / f"{name}.docx"

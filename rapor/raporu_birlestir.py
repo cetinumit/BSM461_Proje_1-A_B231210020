@@ -87,7 +87,11 @@ CODES = [(r"G12 Kafka kesintisinde", "Kafka durdurma deneyinde"), (r"\(G12\)", "
          (r"G12[’']de", "Kafka durdurma deneyinde"), (r"\bG12\b", "Kafka durdurma deneyi"),
          (r"G17 ile ", ""), (r"G17 günün", "Günün"), (r"G17, Spark", "Spark"), (r"Normal G10 akışında", "Normal akış koşusunda"),
          (r"G10[’']da", "Normal akış koşusunda"), (r"K1'in Z4/Z7 kararı", "bkz. 5. bölüm"),
-         (r"\(K1'in `analiz", "(`analiz"), (r" ?\(K1[367]\)", ""), (r", K1[38]\)", ")"), (r", K13", "")]
+         (r"\(K1'in `analiz", "(`analiz"), (r" ?\(K1[367]\)", ""), (r", K1[38]\)", ")"), (r", K13", ""),
+         (r"bütün K1 deneylerini", "kendi bölümündeki bütün deneyleri"), (r"Rapordaki K1 ölçümleri", "Rapordaki bu ölçümler"),
+         (r"K3 çalışmalarında", "Bu çalışmalarda"), (r"kanıtlarını, gün-saat", "kanıtlarını, gün-saat"), (r"G17 ES toplu", "Elasticsearch toplu"),
+         (r"K3 analiz ve", "analiz ve"), (r"K3 çalışmasını kapsar", "Hüseyin'in çalışmasını kapsar"),
+         (r"K1[’']in toplu", "Alpcan'ın toplu"), (r"K2[’']nin Kafka", "Ümit'in Kafka")]
 
 
 def plain_codes(text):
@@ -130,7 +134,7 @@ def declarations():
     return "\n\n".join(ai), "\n\n".join(contribution), "\n\n".join(lists)
 
 
-REFERENCES = """# 14. Kaynakça
+REFERENCES = """## Kaynakça
 
 1. Sümeyye Kaynak. *BSM 461 Büyük Veriye Giriş — Dönem Projesi: Ödev Yönergesi*, 2026–2027 Güz. Bölümler 3–10.
 2. BSM 461, *Hafta 1 Ders Notu* (H01-ders-notu.pdf), s. 11, §7. Tek makine eşik tablosu.
@@ -229,7 +233,9 @@ def integrate(commit=None):
                            "İki günlük erken S3 örneği (`ham/log/`, 200.000 ham satır)"))
     appendix_a = re.sub(r"(?m)^# ", "## ", appendix_a, count=1)
     environment = (HERE.parent / "kanit/ortam.txt").read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
-    appendix = f"""# 15. Ekler
+    appendix = f"""# Ekler
+
+{REFERENCES}
 
 {appendix_a}
 
@@ -271,7 +277,7 @@ IP boyut tablosunda ülke ve kurum türü bulunur. [Tam veri sözlüğü ve kusu
     first = [cover(commit), summary, architecture, read("04_olcek.md"), read("05_depolama.md"),
              read("06_bolumleme.md").replace("(K16)", "(Kafka bölüm sayısı analizi)"),
              batch, streaming, chapter9, read("10_veri_kalitesi.md"),
-             failure, ai, contribution, REFERENCES]
+             failure, ai, contribution]      # katkı beyanı ana raporun son sayfası olsun; kaynakça eklerin başında
     text = "\n\n".join(first) + "\n\n" + appendix
     text = re.sub(r"(?m)^>[^\n]*(?:Taslak \(K2\)|birleşecek)[^\n]*\n", "", text)
     return re.sub(r"(?m)^# 9b\.", "# 9.2.", layout(plain_codes(text)))
@@ -287,7 +293,7 @@ def main():
     destination = HERE / "teslim_taslagi.md"
     destination.write_bytes(text.encode("utf-8"))
     cleaner = re.compile(r"<[^>]+>")
-    main_text = text.split("# 15. Ekler", 1)[0]
+    main_text = text.split("\n# Ekler", 1)[0]
     words = [len(re.findall(r"\b\w+(?:[.’-]\w+)*\b",
                            cleaner.sub(" ", Markdown(extensions=["tables", "fenced_code"]).convert(section))))
              for section in (main_text, text)]
