@@ -1,0 +1,146 @@
+# 8. Akış hattı (Z8)
+
+> Taslak (K2). Bütün sayılar `kanit/olcumler.csv`'den. Köşeli parantez = ölçüm adı.
+> Kod: `is/akis_log.py` (akış işi), `is/akis_ozet.py` (ölçüm), `analiz/akis_deneyi.sh` (deney çalıştırıcı),
+> `analiz/kirilma_kafka.sh` (Kafka durdurma). Deney kanıtları: `kanit/watermark-deneyi.md`,
+> `kanit/yeniden-baslatma-deneyi.md`, `kanit/kirilma-deneyi-kafka.md`.
+
+## 8.1 İki akış sorusu ve hattın biçimi
+
+**Şekil 8.1 — Akış hattı**
+
+```
+uretici.py ──(anahtar=ip, acks=all, idempotent)──► Kafka "web-loglari" (6 bölüm, RF 1)
+                                                         │  startingOffsets=earliest, tetik 30 sn
+                                                         ▼
+                                   Spark Structured Streaming (is/akis_log.py)
+                    JSON çöz → kirli mi? ──evet──► kirli/        (Parquet, eksik alan / boş değer)
+                                     │hayır
+                    watermark 2 dk + dropDuplicatesWithinWatermark(8 alan)
+                       ├── Akış 1: kayan pencere 5 dk / 1 dk → 5xx oranı, uyarı = oran > 0,20 → hata_orani/  (Parquet hedefi)
+                       │                                                                       └► Elasticsearch akis-5xx (--es)
+                       └── Akış 2: sabit pencere 5 dk × yol kalıbı → ort. süre, en yavaş yol → yavas_yol/batch_id=N (foreachBatch)
+                                                                                                └► Elasticsearch akis-yavas-yol (--es)
+```
+
+| Soru | Pencere | Çıktı | Neden bu pencere |
+|---|---|---|---|
+| **Akış 1:** Son 5 dakikada 5xx oranı eşiği aştı mı? | **Kayan**, 5 dk, 1 dk kayma | `hata_orani` (pencere, olay sayısı, 5xx sayısı, oran, uyarı) | "Son 5 dakika" her dakika yeniden sorulan bir soru. Sabit 5 dk pencere bir patlamayı iki pencereye bölüp ikisinde de eşiğin altında gösterebilir. Kayan pencere bir patlamayı içeren ilk pencereyi en geç 1 dk sonra kapatır. |
+| **Akış 2:** Pencerede ortalama yanıt süresi en yüksek yol? | **Sabit**, 5 dk | `yol_ortalama` (her yol kalıbı) + `yavas_yol` (pencerenin en yavaşı) | Soru "hangi yol", bir sıralama. Örtüşen pencereler aynı yavaşlığı 5 kez raporlar. Sabit pencere her dönemi bir kez verir. |
+
+**Akış 2'de yol kalıbı (K18).** `/urun/123` → `/urun/{n}`. Ham yolda tek isteği olan bir ürün sayfası pencerenin "en yavaşı" olurdu. Soru, hangi sayfa **türünün** yavaşladığı.
+
+**Eşik 0,20 (K17).** Toplu verideki 2.874 adet 5 dk pencerede 5xx oranı:
+- p50 0,0574 `[z8_esik_5xx_p50]`
+- p95 0,1045 `[z8_esik_5xx_p95]`
+- p99 0,7596 `[z8_esik_5xx_p99]`
+
+**p99 eşik olamaz.** Her gün 05:00–05:20 UTC'deki büyük patlama pencerelerin %1'inden fazlasını kaplıyor, bu yüzden p99 patlamanın **içine** düşüyor. p99'u eşik almak, patlamanın büyük kısmında uyarı vermemek demek. 0,20 ≈ 2 × p95: bu eşiği aşan 51 pencerenin 48'i büyük patlama `[z8_esik_asan_pencere]`. Kalan 3'ü 12-09 gecesi düşük hacimli (52–59 olay) tek bir dönem. Bu yüzden gerçek sistemde uyarıya "pencerede en az N olay" koşulu eklenmeli.
+
+**Uyarı canlı akışta da çalıştı (es1, gerçek eşik 0,20).**
+- 12:06–12:11 penceresi: 281 olay `[z8_es1_uyari_penceresi_olay]`, oran 0,2456 `[z8_es1_uyari_penceresi_oran]`. Kafka'nın tamamından hesaplanan oran da aynı, yani yanlış uyarı değil `[z8_es1_yanlis_uyari]`.
+- Ama bu, üretici yeni başlarken oluşan düşük hacimli bir kenar pencere. Yukarıdaki "en az N olay" ihtiyacını canlı akışta da gösteriyor.
+- Günlük büyük patlama 05:00–05:20 UTC'de olduğu için gerçek eşiğin patlamada çalıştığını canlı göstermek bugün mümkün değil. Uyarı yolunun çalıştığını gösteren düşük eşikli koşu `kanit/uyari-gosterimi.md`'de, **gösterim amaçlı** ve buradaki sonuçlarla karıştırılmamalı.
+
+## 8.2 Konu tasarımı ve sıralama garantisi
+
+Bölüm sayısı (6) ve anahtar (`ip`) 6.2'de gerekçelendirildi. Kısaca: kapasite için 1 bölüm yeterdi, 6 paralellik ile dengesizlik arasındaki ödünleşimden geliyor.
+
+**Sıralama garantisi:**
+- **Geçerli olduğu yer:** Aynı `ip`'nin olayları aynı bölümde, gönderildiği sırada. Idempotent üretici yeniden denemede bile bu sırayı korur.
+- **Geçerli olmadığı yer:**
+  - Farklı IP'lerin olayları arasında.
+  - Bölüm sayısı değişirse aynı IP için de (eşleme değişir).
+  - **Olay zamanına göre hiçbir yerde.** Geç olay Kafka'ya sonra yazılır.
+
+Sorularımız sıraya dayanmıyor. İkisi de olay zamanı penceresinde toplama yapıyor, bu yüzden sıralama yerine watermark gerekiyor.
+
+## 8.3 Üretici ayarları: acks=all + idempotent
+
+- **Ne sağlıyor:**
+  - `acks=all`: lider, mesajı bütün eşzamanlı kopyalar (ISR) yazmadan onaylamaz.
+  - `enable.idempotence=true`: yeniden denenen bir mesaj bölümde ikinci kez yazılmaz ve bölüm içi sıra korunur.
+- **Bedeli:**
+  - Üretimde her yazmada en yavaş ISR kopyasını beklemek.
+  - Bu kitte ölçülebilir bir bedel yok: tek bölümde acks=all medyan 132.918,8 kayıt/s `[z8_kapasite_uretici_acks_all]`, acks=1 + idempotent kapalı 120.772,9 kayıt/s `[z8_kapasite_uretici_acks_1]`. Fark koşular arası oynamanın içinde. RF 1'de ISR tek kopya.
+- **Senaryomuz için doğru mu? Evet.**
+  - G12'de (Kafka 61 sn kapalı) üretici 7 bağlantı hatası verdi ama hiçbir mesajı kaybetmedi. Kafka dönünce kuyruğu gönderdi ve hiçbiri çift yazılmadı. Kafka'daki fazla mesaj (57) tam olarak üreticinin bilerek gönderdiği tekrar sayısı `[z8_g12_kafka_tekrar]`.
+  - Kartın kayıp sınırı %1 ve uyarının doğruluğu, birkaç ms'lik gecikmeden önemli.
+
+## 8.4 Watermark: 2 dk
+
+- **Kart:** olayların %1'i en fazla 2 dk geç gelir. Sayıma girmeyen en fazla %1. Uyarı en geç 600 sn.
+- **Kart koşulunda (w-kart, 30.000 olay):**
+  - Geç gelen 273 olay `[z8_w-kart_kafka_gec_30sn]`.
+  - 2 dk'dan geç olay 0, watermark'ın attığı 0, kaçan 0 `[z8_w-kart_sabit_pencere_kacan]`.
+  - En kötü olay→cevap 480 sn `[z8_w-kart_gecikme_baslangic_max]` (600 sn'nin altında).
+- **Geç veri deneyi.** Ayrıntılar `kanit/watermark-deneyi.md`'de.
+
+**Tablo 8.1 — Geç veri oranı ve watermark kaybı (her koşu 30.000 olay, watermark 2 dk)**
+
+| Koşu | Geç oranı / en çok gecikme | >2 dk geç gelen | Spark'ın attığı | Kaçan (yazılan pencerelerde) | En kötü olay→cevap |
+|---|---|---|---|---|---|
+| w-kart | %1 / 2 dk (kart) | 0 | 0 | 0 (%0) | 480 sn |
+| w-gec30 | %30 / 2 dk | 0 | 0 | 0 (%0) | 480 sn |
+| w-gec30-10dk | %30 / 10 dk | 7.410 | 6.161 | 6.056 (%29,98) | 900 sn |
+
+Kaynak: `[z8_<koşu>_kafka_gec_120sn_ustu]`, `[z8_<koşu>_spark_watermark_dusen_dedup]`, `[z8_<koşu>_sabit_pencere_kacan]`, `[z8_<koşu>_sabit_pencere_kacan_oran]`, `[z8_<koşu>_gecikme_baslangic_max]`.
+
+- **Kaybı belirleyen oran değil gecikme.** %30 geç veri, gecikme watermark'ın içinde kaldıkça kayıpsız.
+- **10 dk gecikmede iki hedef çelişiyor.**
+  - Watermark 2 dk kalırsa kayıp %30 olur. Kayıp, 5xx oranını pencere başına 0,0418'e kadar kaydırdı `[z8_w-gec30-10dk_oran_max_fark]`.
+  - Watermark 10 dk'ya çıkarılırsa olay→cevap ≈ 960 sn olur (hesap, ölçülmedi). Bu, 600 sn sınırının üstünde.
+- Kartın dışındaki bu durumda gecikmeden yana seçtik: geç gelen uyarı işe yaramaz. Atılan geç olaylar toplu hatta sayılır.
+
+## 8.5 Teslim garantisi
+
+| Halka | Mekanizma | Garanti |
+|---|---|---|
+| Üretici → Kafka | `acks=all` + idempotent üretici | Bölüm başına tam bir kez (yeniden deneme çift yazmaz). Üreticinin **bilerek** gönderdiği tekrarlar ayrı olaylardır. |
+| Kafka → Spark | Ofsetler checkpoint'te (`s3a://islenmis/_checkpoint/log/<deney>/`). Yeniden başlayınca son tamamlanmamış yığın aynı ofset aralığıyla yeniden işlenir | En az bir kez okuma |
+| Spark → Parquet (`hata_orani`, `kirli`) | Dosya hedefinin commit günlüğü `_spark_metadata`: bir yığının dosyaları ancak günlüğe yazılınca görünür. Yeniden işlenen yığın ikinci kez eklenmez | Tam bir kez (okuyucu `_spark_metadata`'yı kullanırsa) |
+| Spark → `yavas_yol` (foreachBatch) | Her yığın `batch_id=N` klasörüne `overwrite`. Yeniden işlenince aynı klasörün üstüne yazılır | Tam bir kez (idempotent yazma) |
+| Spark → Elasticsearch | `_id = deney\|pencere_baslangic` ile `_bulk index` | Tam bir kez (aynı belge üstüne yazılır) |
+| Mantıksal tekrarlar | `dropDuplicatesWithinWatermark(8 alan)` | Watermark içinde gelen tekrar 1 kez sayılır |
+
+**Deneyle gösterdiklerimiz:**
+- **Kafka 61 sn durdu, iş çöktü ve yeniden başlatıldı (G12):** kayan pencerelerde beklenen 81.987 ↔ sayılan 81.987, en büyük fark 0 `[z8_g12_kayan_pencere_max_fark]`. Sabit pencerelerde kaçan 0 `[z8_g12_sabit_pencere_kacan]`.
+- **İş `kill -9` ile öldürüldü ve aynı checkpoint ile yeniden başlatıldı, yığınlar arasında (r1) ve yığın ortasında (r2):** kayıp 0, çift sayım 0, S3'te kayıtsız dosya 0. Bkz. 8.6.
+
+Bu üç deney uçtan uca **tam bir kez** sonucunu destekliyor. Ama bu yalnızca **çıktı** için geçerli: Spark yığınları yeniden **işliyor**, sonucu ikinci kez **yazmıyor**.
+
+**Sınırları:**
+- `_spark_metadata`'yı okumayan bir okuyucu (ör. S3 klasörünü doğrudan okuyan DuckDB) yarım kalmış bir yığının dosyalarını görebilir.
+- Tekilleştirme 8 alana dayanıyor. Aynı ms'de aynı içerikli iki gerçek istek tek sayılır (6.5).
+
+## 8.6 İş yeniden başlatılınca ne oluyor?
+
+Ayrıntı: `kanit/yeniden-baslatma-deneyi.md`.
+
+**Tablo 8.2 — Yeniden başlatma: önce / sonra**
+
+| | r1: `kill -9`, yığınlar arası | r2: `kill -9`, yığın ortasında | g12: Kafka kesintisi, yığın ortasında hata |
+|---|---|---|---|
+| Ölmeden önce tamamlanan son yığın | batch 8 `[z8_r1_son_yigin_oncesi]` | batch 9; batch 10 yarımda `[z8_r2_yarim_yigin]` | `hata_orani`, `kirli`: batch 5 (batch 6 yarım kaldı); `yavas_yol`: batch 6 |
+| İşin ölü kaldığı süre | 62 sn `[z8_r1_olu_sure]` | 63 sn `[z8_r2_olu_sure]` | 131 sn `[z11_spark_elle_yeniden_baslatma_gecikmesi]` |
+| Yeniden başlayınca ilk yığın | batch 9: 5.310 satır, 20.343 ms `[z8_r1_ilk_yigin_satir]` | batch 10 yeniden, 1.504 satır `[z8_r2_yarim_yigin_yeniden_satir]`; sonra 6.009 satır `[z8_r2_birikmis_yigin_satir]` | `hata_orani`, `kirli`: batch 6 yeniden, aynı 1.503 satır; `yavas_yol` batch 7'den devam. Ardından birikmiş yığın 11.976 satır `[z11_birikmis_yigin_satir]` |
+| Kayan pencereler: beklenen ↔ sayılan | 89.727 ↔ 89.727, fark 0 `[z8_r1_kayan_pencere_max_fark]` | fark 0 `[z8_r2_kayan_pencere_max_fark]` | 81.987 ↔ 81.987, fark 0 |
+| Sabit pencerelerde kaçan | 0 `[z8_r1_sabit_pencere_kacan]` | 0 `[z8_r2_sabit_pencere_kacan]` | 0 |
+| S3'te `_spark_metadata`'ya kayıtsız (yetim) dosya | 0 / 30 (`hata_orani`), 0 / 63 (`kirli`) `[z8_r1_hata_orani_kayitsiz_dosya]` | 0 / 31, 0 / 60 `[z8_r2_hata_orani_kayitsiz_dosya]` | ölçülmedi |
+| En kötü olay→cevap | 555,4 sn `[z8_r1_gecikme_baslangic_max]` | 570 sn `[z8_r2_gecikme_baslangic_max]` | 690 sn |
+
+Yeniden başlayan iş:
+- Checkpoint'teki son commit edilmiş yığından sonrasını okuyor, bu yüzden **kayıp yok**.
+- Commit edilmemiş yığını aynı ofset aralığıyla yeniden işliyor. Yazma idempotent/atomik olduğu için **çift sayım yok** (8.5).
+- Ölü kalınan süre gecikmeye ekleniyor. Biriken olaylar tek bir büyük yığında işleniyor (r1'de normalin ≈ 3,5 katı, r2'de ≈ 4 katı).
+- **İş kendiliğinden yeniden başlamıyor.** İki deneyde de yeniden başlatmayı biz yaptık. Gerçek sistemde bir denetleyici (Kubernetes `restartPolicy`, YARN yeniden deneme) gerekir.
+
+## 8.7 Gecikme: kart sınırı 600 sn
+
+| Koşu | Pencere bitişinden yazılmaya: en az / medyan / en çok | En kötü olay→cevap |
+|---|---|---|
+| g10 (kart koşulu, 36.000 olay, 12 dk) | 180 / 180 / 180 sn | 480 sn `[z8_g10_gecikme_baslangic_max]` |
+| g12 (Kafka 61 sn durdu, iş çöktü) | 180 / 180 / 390 sn | 690 sn `[z8_g12_gecikme_baslangic_max]` ❌ |
+| w-gec30-10dk (10 dk geç veri) | 180 / 180 / 600 sn | 900 sn ❌ |
+
+180 sn = watermark 120 sn + tetik/yığın süresi. Yığın süresi medyan ≈ 10 sn (`kanit/akis-ilerleme-*.jsonl`).

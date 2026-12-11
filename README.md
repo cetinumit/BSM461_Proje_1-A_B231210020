@@ -262,3 +262,65 @@ Kit **tek bilgisayarda** çalışmak için sadeleştirildi. Gerçek bir sistemde
 - Spark `local[*]` kipinde: sürücü ve yürütücüler aynı süreçte; gerçek küme yok (H6).
 - Elasticsearch **tek düğüm, replika 0**: küme sarı ya da yeşil görünür, ama kopyası yoktur (H8, H3).
 - Güvenlik **kapalı**: şifre ve TLS yok. Asla internete açık bir makinede böyle çalıştırmayın.
+
+---
+
+## Akış hattı ve arama (grup B231210020 · K2)
+
+Komutlar depo kökünden. Önce kurulum (bölüm 2) bitmiş, `docker compose up -d` çalışıyor olmalı.
+Bütün ölçümler `kanit/olcumler.csv`'ye yazılır, deney kanıtları `kanit/` altındadır.
+
+> **Windows notu:**
+> - `bash analiz/*.sh` betikleri **Git Bash** ya da WSL içinde çalışır.
+> - Git Bash'te `/opt/kafka/...` gibi kapsayıcı yolları Windows yoluna çevrilir. Betikler `MSYS_NO_PATHCONV=1` ile bunu kapatıyor. Elle komut yazarken siz de `export MSYS_NO_PATHCONV=1` yapın.
+> - Elasticsearch + Kibana ile birlikte Docker'a en az 7 GB bellek gerekir. `%UserProfile%\.wslconfig` içine `[wsl2]` altında `memory=8GB` yazıp `wsl --shutdown` ile yeniden başlatın.
+
+**1. Veri** (toplu veri S3'teki eski log verisini siler):
+```bash
+docker compose exec araclar python araclar/uretici.py --grup B231210020 --sablon log --toplu 200000 --gun 2
+```
+
+**2. Bölümleme ölçümleri (Z3)**:
+```bash
+docker compose exec spark spark-submit is/bolumleme_olcum.py --kaydet               # aday anahtarlar, tuzlama, tekrarların etkisi
+docker compose exec araclar python analiz/kafka_bolum_dagilimi.py --kaydet          # bölüm sayısına göre Kafka dengesizliği
+docker compose exec spark spark-submit is/esik_hesapla.py --kaydet                  # 5xx eşiği (0,20) için dağılım
+```
+
+**3. Kafka konusu**: 6 bölüm, anahtar `ip`:
+```bash
+docker compose exec araclar python analiz/konu_sifirla.py --konu web-loglari --bolum 6
+```
+
+**4. Akış işi**: iki terminal. Her deney temiz konu ve yeni bir `--deney` adıyla (= temiz checkpoint) başlar.
+```bash
+docker compose exec spark spark-submit is/akis_log.py --cikti s3 --deney d1 --es     # --es: sonuçlar Elasticsearch'e de
+docker compose exec araclar python araclar/uretici.py --grup B231210020 --sablon log --hiz 50 --sure 600
+docker compose exec spark spark-submit is/akis_ozet.py --deney d1 --gonderilen 30000   # kayıp/çift sayım/gecikme ölçümü
+```
+Çıktı: `s3://islenmis/akis/log/<deney>/`, checkpoint `s3://islenmis/_checkpoint/log/<deney>/`.
+
+**5. Deneyler (Z8, Z11)**: hepsi temiz konu açar, işi ve üreticiyi başlatır, sonunda `akis_ozet.py --kaydet` çalıştırır.
+```bash
+bash analiz/akis_deneyi.sh w-kart        web-loglari-w1 600 ""                                   # watermark: kart koşulu
+bash analiz/akis_deneyi.sh w-gec30       web-loglari-w2 600 "--gec-orani 0.3"
+bash analiz/akis_deneyi.sh w-gec30-10dk  web-loglari-w3 600 "--gec-orani 0.3 --gec-en-fazla-dk 10"
+bash analiz/akis_deneyi.sh r1            web-loglari-r1 600 "" 240                               # 240. sn'de kill -9, yeniden başlat
+bash analiz/kirilma_kafka.sh g12                                                                  # Kafka'yı 60 sn durdur
+```
+`kirilma_kafka.sh` sırasında akış işi Kafka'ya 60 sn ulaşamayınca çöker (bkz. `kanit/kirilma-deneyi-kafka.md`). Aynı checkpoint ile elle yeniden başlatın, sonra ölçün:
+```bash
+docker compose exec spark spark-submit is/akis_log.py --cikti s3 --deney g12 --sure 700
+docker compose exec spark spark-submit is/akis_ozet.py --deney g12 --gonderilen 30000 --kaydet
+```
+
+**6. Elasticsearch + Kibana (Z9)**:
+```bash
+docker compose --profile arama --profile pano up -d
+docker compose exec araclar python is/es_yukle.py --kaydet                                # eşleme (is/es_mapping.json) + toplu veri
+docker compose exec araclar python is/es_sorgu_olcum.py --kaydet --md kanit/es-sorgular.md # 2 sorgu × 100, p50/p99
+docker compose exec araclar python is/kibana_pano.py                                      # veri görünümleri + 3 görsel + pano
+```
+Pano: http://localhost:5601/app/dashboards#/view/bsm461-pano. Akış görseli, adım 4'teki iş `--es` ile çalışırken dolar.
+
+**Kitten farkımız:** `docker-compose.yml`'de S3 sağlık denetimi `localhost` yerine `127.0.0.1` kullanıyor. Kapsayıcının içinde `localhost` IPv6'ya (`::1`) çözülüyordu ve S3 hiç "healthy" olmuyordu.
