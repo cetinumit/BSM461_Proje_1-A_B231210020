@@ -85,3 +85,42 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 11:10,z8_g10_spark_watermark_dusen_dedup,akis-ilerleme-g10.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
 2026-12-11 11:10,z8_g10_spark_watermark_dusen_agg,akis-ilerleme-g10.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
 2026-12-11 11:10,z8_g10_spark_tekrar_dusen,akis-ilerleme-g10.jsonl: numDroppedDuplicateRows toplamı,1,65,satır
+2026-12-11 11:36,z8_g12_uretici_gonderilen,uretici.py çıktısı '✓ toplam N olay' (tekrarlar hariç),1,30000,olay
+2026-12-11 11:36,z8_g12_kafka_mesaj,spark.read kafka earliest→latest count(),1,30057,mesaj
+2026-12-11 11:36,z8_g12_kafka_kirli,eksik alan / null içeren mesaj,1,63,mesaj
+2026-12-11 11:36,z8_g12_kafka_temiz_tekil,temiz mesajların dropDuplicates(8 alan) sonrası,1,29937,olay
+2026-12-11 11:36,z8_g12_kafka_tekrar,temiz − tekil (birebir aynı mesaj fazlası),1,57,mesaj
+2026-12-11 11:36,z8_g12_kafka_gec_30sn,temiz mesajda kafka_zamani − olay_zamani ≥ 30 sn,1,257,mesaj
+2026-12-11 11:36,z8_g12_kafka_gec_120sn_ustu,temiz mesajda kafka_zamani − olay_zamani > 120 sn (watermark'tan geç),1,0,mesaj
+2026-12-11 11:36,z8_g12_yazilan_sabit_pencere,yol_ortalama'daki farklı pencere,1,2,pencere
+2026-12-11 11:36,z8_g12_sabit_pencere_beklenen,yazılan pencerelerde Kafka'daki temiz+tekil olay,1,10405,olay
+2026-12-11 11:36,z8_g12_sabit_pencere_sayilan,yazılan pencerelerde akış çıktısındaki olay_sayisi toplamı,1,10405,olay
+2026-12-11 11:36,z8_g12_sabit_pencere_kacan,beklenen − sayılan,1,0,olay
+2026-12-11 11:36,z8_g12_sabit_pencere_kacan_oran,(beklenen − sayılan) / beklenen,1,0.0,%
+2026-12-11 11:36,z8_g12_hata_orani_pencere,hata_orani çıktısındaki satır,1,10,pencere
+2026-12-11 11:36,z8_g12_gecikme_bitis_min,min(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 11:36,z8_g12_gecikme_bitis_medyan,medyan(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 11:36,z8_g12_gecikme_bitis_max,max(yazilma_zamani − pencere_bitis),1,390.0,sn
+2026-12-11 11:36,z8_g12_gecikme_baslangic_max,max(yazilma_zamani − pencere_baslangic) — en kötü durum olay→cevap,1,690.0,sn
+2026-12-11 11:36,z8_g12_uyari_pencere,uyari=true pencere,1,0,pencere
+2026-12-11 11:36,z8_g12_oran_5xx_max,max(oran_5xx),1,0.0807,oran
+2026-12-11 11:36,z8_g12_kayan_pencere_beklenen_toplam,hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür),1,81987,olay
+2026-12-11 11:36,z8_g12_kayan_pencere_sayilan_toplam,hata_orani olay_sayisi toplamı,1,81987,olay
+2026-12-11 11:36,z8_g12_kayan_pencere_max_fark,max |beklenen − sayılan| (pencere başına),1,0,olay
+2026-12-11 11:36,z8_g12_akis_kirli,kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı),1,63,satır
+2026-12-11 11:36,z8_g12_spark_watermark_dusen_dedup,akis-ilerleme-g12.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 11:36,z8_g12_spark_watermark_dusen_agg,akis-ilerleme-g12.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 11:36,z8_g12_spark_tekrar_dusen,akis-ilerleme-g12.jsonl: numDroppedDuplicateRows toplamı,1,51,satır
+2026-12-11 11:36,z11_kafka_durma_suresi,kanit/kirilma-deneyi-kafka.log zaman damgaları: 'Container bsm461-kafka Stopped' 11:19:33 → 'Started' 11:20:34,1,61,sn
+2026-12-11 11:36,z11_kafka_start_sonrasi_saglikli,kanit/kirilma-deneyi-kafka.log zaman damgaları: start 11:20:33 → healthy 11:20:59,1,26,sn
+2026-12-11 11:36,z11_kafka_erisilemez_toplam,kanit/kirilma-deneyi-kafka.log zaman damgaları: stop komutu 11:19:31 → healthy 11:20:59,1,88,sn
+2026-12-11 11:36,z11_uretici_hata_satiri,kanit/kirilma-deneyi-kafka.log zaman damgaları: uretici.log içinde librdkafka FAIL satırı (11:19:31–11:20:48),1,7,satır
+2026-12-11 11:36,z11_uretici_istisna,"kanit/kirilma-deneyi-kafka.log zaman damgaları: üretici süreci hata ile durdu mu (0=hayır, '✓ toplam 30.000 olay')",1,0,adet
+2026-12-11 11:36,z11_uretici_son_hata_ile_start_arasi,kanit/kirilma-deneyi-kafka.log zaman damgaları: start 11:20:33 → son 'Connection refused' 11:20:48,1,15,sn
+2026-12-11 11:36,z11_spark_cokme_gecikmesi,kanit/kirilma-deneyi-kafka.log zaman damgaları: stop 11:19:31 → TimeoutException 'Timeout of 60000ms' 11:20:31,1,60,sn
+2026-12-11 11:36,z11_spark_is_bitis,kanit/kirilma-deneyi-kafka.log zaman damgaları: '✗ kirli: Job aborted' — iş 11:20:38'de tamamen durdu,1,1,adet
+2026-12-11 11:36,z11_spark_elle_yeniden_baslatma_gecikmesi,kanit/kirilma-deneyi-kafka.log zaman damgaları: çöküş 11:20:38 → yeniden başlatma 11:22:49 (elle),1,131,sn
+2026-12-11 11:36,z11_spark_ilk_yigin_sonrasi,kanit/kirilma-deneyi-kafka.log zaman damgaları: yeniden başlatma 11:22:49 → ilk yığın (batch 6) 11:23:02,1,13,sn
+2026-12-11 11:36,z11_birikmis_yigin_satir,kanit/akis-ilerleme-g12.jsonl hata_orani batch 7 numInputRows,1,11976,satır
+2026-12-11 11:36,z11_birikmis_yigin_sure,kanit/akis-ilerleme-g12.jsonl hata_orani batch 7 durationMs.triggerExecution,1,6220,ms
+2026-12-11 11:36,z11_normal_yigin_satir,kanit/akis-ilerleme-g12.jsonl hata_orani batch 2–5 numInputRows (30 sn'lik tetik),4,1502,satır

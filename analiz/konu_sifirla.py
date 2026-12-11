@@ -28,5 +28,9 @@ for _ in range(30):
         if "already exists" not in str(e) and "marked for deletion" not in str(e):
             raise
         time.sleep(1)
-m = ad.list_topics(a.konu, timeout=10).topics[a.konu]
+for _ in range(30):                                         # üst veri (metadata) yayılana kadar bekle
+    m = ad.list_topics(a.konu, timeout=10).topics.get(a.konu)
+    if m is not None and len(m.partitions) == a.bolum:
+        break
+    time.sleep(1)
 print(f"açıldı: {a.konu} · {len(m.partitions)} bölüm")

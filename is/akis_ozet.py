@@ -98,6 +98,20 @@ olc("gecikme_baslangic_max", "max(yazilma_zamani − pencere_baslangic) — en k
 olc("uyari_pencere", "uyari=true pencere", gs[5], "pencere")
 olc("oran_5xx_max", "max(oran_5xx)", gs[6], "oran")
 
+# Kayan pencerelerde de karşılaştır (1 dk kayma → kesinti dakikasını içeren pencereler ayrı ayrı görünür)
+bek_kayan = (tekil.groupBy(F.window("olay_zamani", "5 minutes", "1 minute").start.alias("pencere_baslangic"))
+                  .agg(F.count("*").alias("beklenen")))
+kk = (h.select("pencere_baslangic", F.col("olay_sayisi").alias("sayilan"))
+       .join(bek_kayan, "pencere_baslangic", "left").withColumn("fark", F.col("beklenen") - F.col("sayilan"))
+       .orderBy("pencere_baslangic"))
+yaz("\n[Akış 1 — kayan pencereler: beklenen (Kafka) ↔ sayılan (akış)]")
+for r in kk.collect():
+    yaz(f"   {r['pencere_baslangic']}  beklenen {r['beklenen']}  sayılan {r['sayilan']}  fark {r['fark']}")
+kt = kk.agg(F.sum("beklenen"), F.sum("sayilan"), F.max(F.abs("fark"))).first()
+olc("kayan_pencere_beklenen_toplam", "hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür)", kt[0], "olay")
+olc("kayan_pencere_sayilan_toplam", "hata_orani olay_sayisi toplamı", kt[1], "olay")
+olc("kayan_pencere_max_fark", "max |beklenen − sayılan| (pencere başına)", kt[2], "olay")
+
 kirli_akis = spark.read.parquet(f"{TABAN}/kirli").count()
 olc("akis_kirli", "kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı)", kirli_akis, "satır")
 

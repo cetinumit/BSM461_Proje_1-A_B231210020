@@ -1,0 +1,223 @@
+# Z11 kırılma deneyi — Kafka durdurma (G12) · ham günlükler · zamanlar UTC (satır başı: kaydedildiği an)
+# Komut: bash analiz/kirilma_kafka.sh g12   (+ çöken akış işinin elle yeniden başlatılması, aşağıda)
+# Java yığın izi satırları ('at ...') kısaltıldı; geri kalan her şey olduğu gibi.
+
+======== olaylar.log
+11:15:49 [DENEY] konu sıfırlanıyor
+11:15:50 silindi: web-loglari
+11:15:50 açıldı: web-loglari · 0 bölüm
+11:15:50 [DENEY] akış işi başlıyor (deney=g12, --sure 1080)
+11:16:30 [DENEY] üretici başlıyor (--hiz 50 --sure 600)
+11:19:31 [DENEY] KAFKA DURDURULUYOR: docker compose stop kafka
+11:19:31  Container bsm461-kafka Stopping 
+11:19:33  Container bsm461-kafka Stopped 
+11:19:33 [DENEY] kafka durdu
+11:20:33 [DENEY] KAFKA BAŞLATILIYOR: docker compose start kafka
+11:20:33  Container bsm461-kafka Starting 
+11:20:34  Container bsm461-kafka Started 
+11:20:34 [DENEY] start komutu döndü
+11:20:59 [DENEY] kafka sağlıklı (healthy)
+11:22:49 [DENEY] AKIŞ İŞİ ÇÖKMÜŞTÜ (11:20:38) — aynı checkpoint ile yeniden başlatılıyor: spark-submit is/akis_log.py --cikti s3 --deney g12 --sure 660
+11:26:32 [DENEY] üretici bitti: ✓ toplam 30.000 olay
+11:26:32 [DENEY] akış işi bitti
+11:34:06 [DENEY] yeniden başlatılan iş bitti
+
+======== uretici.log
+11:16:31 → Kafka 'web-loglari' · acks=all · idempotent=açık
+11:16:31 → Kafka 'web-loglari' konusuna saniyede ~50 olay · geç oranı 0.01 (en fazla 2 dk) · Ctrl+C ile dur
+11:16:41   500 olay gönderildi
+11:16:51   1.000 olay gönderildi
+11:17:01   1.500 olay gönderildi
+11:17:11   2.000 olay gönderildi
+11:17:21   2.500 olay gönderildi
+11:17:31   3.000 olay gönderildi
+11:17:41   3.500 olay gönderildi
+11:17:51   4.000 olay gönderildi
+11:18:01   4.500 olay gönderildi
+11:18:11   5.000 olay gönderildi
+11:18:21   5.500 olay gönderildi
+11:18:31   6.000 olay gönderildi
+11:18:41   6.500 olay gönderildi
+11:18:51   7.000 olay gönderildi
+11:19:01   7.500 olay gönderildi
+11:19:11   8.000 olay gönderildi
+11:19:21   8.500 olay gönderildi
+11:19:31 %6|1796987971.750|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 180231ms in state UP)
+11:19:31   9.000 olay gönderildi
+11:19:32 %3|1796987971.949|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.19.0.2:29092 failed: Connection refused (after 1ms in state CONNECT)
+11:19:32 %3|1796987972.234|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.19.0.2:29092 failed: Connection refused (after 0ms in state CONNECT, 1 identical error(s) suppressed)
+11:19:36 %3|1796987976.903|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3582ms in state CONNECT)
+11:19:41   9.500 olay gönderildi
+11:19:52   10.000 olay gönderildi
+11:20:02   10.500 olay gönderildi
+11:20:05 %3|1796988005.127|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Failed to resolve 'kafka:29092': Name or service not known (after 3545ms in state CONNECT, 4 identical error(s) suppressed)
+11:20:12   11.000 olay gönderildi
+11:20:22   11.500 olay gönderildi
+11:20:32   12.000 olay gönderildi
+11:20:39 %3|1796988039.021|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.19.0.2:29092 failed: Connection refused (after 1ms in state CONNECT)
+11:20:42   12.500 olay gönderildi
+11:20:48 %3|1796988048.396|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.19.0.2:29092 failed: Connection refused (after 1ms in state CONNECT, 1 identical error(s) suppressed)
+11:20:52   13.000 olay gönderildi
+11:21:02   13.500 olay gönderildi
+11:21:12   14.000 olay gönderildi
+11:21:22   14.500 olay gönderildi
+11:21:32   15.000 olay gönderildi
+11:21:42   15.500 olay gönderildi
+11:21:52   16.000 olay gönderildi
+11:22:02   16.500 olay gönderildi
+11:22:12   17.000 olay gönderildi
+11:22:22   17.500 olay gönderildi
+11:22:32   18.000 olay gönderildi
+11:22:42   18.500 olay gönderildi
+11:22:52   19.000 olay gönderildi
+11:23:02   19.500 olay gönderildi
+11:23:12   20.000 olay gönderildi
+11:23:22   20.500 olay gönderildi
+11:23:32   21.000 olay gönderildi
+11:23:42   21.500 olay gönderildi
+11:23:52   22.000 olay gönderildi
+11:24:02   22.500 olay gönderildi
+11:24:12   23.000 olay gönderildi
+11:24:22   23.500 olay gönderildi
+11:24:32   24.000 olay gönderildi
+11:24:42   24.500 olay gönderildi
+11:24:52   25.000 olay gönderildi
+11:25:02   25.500 olay gönderildi
+11:25:12   26.000 olay gönderildi
+11:25:22   26.500 olay gönderildi
+11:25:32   27.000 olay gönderildi
+11:25:42   27.500 olay gönderildi
+11:25:52   28.000 olay gönderildi
+11:26:02   28.500 olay gönderildi
+11:26:12   29.000 olay gönderildi
+11:26:22   29.500 olay gönderildi
+11:26:32 ✓ toplam 30.000 olay
+
+======== akis.log
+11:16:02 11:16:02 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:16:03 11:16:03 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:16:04 11:16:04 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:16:04 → 3 sorgu çalışıyor · deney=g12 · çıktı=s3 · ilerleme: /kit/kanit/akis-ilerleme-g12.jsonl
+11:18:07 11:18:07 WARN HDFSBackedStateStoreProvider: The state for version 3 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:20:31 11:20:31 ERROR Executor: Exception in task 4.0 in stage 82.0 (TID 318)
+11:20:31 org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-4 could be determined
+11:20:31 11:20:31 ERROR Executor: Exception in task 2.0 in stage 82.0 (TID 316)
+11:20:31 org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:31 11:20:31 WARN TaskSetManager: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:31 
+11:20:31 11:20:31 ERROR TaskSetManager: Task 2 in stage 82.0 failed 1 times; aborting job
+11:20:31 11:20:31 WARN TaskSetManager: Lost task 4.0 in stage 82.0 (TID 318) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-4 could be determined
+11:20:31 
+11:20:31 11:20:31 ERROR FileFormatWriter: Aborting job e32c5443-8350-47d9-a14d-939178926415.
+11:20:31 org.apache.spark.SparkException: Job aborted due to stage failure: Task 2 in stage 82.0 failed 1 times, most recent failure: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:31 
+11:20:31 Driver stacktrace:
+11:20:33 Caused by: org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:33 11:20:31 ERROR MicroBatchExecution: Query kirli [id = 14ecff4b-32f9-42a2-a3f7-3c9efb5739da, runId = ffe9bd86-5e16-458d-9a82-b28afd3fa681] terminated with error
+11:20:33 org.apache.spark.SparkException: Job aborted due to stage failure: Task 2 in stage 82.0 failed 1 times, most recent failure: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:33 
+11:20:33 Driver stacktrace:
+11:20:35 Caused by: org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:35 11:20:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 30000 milliseconds, but spent 62713 milliseconds
+11:20:35 11:20:34 ERROR Utils: Aborting task
+11:20:35 org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-2 could be determined
+11:20:35 11:20:34 WARN TaskSetManager: Lost task 5.0 in stage 82.0 (TID 319) (4a105aa5a7c0 executor driver): TaskKilled (Stage cancelled: Job aborted due to stage failure: Task 2 in stage 82.0 failed 1 times, most recent failure: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:35 
+11:20:35 Driver stacktrace:)
+11:20:35 11:20:34 WARN TaskSetManager: Lost task 3.0 in stage 82.0 (TID 317) (4a105aa5a7c0 executor driver): TaskKilled (Stage cancelled: Job aborted due to stage failure: Task 2 in stage 82.0 failed 1 times, most recent failure: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:35 
+11:20:35 Driver stacktrace:)
+11:20:35 11:20:34 WARN TaskSetManager: Lost task 1.0 in stage 82.0 (TID 315) (4a105aa5a7c0 executor driver): TaskKilled (Stage cancelled: Job aborted due to stage failure: Task 2 in stage 82.0 failed 1 times, most recent failure: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:35 
+11:20:35 Driver stacktrace:)
+11:20:35 11:20:34 WARN Utils: Suppressing exception in catch: getFileStatus on s3a://islenmis/akis/log/g12/kirli/part-00000-62cbd924-520b-423a-9774-e8bbba79c3e4-c000.snappy.parquet: com.amazonaws.AbortedException: 
+11:20:35 java.io.InterruptedIOException: getFileStatus on s3a://islenmis/akis/log/g12/kirli/part-00000-62cbd924-520b-423a-9774-e8bbba79c3e4-c000.snappy.parquet: com.amazonaws.AbortedException: 
+11:20:36 Caused by: com.amazonaws.AbortedException: 
+11:20:37 Caused by: com.amazonaws.http.timers.client.SdkInterruptedException
+11:20:37 11:20:34 WARN TaskSetManager: Lost task 0.0 in stage 82.0 (TID 314) (4a105aa5a7c0 executor driver): TaskKilled (Stage cancelled: Job aborted due to stage failure: Task 2 in stage 82.0 failed 1 times, most recent failure: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:37 
+11:20:37 Driver stacktrace:)
+11:20:38 ✗ kirli: Job aborted due to stage failure: Task 2 in stage 82.0 failed 1 times, most recent failure: Lost task 2.0 in stage 82.0 (TID 316) (4a105aa5a7c0 executor driver): org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-0 could be determined
+11:20:38 
+11:20:38 Driver stacktrace:
+11:20:38 === Streaming Query ===
+11:20:38 Identifier: kirli [id = 14ecff4b-32f9-42a2-a3f7-3c9efb5739da, runId = ffe9bd86-5e16-458d-9a82-b28afd3fa681]
+11:20:38 Current Committed Offsets: {KafkaV2[Subscribe[web-loglari]]: {"web-loglari":{"2":857,"5":1754,"4":1158,"1":769,"3":1725,"0":1200}}}
+11:20:38 Current Available Offsets: {KafkaV2[Subscribe[web-loglari]]: {"web-loglari":{"2":1018,"5":2087,"4":1381,"1":934,"3":2095,"0":1451}}}
+11:20:38 
+11:20:38 Current State: ACTIVE
+11:20:38 Thread State: RUNNABLE
+11:20:38 
+11:20:38 Logical Plan:
+11:20:38 WriteToMicroBatchDataSourceV1 FileSink[s3a://islenmis/akis/log/g12/kirli], 14ecff4b-32f9-42a2-a3f7-3c9efb5739da, [queryName=kirli, path=s3a://islenmis/akis/log/g12/kirli, checkpointLocation=s3a://islenmis/_checkpoint/log/g12/kirli], Append
+11:20:38 +- Project [ham_deger#22, kafka_zamani#23, partition#10, offset#11L]
+11:20:38    +- Filter NOT ((((((((true AND isnotnull(olay_zamani#49)) AND isnotnull(ip#30)) AND isnotnull(yontem#31)) AND isnotnull(yol#32)) AND isnotnull(durum#33)) AND isnotnull(bayt#34L)) AND isnotnull(sure_ms#35)) AND isnotnull(ajan#36))
+11:20:38       +- Project [to_timestamp(olay_zamani#29, None, TimestampType, Some(UTC), false) AS olay_zamani#49, ip#30, yontem#31, yol#32, durum#33, bayt#34L, sure_ms#35, ajan#36, ham_deger#22, kafka_zamani#23, partition#10, offset#11L]
+11:20:38          +- Project [o#21.olay_zamani AS olay_zamani#29, o#21.ip AS ip#30, o#21.yontem AS yontem#31, o#21.yol AS yol#32, o#21.durum AS durum#33, o#21.bayt AS bayt#34L, o#21.sure_ms AS sure_ms#35, o#21.ajan AS ajan#36, ham_deger#22, kafka_zamani#23, partition#10, offset#11L]
+11:20:38             +- Project [from_json(StructField(olay_zamani,StringType,true), StructField(ip,StringType,true), StructField(yontem,StringType,true), StructField(yol,StringType,true), StructField(durum,IntegerType,true), StructField(bayt,LongType,true), StructField(sure_ms,DoubleType,true), StructField(ajan,StringType,true), cast(value#8 as string), Some(UTC)) AS o#21, cast(value#8 as string) AS ham_deger#22, timestamp#12 AS kafka_zamani#23, partition#10, offset#11L]
+11:20:38                +- StreamingDataSourceV2Relation [key#7, value#8, topic#9, partition#10, offset#11L, timestamp#12, timestampType#13], org.apache.spark.sql.kafka010.KafkaSourceProvider$KafkaScan@2d60cf25, KafkaV2[Subscribe[web-loglari]]
+11:20:38 
+11:20:38 11:20:35 ERROR FileFormatWriter: Aborting job 3aacd6d3-b2c8-4e0e-8875-aade909f9b64.
+11:20:38 java.lang.InterruptedException: null
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/3e/temp_shuffle_8b048f73-3711-4184-bc84-d4a98acf21f0
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/26/temp_shuffle_0ae05ca8-8837-4e64-a1f4-d16894c92526
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/23/temp_shuffle_e2488e92-f4f3-4160-9f35-62ab470f174f
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/31/temp_shuffle_b37db18a-c43a-4cd3-9eb9-d4bd64c05f33
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/2d/temp_shuffle_9e1228fa-28b3-4899-a284-7148de9f4336
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/0e/temp_shuffle_0f9ff9c0-8ca9-4941-9fc4-a9417b5bfe4a
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/2c/temp_shuffle_0cd38a1f-a83f-4fcf-9312-2a01f248ca9f
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/14/temp_shuffle_4d5e7bc3-fa54-40f2-b8c7-42b79754204b
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/20/temp_shuffle_12c0ac93-bd5e-4003-afe5-b3981f971726
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/19/temp_shuffle_b853a5bb-0391-42a3-9edc-ad367412285a
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/05/temp_shuffle_d1cded57-d393-4175-92b4-e8deb70db933
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/3a/temp_shuffle_e68f0379-ce52-4ad7-a213-54e85e0ff452
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/04/temp_shuffle_03e06e92-acec-4fd9-bba0-113095d21e24
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/27/temp_shuffle_1b82861c-e95b-47e0-a8cc-77254d479fbd
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/27/temp_shuffle_86870c66-7422-4f72-b2d7-8db891ad9cbf
+11:20:51 11:20:50 WARN DiskBlockObjectWriter: Error deleting /tmp/blockmgr-88e560ee-c6cd-429f-a080-32aaeaca79d2/36/temp_shuffle_62485bac-6ce4-41af-befe-50f65d25672f
+
+======== akis2.log
+11:23:02 11:23:02 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:23:02 11:23:02 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:23:02 11:23:02 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+11:23:03 → 3 sorgu çalışıyor · deney=g12 · çıktı=s3 · ilerleme: /kit/kanit/akis-ilerleme-g12.jsonl
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:06 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:07 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:07 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:07 11:23:06 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:07 11:23:07 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:07 11:23:07 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:07 11:23:07 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:07 11:23:07 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:09 11:23:09 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:10 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:11 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:11 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:11 11:23:10 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:11 11:23:11 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:11 11:23:11 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:11 11:23:11 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:11 11:23:11 WARN HDFSBackedStateStoreProvider: The state for version 7 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:39 11:23:39 WARN HDFSBackedStateStoreProvider: The state for version 8 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:40 11:23:39 WARN HDFSBackedStateStoreProvider: The state for version 8 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:40 11:23:39 WARN HDFSBackedStateStoreProvider: The state for version 8 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:40 11:23:39 WARN HDFSBackedStateStoreProvider: The state for version 8 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:23:40 11:23:39 WARN HDFSBackedStateStoreProvider: The state for version 8 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+11:34:05 → 660 sn doldu, sorgular durduruluyor
+11:34:06 11:34:06 WARN StateStore: Error running maintenance thread
+11:34:06 java.lang.IllegalStateException: SparkEnv not active, cannot do maintenance on StateStores
