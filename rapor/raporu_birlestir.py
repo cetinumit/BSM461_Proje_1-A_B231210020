@@ -38,6 +38,7 @@ def data_dictionary():
 
 def streaming_terms(text):
     return (text.replace("**Eşik 0,20 (K17).**", "**Seçilen eşik 0,20.**")
+            .replace("**Ortak cümlemiz:**", "**Teslim garantisinin kapsamı:**")
             .replace("Toplu verideki 2.874", "İki günlük erken örnekteki 2.874")
             .replace("uyarı = oran > 0,20", "uyarı = oran ≥ 0,20")
             .replace("2 dk, kart koşulunda kaybı sıfırlayan **en kısa** watermark.",

@@ -1,4 +1,4 @@
-# 13. Katkı — Ümit (K2)
+# 13. Katkı — Ümit
 
 - **Bölümleme, çoğaltma, tutarlılık (Z3):** bölüm anahtarı adaylarının ve sıcak noktanın ölçümü, tuzlama önce/sonra, Kafka konusunun bölüm sayısı kararı (6 bölüm, ölçümle), çoğaltma tablosu ve PACELC sınıfı.
 - **Akış hattı (Z8):** iki akış sorusunu cevaplayan Spark Structured Streaming işi (kayan/sabit pencere, 2 dk watermark, 0,20 eşiği), watermark (geç veri) deneyi, iki yeniden başlatma deneyi ve teslim garantisi.

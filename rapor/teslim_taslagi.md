@@ -206,9 +206,12 @@ Farklı IP sayısı 2.000'den 1.976'ya indi `[z7_surum0_farkli_ip, z7_surum1_far
 
 # 6. Bölümleme, çoğaltma ve tutarlılık (Z3)
 
+> Bütün sayılar `kanit/olcumler.csv`'den. Hangi satırdan geldiği köşeli parantezde: `[z3_ip_en_buyuk_pay]`.
 > Komutlar: `docker compose exec spark spark-submit is/bolumleme_olcum.py` (iki kez çalıştırıldı, çıktılar aynı),
 > `docker compose exec araclar python analiz/kafka_bolum_dagilimi.py`. Veri: grup B231210020'un 2 günlük toplu verisi,
-> 200.000 satır `[z3_toplam_satir]`.
+> 200.000 satır `[z3_toplam_satir]`. Bölümleme ölçümlerinin hepsi bu ilk veriyle yapıldı; toplu hat (5. ve 7. bölüm) 14 günlük
+> 3.000.000 satırla çalışıyor. IP çarpıklığı orada da aynı: en büyük IP'nin payı %17,46 `[z3_3m_ip_en_buyuk_pay]` (burada %17,39), farklı IP 2.000 `[z3_3m_ip_farkli_deger]`
+> (`analiz/ip_payi_3m.py`).
 
 ## 6.1 Bölüm anahtarı adayları ve sıcak nokta
 
@@ -231,7 +234,7 @@ Her aday için iki sayı ölçtük:
 
 **Çözüm: tuzlama (önce / sonra).** Anahtar `ip + "#" + tuz` yapıldı. Tuz 0–7, satırın kendi alanlarının hash'inden üretiliyor, yani her çalıştırmada aynı. En büyük anahtarın payı %17,39'dan %2,23'e, en dolu ÷ ortalama 2,224'ten 1,352'ye indi. Bedeli: aynı IP'nin satırları 8 parçaya dağılıyor. IP başına bir toplama (ör. IP başına istek sayısı) iki aşamalı yapılmalı: önce `ip+tuz`'a göre kısmi toplam, sonra `ip`'ye göre birleştirme.
 
-`tarih` aday olarak kötü. Toplu veride yalnızca 2 gün var, 8 bölümün 6'sı boş kalıyor. Ama tarih, S3'teki **dosya düzeni** (Parquet `partitionBy("tarih")`, bkz. 5. bölüm) için doğru anahtar. Sorgular tarih aralığıyla süzülür ve bölüm budama (partition pruning) çalışır. Paralel işlem dengesi ile dosya düzeni ayrı kararlar.
+`tarih` aday olarak kötü. Toplu veride yalnızca 2 gün var, 8 bölümün 6'sı boş kalıyor. Ama tarih, S3'teki **dosya düzeni** (Parquet `partitionBy("tarih")`, 5. bölümdeki dosya düzeni kararı) için doğru anahtar. Sorgular tarih aralığıyla süzülür ve bölüm budama (partition pruning) çalışır. Paralel işlem dengesi ile dosya düzeni ayrı kararlar.
 
 ## 6.2 Kafka konusunun bölümlenmesi
 
@@ -243,7 +246,7 @@ Her aday için iki sayı ölçtük:
 |---|---|---|---|---|---|
 | En dolu ÷ ortalama | 1,000 | 1,174 | 1,418 | 1,798 | 2,501 |
 
-**Karar: 6 bölüm** (Kafka bölüm sayısı analizi).
+**Karar: 6 bölüm.**
 
 - **Aktarım hızı için 1 bölüm yeterdi.** Tek bölümlü konuda üretici 132.918,8 kayıt/s `[z8_kapasite_uretici_acks_all]`, tüketici 52.843,4 mesaj/s `[z8_kapasite_tuketici]` ölçtük. Senaryo kartının tepe yükü 1.200 olay/s. Bu yüzden bölüm sayısını belirleyen şey kapasite değil, **paralellik ↔ dengesizlik ödünleşimi**.
 - **Neden çok bölüm değil?** Bir IP her zaman tek bölüme düşer. En sık IP'nin payı %17,4 olduğu için bölüm sayısı 1/0,174 ≈ 5,7'yi geçince o bölüm ortalamanın üstünde kalmak zorunda. 8 ve 12 bölüm dengesizliği 1,80 ve 2,50'ye çıkarıyor.
@@ -266,7 +269,7 @@ Her aday için iki sayı ölçtük:
 
 ## 6.4 Tutarlılık: C mi A mı? PACELC
 
-- **Ağ bölünmesinde (P) seçimimiz C (tutarlılık).** Kafka'da `acks=all` + `min.insync.replicas=2` ile, yeterli kopyaya ulaşamayan bölüme yazma **reddedilir** (`NotEnoughReplicas`). Üretici bekler ya da yeniden dener (Kafka durdurma deneyinde üretici mesajları kuyrukta tuttu). Bu bölünmede yazma kullanılamaz (A'dan ödün), ama onaylanan bir olay sonradan kaybolmaz. Gerekçe: senaryo kartında kayıp sınırı %1 ve 5xx uyarısı yanlış sayıma dayanmamalı. Kısa bir kesintide uyarının gecikmesi (Kafka durdurma deneyi: 690 sn), yanlış sonuçtan iyidir.
+- **Ağ bölünmesinde (P) seçimimiz C (tutarlılık).** Kafka'da `acks=all` + `min.insync.replicas=2` ile, yeterli kopyaya ulaşamayan bölüme yazma **reddedilir** (`NotEnoughReplicas`). Üretici bekler ya da yeniden dener (Kafka durdurma deneyinde üretici mesajları kuyrukta tuttu). Bu bölünmede yazma kullanılamaz (A'dan ödün), ama onaylanan bir olay sonradan kaybolmaz. Gerekçe: senaryo kartında kayıp sınırı %1 ve 5xx uyarısı yanlış sayıma dayanmamalı. Kısa bir kesintide uyarının gecikmesi (Kafka durdurma deneyinde 690 sn), yanlış sonuçtan iyidir.
 - **Bölünme yokken (E) seçimimiz L (gecikme) değil C.** `acks=all` her yazmada bütün ISR'yi bekler. Bunun gecikme bedelini üretimde ödemeyi kabul ediyoruz.
 - **PACELC sınıfı: PC/EC** (Kafka'nın `acks=all`, `min.insync.replicas=2` ayarıyla).
 - **Elasticsearch tarafı (pano/arama) daha gevşek: PA/EL'ye yakın.** Replika ve near-real-time arama (1 sn refresh), panonun birkaç saniye eski veri göstermesine izin veriyor.
@@ -285,7 +288,7 @@ Her aday için iki sayı ölçtük:
 | En çok 5xx üreten yol | /static/logo.png 720 | /static/logo.png 716 |
 
 - **Toplu tarafta:** Oran ve sıralama neredeyse değişmiyor. Ama mutlak sayılar değişiyor (33 fazladan 5xx). Sayım ya da faturalama gibi bir soruda bu fark hata olurdu.
-- **Akışta:** `dropDuplicatesWithinWatermark(8 alan)` kullanılıyor. Normal akış koşusunda Kafka'daki 65 tekrarın 65'i düşürüldü `[z8_g10_kafka_tekrar]`, `[z8_g10_spark_tekrar_dusen]`.
+- **Akışta:** `dropDuplicatesWithinWatermark(8 alan)` kullanılıyor. İlk akış koşusunda (kart koşulu, 12 dk) Kafka'daki 65 tekrarın 65'i düşürüldü `[z8_g10_kafka_tekrar]`, `[z8_g10_spark_tekrar_dusen]`.
 - **Zayıflık:** Aynı milisaniyede bütün alanları aynı olan iki gerçek istek tek sayılır. Gerçek sistemde üretici her isteğe bir `istek_id` (UUID) eklemeli ve tekilleştirme ona göre yapılmalı.
 
 # 7. Toplu hat (Z5)
@@ -405,6 +408,8 @@ Aynı sorguyu iki stratejiyle beşer kez çalıştırdık. İlk turu ısınma sa
 
 # 8. Akış hattı (Z8)
 
+> Sayılar `kanit/olcumler.csv`'den; ölçüm adları, tam tablolar ve zaman çizelgeleri **Ek A**'da (`rapor/ek_akis_deneyleri.md`).
+> Koşu adları (es1, w-kart, r1 …) kanıt dosyalarının adlarıdır; ilk geçtikleri yerde açıklanır.
 > Kod: `is/akis_log.py`, `is/akis_ozet.py`, `analiz/akis_deneyi.sh`, `analiz/kirilma_kafka.sh`.
 
 ## 8.1 İki akış sorusu ve pencereler
@@ -429,14 +434,14 @@ watermark 2 dk + 8 alana göre tekrar ayıklama
 | **Akış 1:** Son 5 dakikada 5xx oranı eşiği aştı mı? | **Kayan**, 5 dk, 1 dk kayma | Soru her dakika yeniden soruluyor. Sabit pencere bir patlamayı ikiye bölüp ikisinde de eşiğin altında gösterebilir. Kayan pencere patlamayı en geç 1 dk sonra kapatır. |
 | **Akış 2:** Pencerede ortalama yanıt süresi en yüksek yol? | **Sabit**, 5 dk, yol kalıbına göre (`/urun/123` → `/urun/{n}`) | Bir sıralama sorusu. Örtüşen pencereler aynı yavaşlığı 5 kez raporlar. Kalıp olmadan tek istekli bir ürün sayfası "en yavaş" çıkar. |
 
-**Akış 2'nin cevabı: `/sepet`.** Akış deneylerinin kanıt dosyalarındaki örnek pencerelerden 40'tan fazla olay içerenlerin hepsinde en yavaş yol `/sepet` çıktı (ortalama 199–250 ms, `kanit/akis-ozet-*.txt`). 14 günlük geçmiş veri de aynısını söylüyor: `/sepet` ortalama 229,5 ms, yolların ortancası 49,1 ms; 5 dakikalık pencerelerin %95,1'inde en yavaş o `[z8_yavas_yol_*]`.
+**Akış 2'nin cevabı: `/sepet`.** On akış koşusunun yazdığı 19 pencerenin 15'i dolu; bu 15 pencerenin hepsinde en yavaş yol `/sepet` (ortalama 199,2–250,2 ms). Kalan 4'ü, kazanan yolda en çok 24 olay olan kenar pencereler (üretici başlarken ya da geç veri atılırken oluşuyor). 14 günlük toplu veri aynı cevabı veriyor: `/sepet` ortalaması 229,5 ms, yolların ortancası 49,1 ms (~4,7 kat), 5 dk pencerelerin %95,1'inde en yavaş yol `/sepet`.
 
-**Seçilen eşik 0,20.** İki günlük erken örnekteki 2.874 adet 5 dk pencerede 5xx oranı p50 0,0574, p95 0,1045, p99 0,7596.
+**Eşik 0,20.** İki günlük erken örnekteki 2.874 adet 5 dk pencerede 5xx oranı p50 0,0574, p95 0,1045, p99 0,7596.
 
 - **p99 eşik olamaz.** Eşik hesabında kullandığımız iki günde (12-09, 12-10) patlama 05:00–05:20 UTC'deydi; 14 günlük veride patlama her gün bir saat sürüyor ama saati değişiyor (7.2). Bu iki günde patlama pencerelerin %1'inden fazlasını kaplıyor, bu yüzden p99 patlamanın **içine** düşüyor. p99'u eşik almak, patlamanın büyük kısmında susmak demek.
 - **0,20 ≈ 2 × p95.** Aşan 51 pencerenin 48'i patlama. Kalan 3'ü gece düşük hacimli (52–59 olay) pencereler.
 
-**Canlı akışta uyarı (gerçek eşik).** es1'de 281 olaylık bir pencere (0,2456), r2'de 2 olaylık bir pencere (0,5) uyarı verdi. İkisinin oranı da Kafka'nın tamamından hesaplananla aynı, yani yanlış uyarı değiller. Ama ikisi de üretici başlarken oluşan kenar pencereler. Gerçek sistemde "pencerede en az N olay" koşulu gerekir.
+**Canlı akışta uyarı (gerçek eşik).** Sonuçları Elasticsearch'e de yazan koşuda (es1) 281 olaylık bir pencere (0,2456), ikinci yeniden başlatma deneyinde (r2) 2 olaylık bir pencere (0,5) uyarı verdi. İkisinin oranı da Kafka'nın tamamından hesaplananla aynı, yani yanlış uyarı değiller. Ama ikisi de üretici başlarken oluşan kenar pencereler. Gerçek sistemde "pencerede en az N olay" koşulu gerekir.
 
 Patlamanın saati önceden bilinemediği için gerçek eşiğin büyük patlamada çalıştığını canlı gösteremedik. Düşük eşikli gösterim `kanit/uyari-gosterimi.md`'de, **gösterim amaçlı**.
 
@@ -458,13 +463,13 @@ Konu 6 bölümlü, anahtar `ip` (gerekçe 6.2: kapasite için 1 bölüm yeterdi,
     - `acks=all`: mesaj bütün eşzamanlı kopyalara (ISR) yazılmadan onaylanmaz.
     - Idempotent üretici: yeniden denenen mesaj bölümde ikinci kez yazılmaz, bölüm içi sıra korunur.
 - **Bedeli:** üretimde en yavaş ISR kopyasını beklemek. Bu kitte ölçülemedi: tek kopyada acks=all ile acks=1 arasındaki fark (132.918,8 ve 120.772,9 kayıt/s) koşular arası oynamanın içinde.
-- **Doğru seçim mi:** Evet. Kafka durdurma deneyinde Kafka 61 sn kapalıyken üretici hiçbir mesajı kaybetmedi ve çift yazmadı. Kafka'daki fazla 57 mesaj, üreticinin bilerek gönderdiği tekrarlar. Kartın %1 kayıp sınırı, birkaç ms'den önemli.
+- **Doğru seçim mi:** Evet. Kafka durdurma deneyinde (11. bölüm) Kafka 61 sn kapalıyken üretici hiçbir mesajı kaybetmedi ve çift yazmadı. Kafka'daki fazla 57 mesaj, üreticinin bilerek gönderdiği tekrarlar. Kartın %1 kayıp sınırı, birkaç ms'den önemli.
 
 ## 8.4 Watermark: 2 dk
 
 **Kart koşulları:** olayların %1'i en fazla 2 dk geç gelir, kayıp en fazla %1, uyarı en geç 600 sn.
 
-Seçilen 2 dk watermark, kart koşusunda yazılan pencerelerde sıfır fark verdi. Kart koşulunda (w-kart) kaçan 0, pencere başlangıcından Spark yazımına en uzun süre 480 sn.
+Seçilen 2 dk watermark, kart koşusunda yazılan pencerelerde sıfır fark verdi. Kart koşulundaki koşuda (w-kart) kaçan 0, pencere başlangıcından Spark yazımına en uzun süre 480 sn.
 
 **Tablo 8.1 — Geç veri deneyi (her koşu 30.000 olay, watermark 2 dk)**
 
@@ -491,7 +496,7 @@ Seçilen 2 dk watermark, kart koşusunda yazılan pencerelerde sıfır fark verd
 | Spark → Elasticsearch | `_id = deney\|pencere`, ayrı sorgu ve ayrı checkpoint | Idempotent yazma, **deneyle doğrulanmadı** |
 | Mantıksal tekrar | `dropDuplicatesWithinWatermark(8 alan)` | Watermark içinde tek sayılır |
 
-**Teslim garantisinin kapsamı:** iki yeniden başlatma ve Kafka durdurma deneyinde karşılaştırılan S3 pencerelerinde eksik ve çift sayım saptanmadı. ES ve S3 ortak commit kullanmadığından ES hedefi ayrıca doğrulanmalıdır.
+**Teslim garantisinin kapsamı:** S3'teki pencere sonuçlarında tam bir kez gösterdik (yeniden başlatma deneyleri r1, r2 ve Kafka durdurma deneyi); Elasticsearch dahil bütün hat için bu iddiayı kurmuyoruz — ES ile S3 ortak commit kullanmıyor.
 
 **Sınırları:**
 
@@ -502,7 +507,7 @@ Seçilen 2 dk watermark, kart koşusunda yazılan pencerelerde sıfır fark verd
 
 **Tablo 8.2 — Yeniden başlatma deneyleri (tam tablo: Ek A.5)**
 
-| | r1: `kill -9`, yığınlar arası | r2: `kill -9`, yığın ortası | Kafka kesintisi, yığın ortasında hata |
+| | r1: `kill -9`, yığınlar arası | r2: `kill -9`, yığın ortası | Kafka durdurma: yığın ortasında hata |
 |---|---|---|---|
 | İşin ölü kaldığı süre | 62 sn | 63 sn | 131 sn |
 | Yeniden başlayınca | batch 9, birikmiş 5.310 satır | yarım batch 10 aynı 1.504 satırla yeniden | yarım batch 6 aynı 1.503 satırla yeniden |
@@ -554,7 +559,9 @@ Kaynak: `kanit/olcumler.csv` (`z9_es_*`, `z9_s3_akis_5xx_satir`), `kanit/es-sorg
 
 ## 9.2 Arama ve gösterge paneli (Z9)
 
-**Ne yükledik.** İki günlük erken örneğin 200.000 ham satırı aynı temizlikten geçirildi:
+> Ayrıntı ve ölçüm adları: Ek A.7. Tam istek/yanıtlar: `kanit/es-sorgular.md`. Kod: `is/es_mapping.json`, `is/es_yukle.py`, `is/es_sorgu_olcum.py`, `is/kibana_pano.py`.
+
+**Ne yükledik.** 2 günlük 200.000 satırlık ilk veri (14 günlük 3 milyon satırlık toplu veri değil; o veriden yalnız yukarıdaki özet tablolar yüklendi) toplu hatla aynı temizlikten geçirildi:
 
 - Kirli 375 ve tekrar 402 satır atıldı.
 - `ip_bilgisi.csv` ile birleştirildi.
@@ -585,7 +592,7 @@ Akış sonuçları `akis_log.py --es` ile `akis-5xx` ve `akis-yavas-yol` indeksl
 - Ölçüm sırasında makinede bir Spark akış işi çalışıyordu. p99 birkaç yavaş çağrıdan geliyor (ES'nin kendi `took` medyanı 4 ms).
 - Erken örnekte en çok 5xx üreten yol kalıbı `/urun/{n}`. Nihai Spark sıralaması, ayrı 14 günlük veriyle Bölüm 7.2’de verilmiştir.
 
-**Toplu sonuçlar da ES'de (`analiz/sonuc_*.csv`, `is/es_toplu_yukle.py`).** Dört `toplu-ozet-*` indeksi var, belge sayıları CSV satırlarına eşit (24, 13, 4, 336). "Her günün en yüksek 5xx saati" sorgusu p50 5,6 ms, p99 10,16 ms (100 çağrı). Sorgu 7.2'deki bulguyu servis deposundan okuyor: patlama saati günden güne değişiyor.
+**Toplu sonuçlar da ES'de (toplu hattın sonuç tabloları `analiz/sonuc_*.csv`, `is/es_toplu_yukle.py`).** Dört `toplu-ozet-*` indeksi var, belge sayıları CSV satırlarına eşit (24, 13, 4, 336). "Her günün en yüksek 5xx saati" sorgusu p50 5,6 ms, p99 10,16 ms (100 çağrı). Sorgu 7.2'deki bulguyu servis deposundan okuyor: patlama saati günden güne değişiyor.
 
 **Pano.** `bsm461-pano`, 30 sn'de bir otomatik yenilenen üç görsel:
 
@@ -796,10 +803,15 @@ Z0 mimari ve garanti analizi, Z1 ölçek/eşik hesapları, Z6 servis deposu değ
 ## Ek A — Akış hattı ve arama (Elasticsearch) ayrıntısı (Bölüm 8 ve 9.2)
 
 > 8. bölümden taşınan ayrıntılar: ölçüm adları (köşeli parantez = `kanit/olcumler.csv`'deki satır), tam tablolar ve deney zaman çizelgeleri. Ham kanıtlar: `kanit/watermark-deneyi.md`, `kanit/yeniden-baslatma-deneyi.md`, `kanit/kirilma-deneyi-kafka.md`, `kanit/uyari-gosterimi.md`.
+>
+> **Koşu adları** (kanıt dosyalarının adları): **g10** ilk akış koşusu (kart koşulu, 12 dk) · **g12** Kafka durdurma deneyi ·
+> **w-kart / w-gec30 / w-gec30-10dk** geç veri (watermark) deneyi koşuları · **r1 / r2** yeniden başlatma deneyleri
+> (`kill -9` yığınlar arasında / yığın ortasında) · **es1** sonuçları Elasticsearch'e de yazan koşu ·
+> **uyari-demo / uyari-demo2** düşük eşikli uyarı gösterimi (0,10 / 0,05).
 
 ## A.1 Eşik ve canlı uyarı (8.1'e)
 
-**Seçilen eşik 0,20.** İki günlük erken örnekteki 2.874 adet 5 dk pencerede 5xx oranı:
+**Eşik 0,20.** İki günlük erken örnekteki 2.874 adet 5 dk pencerede 5xx oranı:
 
 - p50 0,0574 `[z8_esik_5xx_p50]`
 - p95 0,1045 `[z8_esik_5xx_p95]`
@@ -815,6 +827,13 @@ Z0 mimari ve garanti analizi, Z1 ölçek/eşik hesapları, Z6 servis deposu değ
 
 r2 koşusunda da (gerçek eşik 0,20) 12:16–12:21 penceresi 2 olayla (oran 0,5) uyarı verdi `[z8_r2_uyari_penceresi_olay]`. Kafka'dan beklenen oran da aynı.
 
+**Akış 2'nin cevabı (`analiz/akis_yavas_yol_say.py`, akış işinin S3'e yazdığı `yavas_yol` çıktısı, 10 koşu):**
+
+- Yazılan pencere 19 `[z8_akis_yavas_yol_pencere]`. Dolu pencere, yani kazanan yolda en az 30 olay olan pencere: 15 `[z8_akis_yavas_yol_dolu_pencere]`. Bunlarda kazanan yolun en az 44 olayı var `[z8_akis_yavas_yol_dolu_olay_min]`.
+- Dolu pencerelerin hepsinde en yavaş yol `/sepet`: 15 `[z8_akis_yavas_yol_sepet_pencere]`. Ortalaması 199,2 `[z8_akis_yavas_yol_sepet_ort_min]` ile 250,2 ms `[z8_akis_yavas_yol_sepet_ort_max]` arasında.
+- Kenar pencere 4 `[z8_akis_yavas_yol_kenar_pencere]`. Kazanan yolda en çok 24 olay var `[z8_akis_yavas_yol_kenar_olay_max]`. Bunlar es1 12:05 (`/api/arama`, 2 olay), g12 11:10 (`/api/stok/{n}`, 1 olay), w-gec30-10dk 11:25 (`/sepet`, 1 olay) ve 11:30 (`/api/arama`, 24 olay; geç verinin atıldığı koşu).
+- Toplu sağlama (toplu hat, `analiz/yavas_yol.py`): `/sepet` 229,5 ms `[z8_yavas_yol_1_ort_sure]`, yolların ortancası 49,1 ms `[z8_yavas_yol_ortanca]`. 4.032 pencerenin %95,1'inde `/sepet` en yavaş `[z8_yavas_yol_1_pencere_payi]`.
+
 ## A.2 Üretici ayarları (8.3'e)
 
 - **Ne sağlıyor:**
@@ -824,7 +843,7 @@ r2 koşusunda da (gerçek eşik 0,20) 12:16–12:21 penceresi 2 olayla (oran 0,5
     - Üretimde her yazmada en yavaş ISR kopyasını beklemek.
     - Bu kitte ölçülebilir bir bedel yok: tek bölümde acks=all medyan 132.918,8 kayıt/s `[z8_kapasite_uretici_acks_all]`, acks=1 + idempotent kapalı 120.772,9 kayıt/s `[z8_kapasite_uretici_acks_1]`. Fark koşular arası oynamanın içinde. RF 1'de ISR tek kopya.
 - **Senaryomuz için doğru mu? Evet.**
-    - Kafka durdurma deneyinde (Kafka 61 sn kapalı) üretici 7 bağlantı hatası verdi ama hiçbir mesajı kaybetmedi. Kafka dönünce kuyruğu gönderdi ve hiçbiri çift yazılmadı. Kafka'daki fazla mesaj (57) tam olarak üreticinin bilerek gönderdiği tekrar sayısı `[z8_g12_kafka_tekrar]`.
+    - Kafka durdurma deneyinde (g12, Kafka 61 sn kapalı) üretici 7 bağlantı hatası verdi ama hiçbir mesajı kaybetmedi. Kafka dönünce kuyruğu gönderdi ve hiçbiri çift yazılmadı. Kafka'daki fazla mesaj (57) tam olarak üreticinin bilerek gönderdiği tekrar sayısı `[z8_g12_kafka_tekrar]`.
     - Kartın kayıp sınırı %1 ve uyarının doğruluğu, birkaç ms'lik gecikmeden önemli.
 
 ## A.3 Watermark deneyi (8.4'e)
@@ -858,17 +877,17 @@ Kaynak: `[z8_<koşu>_kafka_gec_120sn_ustu]`, `[z8_<koşu>_spark_watermark_dusen_
 |---|---|---|
 | Üretici → Kafka | `acks=all` + idempotent üretici | Bölüm içinde yeniden denemede çift yazmaz (idempotent üretici). Üreticinin **bilerek** gönderdiği tekrarlar ayrı olaylardır. |
 | Kafka → Spark | Ofsetler checkpoint'te (`s3a://islenmis/_checkpoint/log/<deney>/`). Yeniden başlayınca son tamamlanmamış yığın aynı ofset aralığıyla yeniden işlenir | En az bir kez okuma |
-| Spark → S3 Parquet (`hata_orani`, `kirli`) | Dosya hedefinin commit günlüğü `_spark_metadata`: bir yığının dosyaları ancak günlüğe yazılınca görünür. Yeniden işlenen yığın ikinci kez eklenmez | Tam bir kez, okuyucu `_spark_metadata`'yı kullanırsa (r1, r2, Kafka durdurma deneyi ile gösterildi) |
-| Spark → S3 `yavas_yol` (foreachBatch) | Her yığın `batch_id=N` klasörüne `overwrite`. Yeniden işlenince aynı klasörün üstüne yazılır | Tam bir kez (idempotent yazma; r1, r2, Kafka durdurma deneyinde sabit pencerelerde kaçan 0, fazla 0) |
+| Spark → S3 Parquet (`hata_orani`, `kirli`) | Dosya hedefinin commit günlüğü `_spark_metadata`: bir yığının dosyaları ancak günlüğe yazılınca görünür. Yeniden işlenen yığın ikinci kez eklenmez | Tam bir kez, okuyucu `_spark_metadata`'yı kullanırsa (r1, r2, g12 ile gösterildi) |
+| Spark → S3 `yavas_yol` (foreachBatch) | Her yığın `batch_id=N` klasörüne `overwrite`. Yeniden işlenince aynı klasörün üstüne yazılır | Tam bir kez (idempotent yazma; r1, r2, g12'de sabit pencerelerde kaçan 0, fazla 0) |
 | Spark → Elasticsearch | `_id = deney\|pencere_baslangic` ile `_bulk index`, S3'ten ayrı bir sorgu ve ayrı checkpoint | Idempotent yazma (aynı `_id` aynı belgenin üstüne yazar), **deneyle doğrulanmadı**: yeniden başlatma deneyleri `--es` olmadan yapıldı |
 | Mantıksal tekrarlar | `dropDuplicatesWithinWatermark(8 alan)` | Watermark içinde gelen tekrar 1 kez sayılır |
 
 **Deneyle gösterdiklerimiz:**
 
-- **Kafka 61 sn durdu, iş çöktü ve yeniden başlatıldı (Kafka durdurma deneyi):** kayan pencerelerde beklenen 81.987 ↔ sayılan 81.987, en büyük fark 0 `[z8_g12_kayan_pencere_max_fark]`. Sabit pencerelerde kaçan 0 `[z8_g12_sabit_pencere_kacan]`.
+- **Kafka 61 sn durdu, iş çöktü ve yeniden başlatıldı (g12):** kayan pencerelerde beklenen 81.987 ↔ sayılan 81.987, en büyük fark 0 `[z8_g12_kayan_pencere_max_fark]`. Sabit pencerelerde kaçan 0 `[z8_g12_sabit_pencere_kacan]`.
 - **İş `kill -9` ile öldürüldü ve aynı checkpoint ile yeniden başlatıldı, yığınlar arasında (r1) ve yığın ortasında (r2):** kayıp 0, çift sayım 0, S3'te kayıtsız dosya 0. Bkz. A.5.
 
-**Teslim garantisinin kapsamı:** iki yeniden başlatma ve Kafka durdurma deneyinde karşılaştırılan S3 pencerelerinde eksik ve çift sayım saptanmadı. ES ve S3 ortak commit kullanmadığından ES hedefi ayrıca doğrulanmalıdır.
+**Teslim garantisinin kapsamı:** S3'teki pencere sonuçlarında tam bir kez gösterdik (yeniden başlatma deneyleri r1, r2 ve Kafka durdurma deneyi); Elasticsearch dahil bütün hat için bu iddiayı kurmuyoruz — ES ile S3 ortak commit kullanmıyor.
 
 Spark yığınları yeniden **işliyor** (okuma en az bir kez), ama S3'e sonucu ikinci kez **yazmıyor**. ES'ye yazma ile S3'e yazma ayrı sorgularda, ayrı checkpoint'lerle yürüyor. Biri yazıp öteki yazmadan iş ölürse iki depo bir süre farklı olabilir. Bu yüzden iddiayı S3 ile sınırlıyoruz.
 
@@ -1018,7 +1037,7 @@ Bu aşamada 10 görev var. Medyan ve en uzun görev 0,2 sn, en kısası 74 ms. K
 
 ![Şekil C.4](../kanit/kibana-pano-akis.png)
 
-**Şekil C.4 — Akış paneli, es1 koşusu (eşik 0,20, yatay çizgi).** 5 dk'lık kayan pencerelerin 5xx oranı akış işinden Elasticsearch'e yazıldı. 12:06 UTC penceresi (eksende Türkiye saatiyle 15:06) 0,2456 ile eşiği geçti ve `uyari=true` yazıldı. Bu, üretici başlarken oluşan 281 olaylık bir kenar pencere (bkz. 8.1).
+**Şekil C.4 — Akış paneli, sonuçları ES'ye de yazan akış koşusu (es1) (eşik 0,20, yatay çizgi).** 5 dk'lık kayan pencerelerin 5xx oranı akış işinden Elasticsearch'e yazıldı. 12:06 UTC penceresi (eksende Türkiye saatiyle 15:06) 0,2456 ile eşiği geçti ve `uyari=true` yazıldı. Bu, üretici başlarken oluşan 281 olaylık bir kenar pencere (bkz. 8.1).
 
 ![Şekil C.5 — Ortam doğrulama çıktısı](../kanit/ortam.png)
 

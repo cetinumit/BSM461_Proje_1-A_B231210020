@@ -1,9 +1,11 @@
 # 6. Bölümleme, çoğaltma ve tutarlılık (Z3)
 
-> Taslak (K2). Bütün sayılar `kanit/olcumler.csv`'den. Hangi satırdan geldiği köşeli parantezde: `[z3_ip_en_buyuk_pay]`.
+> Bütün sayılar `kanit/olcumler.csv`'den. Hangi satırdan geldiği köşeli parantezde: `[z3_ip_en_buyuk_pay]`.
 > Komutlar: `docker compose exec spark spark-submit is/bolumleme_olcum.py` (iki kez çalıştırıldı, çıktılar aynı),
 > `docker compose exec araclar python analiz/kafka_bolum_dagilimi.py`. Veri: grup B231210020'un 2 günlük toplu verisi,
-> 200.000 satır `[z3_toplam_satir]`.
+> 200.000 satır `[z3_toplam_satir]`. Bölümleme ölçümlerinin hepsi bu ilk veriyle yapıldı; toplu hat (5. ve 7. bölüm) 14 günlük
+> 3.000.000 satırla çalışıyor. IP çarpıklığı orada da aynı: en büyük IP'nin payı %17,46 `[z3_3m_ip_en_buyuk_pay]` (burada %17,39), farklı IP 2.000 `[z3_3m_ip_farkli_deger]`
+> (`analiz/ip_payi_3m.py`).
 
 ## 6.1 Bölüm anahtarı adayları ve sıcak nokta
 
@@ -25,7 +27,7 @@ Her aday için iki sayı ölçtük:
 
 **Çözüm: tuzlama (önce / sonra).** Anahtar `ip + "#" + tuz` yapıldı. Tuz 0–7, satırın kendi alanlarının hash'inden üretiliyor, yani her çalıştırmada aynı. En büyük anahtarın payı %17,39'dan %2,23'e, en dolu ÷ ortalama 2,224'ten 1,352'ye indi. Bedeli: aynı IP'nin satırları 8 parçaya dağılıyor. IP başına bir toplama (ör. IP başına istek sayısı) iki aşamalı yapılmalı: önce `ip+tuz`'a göre kısmi toplam, sonra `ip`'ye göre birleştirme.
 
-`tarih` aday olarak kötü. Toplu veride yalnızca 2 gün var, 8 bölümün 6'sı boş kalıyor. Ama tarih, S3'teki **dosya düzeni** (Parquet `partitionBy("tarih")`, K1'in Z4/Z7 kararı) için doğru anahtar. Sorgular tarih aralığıyla süzülür ve bölüm budama (partition pruning) çalışır. Paralel işlem dengesi ile dosya düzeni ayrı kararlar.
+`tarih` aday olarak kötü. Toplu veride yalnızca 2 gün var, 8 bölümün 6'sı boş kalıyor. Ama tarih, S3'teki **dosya düzeni** (Parquet `partitionBy("tarih")`, 5. bölümdeki dosya düzeni kararı) için doğru anahtar. Sorgular tarih aralığıyla süzülür ve bölüm budama (partition pruning) çalışır. Paralel işlem dengesi ile dosya düzeni ayrı kararlar.
 
 ## 6.2 Kafka konusunun bölümlenmesi
 
@@ -38,7 +40,7 @@ Her aday için iki sayı ölçtük:
 | En dolu ÷ ortalama | 1,000 | 1,174 | 1,418 | 1,798 | 2,501 |
 | Kaynak | `[z8_kafka_1bolum_en_dolu_ort]` | `[z8_kafka_3bolum_en_dolu_ort]` | `[z8_kafka_6bolum_en_dolu_ort]` | `[z8_kafka_8bolum_en_dolu_ort]` | `[z8_kafka_12bolum_en_dolu_ort]` |
 
-**Karar: 6 bölüm** (K16).
+**Karar: 6 bölüm.**
 - **Aktarım hızı için 1 bölüm yeterdi.** Tek bölümlü konuda üretici 132.918,8 kayıt/s `[z8_kapasite_uretici_acks_all]`, tüketici 52.843,4 mesaj/s `[z8_kapasite_tuketici]` ölçtük. Senaryo kartının tepe yükü 1.200 olay/s. Bu yüzden bölüm sayısını belirleyen şey kapasite değil, **paralellik ↔ dengesizlik ödünleşimi**.
 - **Neden çok bölüm değil?** Bir IP her zaman tek bölüme düşer. En sık IP'nin payı %17,4 olduğu için bölüm sayısı 1/0,174 ≈ 5,7'yi geçince o bölüm ortalamanın üstünde kalmak zorunda. 8 ve 12 bölüm dengesizliği 1,80 ve 2,50'ye çıkarıyor.
 - **Neden 3 değil?** 3 bölüm daha dengeli (1,174), ama Spark Kafka kaynağı her yığında bölüm başına bir görev açar. 3 bölümle en fazla 3 paralel görev olur. 6 bölüm paralelliği ikiye katlıyor, dengesizlik 1,42'de kalıyor.
@@ -51,7 +53,7 @@ Her aday için iki sayı ölçtük:
 
 | Bileşen | Kitte | Üretimde olması gereken | Neden |
 |---|---|---|---|
-| Kafka | 1 broker, `replication.factor=1` | 3 broker, RF 3, `min.insync.replicas=2`, üretici `acks=all` | Bir broker ölünce veri ve erişim gitmesin. G12'de tek broker durunca akış işi 60 sn'de çöktü (bkz. 11. bölüm) |
+| Kafka | 1 broker, `replication.factor=1` | 3 broker, RF 3, `min.insync.replicas=2`, üretici `acks=all` | Bir broker ölünce veri ve erişim gitmesin. Kafka durdurma deneyinde tek broker durunca akış işi 60 sn'de çöktü (bkz. 11. bölüm) |
 | S3 (SeaweedFS) | 1 düğüm, çoğaltma yok (`replicaPlacement:000`) | En az 3 kopya ya da silme kodlaması (erasure coding) | Ham veri 365 gün saklanacak (senaryo kartı). Disk kaybı = veri kaybı |
 | Spark | `local[*]`, sürücü ve yürütücü aynı süreçte | Küme (3+ yürütücü), işler denetleyici altında | Durumun kalıcılığı checkpoint'te (S3) olduğu için yürütücü kaybı yeniden hesaplanabilir. Asıl risk sürücünün tek olması |
 | Elasticsearch | 1 düğüm, 0 replika | 3 düğüm, 1 replika | Arama/pano okumaları düğüm kaybında sürsün |
@@ -60,14 +62,14 @@ Her aday için iki sayı ölçtük:
 
 ## 6.4 Tutarlılık: C mi A mı? PACELC
 
-- **Ağ bölünmesinde (P) seçimimiz C (tutarlılık).** Kafka'da `acks=all` + `min.insync.replicas=2` ile, yeterli kopyaya ulaşamayan bölüme yazma **reddedilir** (`NotEnoughReplicas`). Üretici bekler ya da yeniden dener (G12'de üretici mesajları kuyrukta tuttu). Bu bölünmede yazma kullanılamaz (A'dan ödün), ama onaylanan bir olay sonradan kaybolmaz. Gerekçe: senaryo kartında kayıp sınırı %1 ve 5xx uyarısı yanlış sayıma dayanmamalı. Kısa bir kesintide uyarının gecikmesi (G12: 690 sn), yanlış sonuçtan iyidir.
+- **Ağ bölünmesinde (P) seçimimiz C (tutarlılık).** Kafka'da `acks=all` + `min.insync.replicas=2` ile, yeterli kopyaya ulaşamayan bölüme yazma **reddedilir** (`NotEnoughReplicas`). Üretici bekler ya da yeniden dener (Kafka durdurma deneyinde üretici mesajları kuyrukta tuttu). Bu bölünmede yazma kullanılamaz (A'dan ödün), ama onaylanan bir olay sonradan kaybolmaz. Gerekçe: senaryo kartında kayıp sınırı %1 ve 5xx uyarısı yanlış sayıma dayanmamalı. Kısa bir kesintide uyarının gecikmesi (Kafka durdurma deneyinde 690 sn), yanlış sonuçtan iyidir.
 - **Bölünme yokken (E) seçimimiz L (gecikme) değil C.** `acks=all` her yazmada bütün ISR'yi bekler. Bunun gecikme bedelini üretimde ödemeyi kabul ediyoruz.
 - **PACELC sınıfı: PC/EC** (Kafka'nın `acks=all`, `min.insync.replicas=2` ayarıyla).
 - **Elasticsearch tarafı (pano/arama) daha gevşek: PA/EL'ye yakın.** Replika ve near-real-time arama (1 sn refresh), panonun birkaç saniye eski veri göstermesine izin veriyor.
 
 ## 6.5 İdempotentlik: bir olay iki kez gelirse
 
-Üretici olayların %0,2'sini bilerek iki kez gönderiyor. Log şablonunda olay kimliği yok. Bu yüzden tekilleştirme anahtarı **8 alanın tamamı**, `olay_zamani` dahil (K13).
+Üretici olayların %0,2'sini bilerek iki kez gönderiyor. Log şablonunda olay kimliği yok. Bu yüzden tekilleştirme anahtarı **8 alanın tamamı**, `olay_zamani` dahil.
 
 **Tablo 6.4 — Tekrarların sonuca etkisi (toplu veri)**
 
@@ -79,5 +81,5 @@ Her aday için iki sayı ölçtük:
 | En çok 5xx üreten yol | /static/logo.png 720 | /static/logo.png 716 |
 
 - **Toplu tarafta:** Oran ve sıralama neredeyse değişmiyor. Ama mutlak sayılar değişiyor (33 fazladan 5xx). Sayım ya da faturalama gibi bir soruda bu fark hata olurdu.
-- **Akışta:** `dropDuplicatesWithinWatermark(8 alan)` kullanılıyor. G10'da Kafka'daki 65 tekrarın 65'i düşürüldü `[z8_g10_kafka_tekrar]`, `[z8_g10_spark_tekrar_dusen]`.
+- **Akışta:** `dropDuplicatesWithinWatermark(8 alan)` kullanılıyor. İlk akış koşusunda (kart koşulu, 12 dk) Kafka'daki 65 tekrarın 65'i düşürüldü `[z8_g10_kafka_tekrar]`, `[z8_g10_spark_tekrar_dusen]`.
 - **Zayıflık:** Aynı milisaniyede bütün alanları aynı olan iki gerçek istek tek sayılır. Gerçek sistemde üretici her isteğe bir `istek_id` (UUID) eklemeli ve tekilleştirme ona göre yapılmalı.

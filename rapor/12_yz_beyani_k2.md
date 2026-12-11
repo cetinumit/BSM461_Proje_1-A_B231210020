@@ -1,4 +1,4 @@
-# 12. Yapay zekâ kullanım beyanı — K2 (Ümit: bölümleme, akış hattı, arama, Kafka kırılma deneyi)
+# 12. Yapay zekâ kullanım beyanı — Ümit (bölümleme, akış hattı, arama, Kafka kırılma deneyi)
 
 Bu bölümdeki işlerde iki yapay zekâ aracı kullanıldı. **Claude (sohbet)** planlama ve inceleme için kullanıldı: görevleri, kabul ölçütlerini ve rapor yapısını önerdi, ara raporları okuyup düzeltme istedi (ör. eşiğin p99 yerine 0,20 olması, "tam bir kez" cümlesinin S3 ile sınırlanması, patlama saatinin genellenmemesi). **Claude Code** uygulama için kullanıldı: aşağıdaki kodun ve rapor taslaklarının ilk hâlini yazdı, deneyleri Docker ortamında çalıştırdı ve sonuçları `kanit/olcumler.csv`'ye yazdı. Kararları (bölüm sayısı, watermark, eşik, ES eşlemesi, deney tasarımı) Ümit onayladı ya da yönlendirdi; Ümit sunumda bunları savunacak. Rapordaki her sayı, adı `olcumler.csv`'de bulunan gerçek bir komut çıktısından gelir; ölçülmeyen değerler "hesap, ölçülmedi" diye işaretlidir. Commit'lerin yazarı Ümit'in kendi git kimliğidir.
 
