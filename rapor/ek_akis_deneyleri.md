@@ -18,6 +18,12 @@
 
 r2 koşusunda da (gerçek eşik 0,20) 12:16–12:21 penceresi 2 olayla (oran 0,5) uyarı verdi `[z8_r2_uyari_penceresi_olay]`. Kafka'dan beklenen oran da aynı.
 
+**Akış 2'nin cevabı (`analiz/akis_yavas_yol_say.py`, akış işinin S3'e yazdığı `yavas_yol` çıktısı, 10 koşu):**
+- Yazılan pencere 19 `[z8_akis_yavas_yol_pencere]`. Dolu pencere, yani kazanan yolda en az 30 olay olan pencere: 15 `[z8_akis_yavas_yol_dolu_pencere]`. Bunlarda kazanan yolun en az 44 olayı var `[z8_akis_yavas_yol_dolu_olay_min]`.
+- Dolu pencerelerin hepsinde en yavaş yol `/sepet`: 15 `[z8_akis_yavas_yol_sepet_pencere]`. Ortalaması 199,2 `[z8_akis_yavas_yol_sepet_ort_min]` ile 250,2 ms `[z8_akis_yavas_yol_sepet_ort_max]` arasında.
+- Kenar pencere 4 `[z8_akis_yavas_yol_kenar_pencere]`. Kazanan yolda en çok 24 olay var `[z8_akis_yavas_yol_kenar_olay_max]`. Bunlar es1 12:05 (`/api/arama`, 2 olay), g12 11:10 (`/api/stok/{n}`, 1 olay), w-gec30-10dk 11:25 (`/sepet`, 1 olay) ve 11:30 (`/api/arama`, 24 olay; geç verinin atıldığı koşu).
+- Toplu sağlama (toplu hat, `analiz/yavas_yol.py`): `/sepet` 229,5 ms `[z8_yavas_yol_1_ort_sure]`, yolların ortancası 49,1 ms `[z8_yavas_yol_ortanca]`. 4.032 pencerenin %95,1'inde `/sepet` en yavaş `[z8_yavas_yol_1_pencere_payi]`.
+
 ## A.2 Üretici ayarları (8.3'e)
 
 - **Ne sağlıyor:**

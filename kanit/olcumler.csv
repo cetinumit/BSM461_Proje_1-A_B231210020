@@ -503,3 +503,11 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 16:24,z8_yavas_yol_ortanca,yavas_yol.py: 2.988.051 temiz satır / 14 gün; 13 yol kalıbının ortalamalarının ortancası,1,49.1,ms
 2026-12-11 16:24,z8_yavas_yol_1_pencere,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /sepet en yavaş olduğu 5 dk pencere (toplam 4032),1,3836,pencere
 2026-12-11 16:24,z8_yavas_yol_1_pencere_payi,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /sepet en yavaş olduğu pencere / 4032,1,95.1,%
+2026-12-11 17:32,z8_akis_yavas_yol_pencere,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): yazılan pencere",1,19,pencere
+2026-12-11 17:32,z8_akis_yavas_yol_dolu_pencere,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): kazanan yolda >= 30 olay olan pencere",1,15,pencere
+2026-12-11 17:32,z8_akis_yavas_yol_sepet_pencere,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): dolu pencerelerden en yavaşı /sepet olan",1,15,pencere
+2026-12-11 17:32,z8_akis_yavas_yol_kenar_pencere,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): kazanan yolda < 30 olay olan (kenar) pencere",1,4,pencere
+2026-12-11 17:32,z8_akis_yavas_yol_sepet_ort_min,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): dolu pencerelerde /sepet ortalama süresi, en küçük",1,199.2,ms
+2026-12-11 17:32,z8_akis_yavas_yol_sepet_ort_max,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): dolu pencerelerde /sepet ortalama süresi, en büyük",1,250.2,ms
+2026-12-11 17:32,z8_akis_yavas_yol_dolu_olay_min,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): dolu pencerelerde kazanan yolun olayı, en az",1,44,olay
+2026-12-11 17:32,z8_akis_yavas_yol_kenar_olay_max,"akis_yavas_yol_say.py: 10 akış koşusunun yavas_yol çıktısı (S3, pencere başına en yavaş yol): kenar pencerelerde kazanan yolun olayı, en çok",1,24,olay

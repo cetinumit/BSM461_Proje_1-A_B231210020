@@ -26,6 +26,8 @@ uretici.py ──(anahtar=ip, acks=all, idempotent)──► Kafka "web-loglari"
 | **Akış 1:** Son 5 dakikada 5xx oranı eşiği aştı mı? | **Kayan**, 5 dk, 1 dk kayma | Soru her dakika yeniden soruluyor. Sabit pencere bir patlamayı ikiye bölüp ikisinde de eşiğin altında gösterebilir. Kayan pencere patlamayı en geç 1 dk sonra kapatır. |
 | **Akış 2:** Pencerede ortalama yanıt süresi en yüksek yol? | **Sabit**, 5 dk, yol kalıbına göre (`/urun/123` → `/urun/{n}`, K18) | Bir sıralama sorusu. Örtüşen pencereler aynı yavaşlığı 5 kez raporlar. Kalıp olmadan tek istekli bir ürün sayfası "en yavaş" çıkar. |
 
+**Akış 2'nin cevabı: `/sepet`.** On akış koşusunun yazdığı 19 pencerenin 15'i dolu; bu 15 pencerenin hepsinde en yavaş yol `/sepet` (ortalama 199,2–250,2 ms). Kalan 4'ü, kazanan yolda en çok 24 olay olan kenar pencereler (üretici başlarken ya da geç veri atılırken oluşuyor). 14 günlük toplu veri aynı cevabı veriyor: `/sepet` ortalaması 229,5 ms, yolların ortancası 49,1 ms (~4,7 kat), 5 dk pencerelerin %95,1'inde en yavaş yol `/sepet`.
+
 **Eşik 0,20 (K17).** Toplu verideki 2.874 adet 5 dk pencerede 5xx oranı p50 0,0574, p95 0,1045, p99 0,7596.
 - **p99 eşik olamaz.** Eşik hesabında kullandığımız iki günde (12-09, 12-10) patlama 05:00–05:20 UTC'deydi; 14 günlük veride patlama her gün bir saat sürüyor ama saati değişiyor (7.2). Bu iki günde patlama pencerelerin %1'inden fazlasını kaplıyor, bu yüzden p99 patlamanın **içine** düşüyor. p99'u eşik almak, patlamanın büyük kısmında susmak demek.
 - **0,20 ≈ 2 × p95.** Aşan 51 pencerenin 48'i patlama. Kalan 3'ü gece düşük hacimli (52–59 olay) pencereler.
