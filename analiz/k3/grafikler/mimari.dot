@@ -32,5 +32,5 @@ R -> L [label="13"];
 L -> E [label="14"];
 A -> E [label="15"];
 E -> D [label="16"];
-T -> E [label="17",style=dashed,color="#9c661e",constraint=false];
+C -> E [label="17 · Python yükleyici",constraint=false];
 }

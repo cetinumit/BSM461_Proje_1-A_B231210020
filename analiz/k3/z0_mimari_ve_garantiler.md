@@ -1,10 +1,10 @@
 # Z0 — Mimari şema ve garanti tablosu
 
-BSM461 · B231210020 · Şablon 1 · Güncel kaynak: main 5367b11, K3 çalışma kopyası ab4fc5b.
+BSM461 · B231210020 · Şablon 1 · Güncel kaynak: main 2724533, K3 çalışma kopyası 5062fd6.
 
 ## Mimari
 
-Ödev yönergesi s. 17–18: her kutuda ürün/sürüm, her okta kopya/sıra/ağ bölünmesi. Şema, kodda mevcut veri yollarını gösterir; 17 numaralı kesik ok henüz uygulanmamış öneridir. Toplu ve akış üreticileri aynı Python betiğinin farklı kipleridir; Kafka'dan ham S3'e sürekli arşivleme yoktur. Şema tek fiziksel makinedeki Compose servislerini mantıksal olarak ayırır. Parquet dosya biçimidir; ayrı servis değildir. Python grafiklerinde kullanılan Matplotlib sürümü 3.10.8 (bu paketin oluşturulduğu ortam); yerel sürüm sabitlenmediyse doğrulanmalıdır. MongoDB 7.0 kitte alternatif profildir, aktif veri yolunda değildir.
+Ödev yönergesi s. 17–18: her kutuda ürün/sürüm, her okta kopya/sıra/ağ bölünmesi. Şema, kodda mevcut veri yollarını gösterir; 17 numaralı ok G17 ile uygulanmış CSV üzerinden toplu özet yüklemesidir; Delta’dan doğrudan okuma değildir. Toplu ve akış üreticileri aynı Python betiğinin farklı kipleridir; Kafka'dan ham S3'e sürekli arşivleme yoktur. Şema tek fiziksel makinedeki Compose servislerini mantıksal olarak ayırır. Parquet dosya biçimidir; ayrı servis değildir. Python grafiklerinde kullanılan Matplotlib sürümü 3.10.8 (bu paketin oluşturulduğu ortam); yerel sürüm sabitlenmediyse doğrulanmalıdır. MongoDB 7.0 kitte alternatif profildir, aktif veri yolunda değildir.
 
 ![Mimari şema](grafikler/mimari.png)
 
@@ -40,7 +40,7 @@ flowchart LR
   L -->|14| E
   A -->|15| E
   E -->|16| D
-  T -.->|17| E
+  C -->|17| E
 ```
 
 ## Ok bazında garanti tablosu
@@ -55,7 +55,7 @@ Kopya sayısı bağımsız dayanıklı replika sayısını ifade eder; RAM tampo
 | 04 S3 ham → Spark Batch | JSON ve boyut CSV | Kaynak tek kopya | Paralel okuma, global sıra yok | Erişim yoksa okuma/iş başarısız olabilir; kaynak değişmezse yeniden çalıştırılır. |
 | 05 Batch → Parquet | Temiz veri, ayrı karantina | Tek S3 volume | Tarih bölümü, satır sırası garanti değil | Overwrite atomik veri kümesi yayını değildir; kesinti deneyinde okuma hatası/kısmi sonuç görüldü. |
 | 06 Parquet → Batch | Temiz veri ve toplama girdisi | Kaynak tek kopya | Global sıra yok | Okuma durur/hata; eksik overwrite girdisi yanlış sonuç üretebilir. Tamamlanmış veri kullanılmalı. |
-| 07 Batch → Delta | Dört özet tablo; ayrı Delta deneyinde olay tablosu | Tek S3 volume | Sürüm commit sırası; satır sırası yok | Commit edilmeyen yeni dosyalar okuyucuya görünmez; Z7 tek yazıcı deneyinde eski sürüm korundu. Çok yazıcı güvenliği ve S3 kesintisi ayrıca test edilmeli. |
+| 07 Batch → Delta | Dört özet tablo; ayrı Delta deneyinde olay tablosu | Tek S3 volume | Sürüm commit sırası; satır sırası yok | Commit edilmeyen yeni dosyalar okuyucuya görünmez; Z7 tek yazıcı deneyinde eski sürüm korundu. S3 kesintisi altında toplu Delta overwrite testi de önceki sürümün okunabilirliğini gösterdi; çok yazıcı ve akış checkpoint kesintisi test edilmedi. |
 | 08 Batch → yerel CSV/grafik | Dört küçültülmüş özet, iki grafik | Tek çalışma klasörü | CSV sorgu sıralaması; grafik belirli sıralama | Ağ aktarımı yok; kesintide yarım CSV olabilir, yeniden üretim ve toplam kontrolü gerekir. |
 | 09 Kafka → Spark Streaming | Bölüm/ofset + JSON | Kafka RF=1; state ayrı | Bölüm/ofset sırası; global olay zamanı sırası yok | Ofset okuma durabilir, G12'de iş zaman aşımıyla durdu. Aynı checkpoint ile elle yeniden başlatıldı. |
 | 10 Streaming → S3 Parquet | 5xx, tüm/yavaş yollar, kirli | Tek S3 volume | Pencere/batch kimliği; global sıra yok | 5xx/kirli dosya sink metadata günlüğü; yavaş yol batch_id overwrite. r1/r2'de yazılmış pencerelerde fark 0; fiziksel overwrite kesintisine genellenmez. |
@@ -65,7 +65,7 @@ Kopya sayısı bağımsız dayanıklı replika sayısını ifade eder; RAM tampo
 | 14 Yükleyici → ES | Maskeli olay belgesi | 1 primary, 0 replica | Belge kimliği, global sıra yok | Bulk kısmen başarısız olabilir. Deterministik SHA-1 kimliği aynı indekste tekrar yazımı sınırlar; yükleyici indeksleri yeniden kurar. |
 | 15 Streaming → ES | 5xx / yavaş yol pencereleri (--es) | 1 primary, 0 replica | Deney+pencere kimliği, global sıra yok | Bulk hatası sorguyu durdurabilir. Aynı somut indekste aynı kimlik overwrite; Parquet ile atomik ortak commit yok. ES1 4/4 pencere sayısı, tam uzlaşma değil. |
 | 16 ES → Kibana | Arama, toplama, pano | ES tek kopya; pano ayrı veri kopyası değil | Sorgu sırası/filtre, global sıra yok | ES erişilemezse sorgu hata verir/eski görüntü kalabilir. Refresh görünürlüğü sorgu p99'dan farklıdır. |
-| 17 Delta → ES (öneri) | Toplu özetler | Önerilen ES replika ≥1 | Veri kümesi+kapsam+özet anahtarı | Henüz yok. Sürümlü indeks, idempotent belge kimliği, doğrulanmış alias geçişi ve yeniden deneme önerilir. |
+| 17 CSV → Python toplu yükleyici → ES | Dört toplu CSV özeti | 1 primary, 0 replica | Anahtar sütunlarından deterministik kimlik, global sıra yok | G17: 24/13/4/336 belge; yeniden yükleme indeksleri silip kurar, atomik yayın değildir. Kesintide eksik indeks riski; sürümlü indeks/alias ve doğrulama önerilir. |
 
 ## Laboratuvar ve üretim kararı
 
@@ -79,7 +79,7 @@ Kopya sayısı bağımsız dayanıklı replika sayısını ifade eder; RAM tampo
 
 ## Kanıt ve sınırlamalar
 
-- `docker-compose.yml`, `spark-defaults.conf`, `araclar/Dockerfile`, `araclar/uretici.py`, `is/toplu_is.py`, `is/akis_log.py`, `is/es_yukle.py`, `is/es_mapping.json`, `is/kibana_pano.py` gerçek veri yolları ve sürümleri gösterir.
+- `docker-compose.yml`, `spark-defaults.conf`, `araclar/Dockerfile`, `araclar/uretici.py`, `is/toplu_is.py`, `is/akis_log.py`, `is/es_yukle.py`, `is/es_mapping.json`, `is/es_toplu_yukle.py`, `is/kibana_pano.py` gerçek veri yolları ve sürümleri gösterir.
 - `kanit/kafka-konu.txt`, `kanit/atomik-yazma-deneyi.txt`, `kanit/yeniden-baslatma-deneyi.md`, `kanit/kirilma-deneyi-kafka.md`, `kanit/olcumler.csv` deney kaynaklarıdır. G12'de pencere yazımı 690 sn (600 sn bütçesinin üstünde); r1/r2 yazılmış pencerelerde fark 0. ES p99 iki sorguda 115,99/93,26 ms (200 binlik ham veri deneyinde). Z7'de Delta eski sağlam sürümü okurken Parquet overwrite bozulabilir.
 - **Tutarlılık kararı (Z3 ile ortak):** Üretim Kafka yazma yolunda PC/EC hedeflenir. Ağ bölünmesinde yeterli ISR yoksa yazma reddedilir (C, A’dan ödün); bölünme yokken `acks=all`, RF3 ve min ISR2 ile onay dayanıklılığı için ek gecikme kabul edilir (EC). Bu, Ümit’in `rapor/06_bolumleme.md` §6.4 kararına karşılık gelir; RF1 laboratuvarında çok kopyalı garanti ölçülmemiştir. Elasticsearch pano/arama yolu, refresh nedeniyle eski veri gösterebilir ve Z3’te PA/EL’ye yakın olarak değerlendirilmiştir; bu bir ölçülmüş CAP sınıfı değildir. Delta commit görünürlüğü ayrı kapsamdadır. PC/EC tüm hattın tek bir global garantisi veya uçtan uca exactly-once anlamına gelmez. Üretim ağ bölünmesi ve tepe yük deneyi yoktur.
-- Şema mevcut kod ve kayıtlı kanıta dayanır, Docker tekrar çalıştırılmadı. 17 numaralı bağlantı, en yavaş yol için ayrı pano paneli, sürekli ham arşiv ve uçtan uca uyarı görünürlüğü açık işlerdir. Z6 ve Z11 ayrıntılarını ayrıca inceleyin.
+- Şema mevcut kod ve kayıtlı kanıta dayanır, Docker tekrar çalıştırılmadı. En yavaş yol için ayrı pano paneli, sürekli ham arşiv ve uçtan uca uyarı görünürlüğü açık işlerdir. Z6 ve Z11 ayrıntılarını ayrıca inceleyin.
