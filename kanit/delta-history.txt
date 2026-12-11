@@ -1,0 +1,15 @@
+# Delta sürümleri ve zaman yolculuğu · tablo s3a://tablolar/log · 2026-12-11 13:33 UTC
+
+[DESCRIBE HISTORY]
+   sürüm 0 · 2026-12-11 13:33:41 · WRITE · {'numOutputRows': '2988051', 'numFiles': '14'}
+   sürüm 1 · 2026-12-11 13:33:44 · UPDATE · {'numUpdatedRows': '2988051', 'numAddedFiles': '14', 'numRemovedFiles': '14'}
+
+[zaman yolculuğu: versionAsOf]
+   · z7_surum0_satir: 2988051 satır
+   · z7_surum0_farkli_ip: 2000 ip
+   · z7_surum1_satir: 2988051 satır
+   · z7_surum1_farkli_ip: 1976 ip
+   aynı olay, sürüm 0: 2026-11-27T00:00:01.091Z  ip=10.19.44.112  yol=/api/stok/436
+   aynı olay, sürüm 1: 2026-11-27T00:00:01.091Z  ip=10.19.44.0  yol=/api/stok/436
+
+Not: maskesiz IP'ler sürüm 0'ın dosyalarında hâlâ duruyor; kalıcı silmek için VACUUM gerekir (KVKK).

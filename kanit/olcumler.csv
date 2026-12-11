@@ -451,3 +451,13 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 13:22,z4_sonra_sorgu_sure,dosya_duzeni.py: sonra: okuma + yol kalıbına göre 5xx sayımı; tek tek: 0.168 / 0.156 / 0.152 / 0.150 / 0.122 (2.988.051 temiz satır / 14 gün),5,0.149,sn
 2026-12-11 13:22,z4_tek_gun_klasorle_sure,"dosya_duzeni.py: tek gün 5xx sayımı, klasorle; tek tek: 0.042 / 0.041 / 0.044 / 0.041 / 0.040 (2.988.051 temiz satır / 14 gün)",5,0.041,sn
 2026-12-11 13:22,z4_tek_gun_klasorsuz_sure,"dosya_duzeni.py: tek gün 5xx sayımı, klasorsuz; tek tek: 0.140 / 0.132 / 0.150 / 0.142 / 0.137 (2.988.051 temiz satır / 14 gün)",5,0.14,sn
+2026-12-11 13:33,z7_surum0_satir,delta_deneyi.py: versionAsOf=0 count() (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:33,z7_surum0_farkli_ip,delta_deneyi.py: versionAsOf=0 farklı ip (2.988.051 temiz satır / 14 gün),1,2000,ip
+2026-12-11 13:33,z7_surum1_satir,delta_deneyi.py: versionAsOf=1 count() (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:33,z7_surum1_farkli_ip,delta_deneyi.py: versionAsOf=1 farklı ip (2.988.051 temiz satır / 14 gün),1,1976,ip
+2026-12-11 13:34,z7_kesme_delta_once,delta_deneyi.py: delta: kesmeden önce okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_delta_sonra,delta_deneyi.py: delta: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_parquet_yazarken_once,delta_deneyi.py: parquet_yazarken: kesmeden önce okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_parquet_yazarken_sonra,delta_deneyi.py: parquet_yazarken: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,0,satır
+2026-12-11 13:34,z7_kesme_parquet_tasirken_once,delta_deneyi.py: parquet_tasirken: kesmeden önce okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_parquet_tasirken_sonra,delta_deneyi.py: parquet_tasirken: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,373506,satır
