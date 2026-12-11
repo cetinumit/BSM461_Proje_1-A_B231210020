@@ -473,3 +473,18 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 14:40,z11_s3_hizli_hata_yeni_surum,kirilma_s3.sh: deneyde eklenen Delta sürümü,1,0,sürüm
 2026-12-11 14:40,z11_s3_hizli_hata_satir,kirilma_s3.sh: deneyden sonra tabloda okunan (önce 2988051),1,2988051,satır
 2026-12-11 14:41,z11_s3_toparlanma_satir,kirilma_s3.sh: çöken iş yeniden çalıştırılınca tabloda okunan,1,2988051,satır
+2026-12-11 13:00,z5_ui_sort_merge_shuffle_write,Spark UI aşama 284 (kanit/spark-ui-asamalar.png): sort-merge JOIN'de log tablosunun shuffle yazması,1,20.9,MiB
+2026-12-11 13:00,z5_ui_broadcast_shuffle_write,Spark UI aşama 276 (kanit/spark-ui-asamalar.png): broadcast JOIN'de aynı okuma aşamasının shuffle yazması,1,3.0,KiB
+2026-12-11 13:00,z5_ui_ip_tablosu_boyut,Spark UI aşama 285 Input: ip_bilgisi.csv,1,42.4,KiB
+2026-12-11 13:00,z5_ui_gorev_sure_min,Spark UI aşama 284 Summary Metrics: en kısa görev (kanit/spark-ui-gorev-suresi-2.png),1,74,ms
+2026-12-11 13:00,z5_ui_gorev_sure_max,Spark UI aşama 284 Summary Metrics: en uzun görev (medyan da 0.2),1,0.2,sn
+2026-12-11 13:00,z5_s1_en_yogun_saat_istek,analiz/sonuc_saatlik.csv: saat 22 (Türkiye),1,239005,istek
+2026-12-11 13:00,z5_s1_en_sakin_saat_istek,analiz/sonuc_saatlik.csv: saat 3 (Türkiye),1,18423,istek
+2026-12-11 13:00,z5_s2_urun_5xx,analiz/sonuc_5xx_yol.csv: /urun/{n} 5xx sayısı,1,77864,olay
+2026-12-11 13:00,z5_s2_urun_trafik_payi,analiz/sonuc_5xx_yol.csv: /urun/{n} isteği / toplam istek,1,38.49,%
+2026-12-11 13:00,z5_s2_urun_hata_payi,analiz/sonuc_5xx_yol.csv: /urun/{n} 5xx / toplam 5xx,1,38.37,%
+2026-12-11 13:00,z5_genel_5xx_orani,analiz/sonuc_5xx_yol.csv: 202923 / 2988051,1,6.791,%
+2026-12-11 13:00,z5_patlama_saat_sayisi,analiz/sonuc_gun_saat.csv: 5xx oranı %10'u aşan gün-saat (336 gün-saat içinde),1,14,saat
+2026-12-11 13:00,z5_patlama_oran_min,analiz/sonuc_gun_saat.csv: patlama saatlerinde en düşük 5xx oranı,1,28.719,%
+2026-12-11 13:00,z5_patlama_oran_max,analiz/sonuc_gun_saat.csv: patlama saatlerinde en yüksek 5xx oranı,1,33.333,%
+2026-12-11 13:00,z5_normal_saat_oran_max,analiz/sonuc_gun_saat.csv: kalan 322 saatte en yüksek 5xx oranı,1,6.952,%
