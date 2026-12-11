@@ -44,7 +44,28 @@ ap.add_argument("--watermark", default="2 minutes")
 ap.add_argument("--tetik", default="30 seconds")
 ap.add_argument("--sure", type=int, default=0, help="kaç saniye sonra düzgünce dursun (0 = Ctrl+C)")
 ap.add_argument("--konu", default="web-loglari")
+ap.add_argument("--es", action="store_true", help="sonuçları Elasticsearch'e de yaz (akis-5xx, akis-yavas-yol)")
 a = ap.parse_args()
+ES = "http://elasticsearch:9200"
+
+
+def es_yaz(indeks, satirlar, kimlik_alanlari):
+    """_bulk index; _id = pencere (+ yol) → aynı yığın yeniden işlenirse aynı belgenin üstüne yazar (idempotent)."""
+    import urllib.request
+    if not satirlar:
+        return
+    govde = []
+    for r in satirlar:
+        d = {k: (v.isoformat() + "Z" if hasattr(v, "isoformat") else v) for k, v in r.items()}
+        d["deney"] = a.deney
+        kimlik = a.deney + "|" + "|".join(str(d[k]) for k in kimlik_alanlari)
+        govde += [json.dumps({"index": {"_index": indeks, "_id": kimlik}}), json.dumps(d, ensure_ascii=False)]
+    istek = urllib.request.Request(f"{ES}/_bulk", data=("\n".join(govde) + "\n").encode("utf-8"),
+                                   headers={"Content-Type": "application/x-ndjson"}, method="POST")
+    with urllib.request.urlopen(istek, timeout=30) as y:
+        cevap = json.loads(y.read())
+    if cevap.get("errors"):
+        raise RuntimeError(f"ES bulk hatası ({indeks}): {str(cevap)[:500]}")
 
 spark = (SparkSession.builder.appName(f"akis-log-{a.deney}")
          .config("spark.sql.session.timeZone", "UTC").getOrCreate())
@@ -112,6 +133,12 @@ def yavas_yol_yaz(df, batch_id):
     else:   # idempotent: aynı batch_id yeniden işlenirse aynı klasörün üstüne yazılır
         df.write.mode("overwrite").parquet(f"{TABAN}/yol_ortalama/batch_id={batch_id}")
         en.write.mode("overwrite").parquet(f"{TABAN}/yavas_yol/batch_id={batch_id}")
+    if a.es:
+        es_yaz("akis-yavas-yol", [r.asDict() for r in en.drop("batch_id").collect()], ["pencere_baslangic"])
+
+
+def hata_orani_es_yaz(df, batch_id):
+    es_yaz("akis-5xx", [r.asDict() for r in df.drop("son_kafka_zamani").collect()], ["pencere_baslangic"])
 
 
 kirli = olaylar.filter(~eksiksiz).select("ham_deger", "kafka_zamani", "partition", "offset")
@@ -129,6 +156,10 @@ else:
                     .trigger(processingTime=a.tetik).start())
     sorgular.append(kirli.writeStream.queryName("kirli").outputMode("append").format("parquet")
                     .option("path", f"{TABAN}/kirli").option("checkpointLocation", f"{CP}/kirli")
+                    .trigger(processingTime=a.tetik).start())
+if a.es:   # ayrı sorgu: Parquet hedefi ile ES aynı yazıcıyı paylaşamaz; kendi checkpoint'i var
+    sorgular.append(hata_orani.writeStream.queryName("hata_orani_es").outputMode("append")
+                    .foreachBatch(hata_orani_es_yaz).option("checkpointLocation", f"{CP}/hata_orani_es")
                     .trigger(processingTime=a.tetik).start())
 sorgular.append(yol_ort.writeStream.queryName("yavas_yol").outputMode("append").foreachBatch(yavas_yol_yaz)
                 .option("checkpointLocation", f"{CP}/yavas_yol").trigger(processingTime=a.tetik).start())

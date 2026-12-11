@@ -1,0 +1,60 @@
+{
+  "web-loglari": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "1s"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "olay_zamani": {"type": "date"},
+        "ip_maskeli":  {"type": "keyword"},
+        "yontem":      {"type": "keyword"},
+        "yol":         {"type": "keyword"},
+        "yol_kalibi":  {"type": "keyword"},
+        "durum":       {"type": "short"},
+        "durum_sinifi": {"type": "keyword"},
+        "bayt":        {"type": "long"},
+        "sure_ms":     {"type": "float"},
+        "ajan":        {"type": "text", "analyzer": "standard", "fields": {"ham": {"type": "keyword"}}},
+        "bot":         {"type": "boolean"},
+        "ulke":        {"type": "keyword"},
+        "kurum_turu":  {"type": "keyword"}
+      }
+    }
+  },
+  "akis-5xx": {
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "pencere_baslangic": {"type": "date"},
+        "pencere_bitis":     {"type": "date"},
+        "olay_sayisi":       {"type": "long"},
+        "hata_5xx":          {"type": "long"},
+        "oran_5xx":          {"type": "float"},
+        "uyari":             {"type": "boolean"},
+        "esik":              {"type": "float"},
+        "yazilma_zamani":    {"type": "date"},
+        "deney":             {"type": "keyword"}
+      }
+    }
+  },
+  "akis-yavas-yol": {
+    "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "pencere_baslangic": {"type": "date"},
+        "pencere_bitis":     {"type": "date"},
+        "yol_kalibi":        {"type": "keyword"},
+        "olay_sayisi":       {"type": "long"},
+        "ort_sure_ms":       {"type": "float"},
+        "p95_sure_ms":       {"type": "float"},
+        "yazilma_zamani":    {"type": "date"},
+        "deney":             {"type": "keyword"}
+      }
+    }
+  }
+}
