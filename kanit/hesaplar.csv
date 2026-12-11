@@ -1,0 +1,50 @@
+hesap_anahtari,deger,birim,formul,kaynak,kategori
+z1_1x_tepe_olay_s,1200,olay/s,R × P,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_1x_gunluk_olay,25920000,olay/gün,R × 86400,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_1x_yillik_olay,9460800000,olay/365 gün,N_gün × D,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_1x_ortalama_giris,0.0537,MB/s,R × B / 10⁶,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_1x_tepe_giris,0.2148,MB/s,T × B / 10⁶,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_1x_gunluk_ham_hacim,4.63968,GB/gün,N_gün × B / 10⁹,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_1x_yillik_ham_hacim,1.6934832,TB/365 gün,N_365 × B / 10¹²,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_ortalama_olay_s,3000,olay/s,R₀ × m,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_tepe_olay_s,12000,olay/s,R × P,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_gunluk_olay,259200000,olay/gün,R × 86400,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_yillik_olay,94608000000,olay/365 gün,N_gün × D,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_ortalama_giris,0.537,MB/s,R × B / 10⁶,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_tepe_giris,2.148,MB/s,T × B / 10⁶,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_gunluk_ham_hacim,46.3968,GB/gün,N_gün × B / 10⁹,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_10x_yillik_ham_hacim,16.934832,TB/365 gün,N_365 × B / 10¹²,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_ortalama_olay_s,30000,olay/s,R₀ × m,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_tepe_olay_s,120000,olay/s,R × P,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_gunluk_olay,2592000000,olay/gün,R × 86400,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_yillik_olay,946080000000,olay/365 gün,N_gün × D,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_ortalama_giris,5.37,MB/s,R × B / 10⁶,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_tepe_giris,21.48,MB/s,T × B / 10⁶,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_gunluk_ham_hacim,463.968,GB/gün,N_gün × B / 10⁹,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_100x_yillik_ham_hacim,169.34832,TB/365 gün,N_365 × B / 10¹²,kanit/senaryo.txt; kanit/olcumler.csv:toplu_ort_olay_boyutu; ölçek çarpanı anahtarda,matematiksel hesap
+z1_1x_zstd_gunluk_tahmin,0.334753,GB/gün,4.63968 / 13.86,z1_1x_gunluk_ham_hacim; olcumler.csv:z2_json_parquet_zstd_oran,matematiksel hesap
+z1_1x_zstd_yillik_tahmin,0.122185,TB/365 gün,1.6934832 / 13.86,z1_1x_yillik_ham_hacim; olcumler.csv:z2_json_parquet_zstd_oran,matematiksel hesap
+z10_g10_kafka_temizlik_sonrasi_hesap,35987,mesaj,Kafka toplam mesaj − Kafka kirli mesaj,z8_g10_kafka_mesaj (36.065) − z8_g10_kafka_kirli (78),matematiksel hesap
+z10_g12_kafka_temizlik_sonrasi_hesap,29994,mesaj,Kafka toplam mesaj − Kafka kirli mesaj,z8_g12_kafka_mesaj (30.057) − z8_g12_kafka_kirli (63),matematiksel hesap
+z10_w-kart_kafka_temizlik_sonrasi_hesap,29997,mesaj,Kafka toplam mesaj − Kafka kirli mesaj,z8_w-kart_kafka_mesaj (30.060) − z8_w-kart_kafka_kirli (63),matematiksel hesap
+z10_w-gec30_kafka_temizlik_sonrasi_hesap,30010,mesaj,Kafka toplam mesaj − Kafka kirli mesaj,z8_w-gec30_kafka_mesaj (30.064) − z8_w-gec30_kafka_kirli (54),matematiksel hesap
+z10_w-gec30-10dk_kafka_temizlik_sonrasi_hesap,30014,mesaj,Kafka toplam mesaj − Kafka kirli mesaj,z8_w-gec30-10dk_kafka_mesaj (30.066) − z8_w-gec30-10dk_kafka_kirli (52),matematiksel hesap
+z10_batch_gecerli_hesap,2993973,satır,3000000 − 6027,olcumler.csv:z10_ham_satir;z10_kirli_satir,matematiksel hesap
+z10_batch_temiz_payi,99.601700,%,2988051 / 3000000 × 100,olcumler.csv:z10_temiz_satir;z10_ham_satir,matematiksel hesap
+z10_sonuc_saatlik_istek_toplam,2988051,istek,sum(istek),analiz/sonuc_saatlik.csv,matematiksel hesap
+z10_sonuc_saatlik_5xx_toplam,202923,olay,sum(hata_5xx),analiz/sonuc_saatlik.csv,matematiksel hesap
+z10_sonuc_5xx_yol_istek_toplam,2988051,istek,sum(istek),analiz/sonuc_5xx_yol.csv,matematiksel hesap
+z10_sonuc_5xx_yol_5xx_toplam,202923,olay,sum(hata_5xx),analiz/sonuc_5xx_yol.csv,matematiksel hesap
+z10_sonuc_5xx_kurum_istek_toplam,2988051,istek,sum(istek),analiz/sonuc_5xx_kurum.csv,matematiksel hesap
+z10_sonuc_5xx_kurum_5xx_toplam,202923,olay,sum(hata_5xx),analiz/sonuc_5xx_kurum.csv,matematiksel hesap
+z10_sonuc_gun_saat_istek_toplam,2988051,istek,sum(istek),analiz/sonuc_gun_saat.csv,matematiksel hesap
+z10_sonuc_gun_saat_5xx_toplam,202923,olay,sum(hata_5xx),analiz/sonuc_gun_saat.csv,matematiksel hesap
+z10_batch_5xx_orani,6.791149,%,202923 / 2988051 × 100,analiz/sonuc_5xx_yol.csv,matematiksel hesap
+z10_grafik_en_yogun_saat,22,saat_TR,argmax(istek),analiz/sonuc_saatlik.csv,matematiksel hesap
+z10_grafik_en_yogun_saat_istek,239005,istek,max(istek),analiz/sonuc_saatlik.csv,matematiksel hesap
+z10_grafik_en_cok_5xx,77864,olay,max(hata_5xx),analiz/sonuc_5xx_yol.csv; /urun/{n},matematiksel hesap
+z10_grafik_en_cok_5xx_yol_istek,1150114,istek,istek[argmax(hata_5xx)],analiz/sonuc_5xx_yol.csv; /urun/{n},matematiksel hesap
+z10_grafik_en_cok_5xx_yol_oran,6.770111,%,77864 / 1150114 × 100,analiz/sonuc_5xx_yol.csv; /urun/{n},matematiksel hesap
+z10_20261127_05_5xx_orani,31.432749,%,430 / 1368 × 100,analiz/sonuc_gun_saat.csv; gun_tr=2026-11-27; saat_tr=5,matematiksel hesap
+z10_20261127_diger_saatler_5xx_orani,5.860926,%,11601 / 197938 × 100,analiz/sonuc_gun_saat.csv; gun_tr=2026-11-27; saat_tr!=5,matematiksel hesap
+z10_20261130_05_5xx_orani,33.333333,%,446 / 1338 × 100,analiz/sonuc_gun_saat.csv; gun_tr=2026-11-30; saat_tr=5,matematiksel hesap

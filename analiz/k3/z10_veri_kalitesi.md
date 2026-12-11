@@ -26,17 +26,17 @@ Geç olaylar sonradan kapanmış pencerelere ait olabilir. Akış işi olay zama
 
 Üretici bazı olayları birebir ikinci kez yazar veya yayınlar. Tekrar fazlası, her eşitlik grubunda ilk nüshadan sonraki satırların toplamıdır. Ham toplu dosyalarda **402** tekrar fazlası (`toplu_tekrar_fazlasi`), ilk Kafka profilinde **4** tekrar fazlası (`akis_tekrar_fazlasi`) kaydedilmiştir. Toplu sorgudaki 5xx sayımına etkisi bölüm 3’te, daha sonraki koşularda geçerli Kafka mesajlarındaki tekrar sayıları bölüm 5’te yer alır.
 
-Toplu iskelet, zaman filtresinden sonra DataFrame satırlarını tekilleştirir. Akış, zorunlu alanları geçen olayları sekiz alan üzerinden `dropDuplicatesWithinWatermark` ile işler. Üreticinin ağ yeniden denemelerinde kullandığı idempotent mod, uygulamanın bilerek ikinci kez yayınladığı kopyaları tekilleştirmez. Aynı IP ve yoldaki sonradan gerçekleşen başka bir HTTP isteği korunmalıdır. Öneri, üretimde yeniden denemelerde değişmeyen olay kimliği kullanmak, mevcut sentetik veri için olay zamanı dahil tam alan eşitliğini korumaktır. [Üretici](../../araclar/uretici.py) · [Toplu iş](../../is/toplu_is.py) · [Akış işi](../../is/akis_log.py)
+Güncel toplu iş, sekiz zorunlu alanın null kontrolünden sonra sekiz alanla tekilleştirir; zaman dönüşümü bundan sonra yapılır. Akış, zorunlu alanları geçen olayları sekiz alan üzerinden `dropDuplicatesWithinWatermark` ile işler. Üreticinin ağ yeniden denemelerinde kullandığı idempotent mod, uygulamanın bilerek ikinci kez yayınladığı kopyaları tekilleştirmez. Aynı IP ve yoldaki sonradan gerçekleşen başka bir HTTP isteği korunmalıdır. Öneri, üretimde yeniden denemelerde değişmeyen olay kimliği kullanmak, mevcut sentetik veri için olay zamanı dahil tam alan eşitliğini korumaktır. [Üretici](../../araclar/uretici.py) · [Toplu iş](../../is/toplu_is.py) · [Akış işi](../../is/akis_log.py)
 
 ### Kirli kayıtlar
 
 Üreticinin `kirlet` fonksiyonu `olay_zamani` dışındaki bir alanı kaldırır veya `null` yapar. Örneğin olmayan `yol`, yol bazlı dağılımı, `null` olan `durum` ise 5xx hesabının sınıflandırmasını etkiler. Toplu profilde **193 eksik alanlı**, **182 null değerli** ve birleşimde **375 kirli satır** vardır (`toplu_kirli_eksik_alan`, `toplu_kirli_null_deger`, `toplu_kirli_kayit`). İlk akış profilinde **5 kirli mesaj** vardır (`akis_kirli_kayit`). Boş metin, hatalı biçim, tip ve değer aralığı ayrıca sayılmalıdır.
 
-Toplu iskelet dönüştürülmüş zamanı boş olan satırları eler. Akış ayrıştırılmış sekiz alandan herhangi biri `null` olan mesajı `kirli` çıktısına ayırır. Öneri, eksik alan, açık `null`, boş metin, tip hatası ve değer aralığı için ortak doğrulama kuralları ve karantina nedenleri kullanmaktır. [Kusur profili](../kusur_ornekleri.py) · [Toplu iş](../../is/toplu_is.py) · [Akış işi](../../is/akis_log.py)
+Güncel toplu iş açık şemada sekiz alanın null kontrolünü yapar, kusurlu alan adlarıyla ayrı Parquet karantinasına yazar; boş metin ve dönüştürülemeyen zaman için ayrıca kapsamlı filtre yoktur. Akış ayrıştırılmış sekiz alandan herhangi biri `null` olan mesajı `kirli` çıktısına ayırır. Öneri, eksik alan, açık `null`, boş metin, tip hatası ve değer aralığı için ortak doğrulama kuralları ve karantina nedenleri kullanmaktır. [Kusur profili](../kusur_ornekleri.py) · [Toplu iş](../../is/toplu_is.py) · [Akış işi](../../is/akis_log.py)
 
 ## 3. Toplu veri kalitesi ölçümleri
 
-Kapsam, `s3://ham/log/` altındaki ham JSONL örneğidir. Veri sözlüğü, üretim girdisi olarak 9–10 Aralık 2026 UTC tarihli dosyaları belgeliyor. Ölçüm CSV’sindeki `toplu_satir_sayisi` sonucu **200.000 satır**. `analiz/kusur_ornekleri.py` tekrarları JSON satırının birebir metin eşitliğiyle, Z3 bölümlendirme deneyi ise ayrıştırılmış sekiz alanın eşitliğiyle ölçer. İki yöntem bu örnekte aynı tekrar fazlasını vermiştir (`toplu_tekrar_fazlasi` ve `z3_tekrar_fazlasi`). Toplu kirli kayıt payı **%0,188** (`toplu_kirli_orani`), tekrar fazlası payı **%0,201** (`toplu_tekrar_orani`). [Ölçüm CSV’si](../../kanit/olcumler.csv) · [Veri sözlüğü](../veri_sozlugu.md)
+Bu paragraf önceki 200 binlik profilin kapsamıdır; yeni 3 milyonluk koşuyla birleştirilmez. Kapsam, `s3://ham/log/` altındaki o günkü ham JSONL örneğidir. Veri sözlüğü, üretim girdisi olarak 9–10 Aralık 2026 UTC tarihli dosyaları belgeliyor. Ölçüm CSV’sindeki `toplu_satir_sayisi` sonucu **200.000 satır**. `analiz/kusur_ornekleri.py` tekrarları JSON satırının birebir metin eşitliğiyle, Z3 bölümlendirme deneyi ise ayrıştırılmış sekiz alanın eşitliğiyle ölçer. İki yöntem bu örnekte aynı tekrar fazlasını vermiştir (`toplu_tekrar_fazlasi` ve `z3_tekrar_fazlasi`). Toplu kirli kayıt payı **%0,188** (`toplu_kirli_orani`), tekrar fazlası payı **%0,201** (`toplu_tekrar_orani`). [Ölçüm CSV’si](../../kanit/olcumler.csv) · [Veri sözlüğü](../veri_sozlugu.md)
 
 | Z3 karşılaştırması | Ölçülen sonuç | CSV anahtarı |
 |---|---:|---|
@@ -67,19 +67,36 @@ CSV anahtarı `z8_<deney>_<ölçüm>` biçimindedir. Yukarıdaki sırayla deney 
 
 ## 5. Kirli veri tablosu
 
+### Önceki profiller (200 bin ham satır / 1.054 Kafka mesajı; tarihsel karşılaştırma)
+
 | Kategori | Toplu ham örnek ve toplu iş durumu | İlk Kafka profili |
 |---|---|---|
 | Toplam kayıt | **200.000 satır** (`toplu_satir_sayisi`) | **1.054 mesaj** (`akis_mesaj_sayisi`) |
-| Eksik alan içeren | **193 satır** (`toplu_kirli_eksik_alan`) | Bekleyen ölçüm |
-| Açık null değer içeren | **182 satır** (`toplu_kirli_null_deger`) | Bekleyen ölçüm |
-| Boş metin veya geçersiz değer | Bekleyen ölçüm | Bekleyen ölçüm |
+| Eksik alan içeren | **193 satır** (`toplu_kirli_eksik_alan`) | Bu eski profilde ayrı ölçüm yok |
+| Açık null değer içeren | **182 satır** (`toplu_kirli_null_deger`) | Bu eski profilde ayrı ölçüm yok |
+| Boş metin veya geçersiz değer | Bu eski profilde ayrı ölçüm yok | Bu eski profilde ayrı ölçüm yok |
 | Toplam kirli | **375 satır**, eksik alan ya da null (`toplu_kirli_kayit`) | **5 mesaj**, eksik alan ya da null (`akis_kirli_kayit`) |
 | Tekrar fazlası | **402 ham satır** (`toplu_tekrar_fazlasi`) | **4 ham mesaj** (`akis_tekrar_fazlasi`) |
-| Karantina çıktısı | Bekleyen ölçüm. Mevcut toplu işte ayrı çıktı tanımlı görünmüyor. | Bekleyen ölçüm |
-| Temizlik sonrası | Bekleyen ölçüm | Bekleyen ölçüm |
-| Temizlik ve tekilleştirme sonrası | Bekleyen ölçüm | Bekleyen ölçüm |
+| Karantina çıktısı | Bu eski profilde ayrı ölçüm yok; nihai koşu aşağıda. | Bu eski profilde ayrı ölçüm yok |
+| Temizlik sonrası | Bu eski profilde ayrı ölçüm yok | Bu eski profilde ayrı ölçüm yok |
+| Temizlik ve tekilleştirme sonrası | Bu eski profilde ayrı ölçüm yok | Bu eski profilde ayrı ölçüm yok |
 
-Toplu `375` doğrudan ölçülen eksik alan ve null birleşimidir. Tekrar fazlası ham verinin tamamında sayılmıştır. Kirli kayıt ile tekrar kesişimi ve nihai filtre sonucu bekliyor. Bu nedenle ham toplamdan iki sayıyı birden çıkararak nihai kayıt sayısı elde edilmedi. [Kusur profili](../kusur_ornekleri.py) · [Ölçüm CSV’si](../../kanit/olcumler.csv)
+Toplu `375` doğrudan ölçülen eksik alan ve null birleşimidir. Tekrar fazlası ham verinin tamamında sayılmıştır. Eski 200 binlik örnek için kirli kayıt ile tekrar kesişimi ve nihai filtre sonucu ölçülmemiştir. Bu nedenle ham toplamdan iki sayıyı birden çıkararak nihai kayıt sayısı elde edilmedi. [Kusur profili](../kusur_ornekleri.py) · [Ölçüm CSV’si](../../kanit/olcumler.csv)
+
+### Nihai toplu koşu (3 milyon ham satır, 14 UTC gün)
+
+| Aşama | Sonuç | Kaynak (`kanit/olcumler.csv`) |
+|---|---:|---|
+| Ham JSON | 3.000.000 | `z10_ham_satir` |
+| Eksik alanlı | 3.036 | `z10_kirli_eksik_alan` |
+| Açık null | 2.991 | `z10_kirli_null_deger` |
+| Karantina | 6.027 | `z10_kirli_satir` |
+| Geçerli, dedup öncesi (hesap) | 2.993.973 | ham − karantina; `hesaplar.csv` |
+| Geçerli tekrar fazlası (aşama farkı) | 5.922 | `z10_tekrar_satir` |
+| Temiz ve tekil Parquet | 2.988.051 | `z10_temiz_satir` |
+| Boş metin / diğer geçersiz | Ölçülmedi | Ayrı kontrol yok |
+
+Karantina `s3a://islenmis/log_kirli/` (kusurlu alan listesiyle); temiz kayıtlar sekiz alanla dedup sonrası `s3a://islenmis/log/` altında Zstd ve tarih bölümlemesiyle saklanır. İstek ve yol analizleri temiz Parquet'ten JOIN olmadan, kurum özeti IP boyut tablosuna inner JOIN ile üretilir. Dört sonuç CSV'sinin her biri 2.988.051 istek ve 202.923 hata toplamı verir; bu toplamsal uzlaşma birebir JOIN kimliği doğrulaması değildir. Eksik/null sayımları ham metin aramasıyla yapılır; bu kontrollü üretici biçimi dışındaki JSON için genel doğrulama yöntemi değildir. [Toplu iş](../../is/toplu_is.py) · [Hesaplar](../../kanit/hesaplar.csv)
 
 | İleri akış koşusu | Kafka toplamı (mesaj) | Kafka kirli (mesaj) | Geçerli mesajlarda tekrar fazlası | Karantina (satır) | Kafka referansı, geçerli ve tekil olay |
 |---|---:|---:|---:|---:|---:|
@@ -89,13 +106,13 @@ Toplu `375` doğrudan ölçülen eksik alan ve null birleşimidir. Tekrar fazlas
 | `w-gec30` | 30.064 | 54 | 64 | 54 | 29.946 |
 | `w-gec30-10dk` | 30.066 | 52 | 66 | 52 | 29.948 |
 
-İleri akış tablosundaki CSV son ekleri sırayla `kafka_mesaj`, `kafka_kirli`, `kafka_tekrar`, `akis_kirli` ve `kafka_temiz_tekil`. Anahtarlar bölüm 4’teki deney önekiyle oluşur. Kafka kirli sayısı, akışın ayrıştırma ve zaman dönüşümü sonrasındaki `isNotNull` filtresine göre alınmıştır. Eksik alan, açık null, boş metin ve diğer geçersiz değerler için ayrı sayımlar bekliyor. Ara temizlik sayısının doğrudan kaydı bekliyor. Bu sayaç için CSV girdilerinden yapılan aritmetik kontrol bölüm 12’de. Son sütun Kafka’nın toplu okumasından elde edilen referanstır. Gerçek akış çıktısı pencerelerde toplulaştırıldığı için tekil olayların tamamını kapsayan ayrı işlem sonrası sayaç bekliyor. [Akış özeti kodu](../../is/akis_ozet.py) · [Ölçüm CSV’si](../../kanit/olcumler.csv)
+İleri akış tablosundaki CSV son ekleri sırayla `kafka_mesaj`, `kafka_kirli`, `kafka_tekrar`, `akis_kirli` ve `kafka_temiz_tekil`. Anahtarlar bölüm 4’teki deney önekiyle oluşur. Kafka kirli sayısı, akışın ayrıştırma ve zaman dönüşümü sonrasındaki `isNotNull` filtresine göre alınmıştır. Akış koşularında eksik alan, açık null, boş metin ve diğer geçersiz değerlerin ayrı sayımı yapılmamıştır. Ara temizlik sayısı doğrudan ölçülmemiştir; hesaplar dosyasındaki kontrol toplamı kullanılabilir. Bu sayaç için CSV girdilerinden yapılan aritmetik kontrol bölüm 12’de. Son sütun Kafka’nın toplu okumasından elde edilen referanstır. Gerçek akış çıktısı pencerelerde toplulaştırıldığı için tekil olayların tamamını kapsayan ayrı işlem sonrası sayaç bekliyor. [Akış özeti kodu](../../is/akis_ozet.py) · [Ölçüm CSV’si](../../kanit/olcumler.csv)
 
 ## 6. Mevcut temizleme mekanizmaları
 
 | Bileşen | Uygulanmış davranış | Kalite etkisi |
 |---|---|---|
-| Spark Batch · `is/toplu_is.py` | JSON şemasını çıkarır, `olay_zamani` alanını zaman damgasına çevirir, `tarih` türetir. `dropna(subset=["olay_zamani"])` ardından `dropDuplicates()` çalıştırır, Parquet ve Delta yazar. | Zaman alanı dolu diğer kirli satırlar kalabilir. Satır düzeyinde karantina, neden sayacı ve ölçülmüş aşama toplamları bekliyor. |
+| Spark Batch · `is/toplu_is.py` | Açık sekiz alanlı şema, null kontrolü ve neden alanlı Parquet karantinası; geçerli satırlarda `dropDuplicates(ALANLAR)`, zaman dönüşümü ve yol normalleştirme; tarih bölümlü Zstd Parquet, dört CSV ve Delta özet tablosu. | Eksik/null ayıklanır; boş metin, hatalı tarih biçimi ve aralık kontrolü ayrıca tamamlanmış değildir. |
 | Spark Streaming · `is/akis_log.py` | Kafka JSON’unu açık şemayla okur, olay zamanını dönüştürür, sekiz alanda `isNotNull` uygular. Geçerli kısımda olay zamanı watermark’ı ve sekiz alanlı tekilleştirme, kirli kısımda ayrı Parquet hedefi kullanır. Karantina ham içeriği, Kafka zamanı, bölüm ve ofseti içerir. | Eksik alan, açık null ve null üreten ayrıştırma sorunları aynı kalite kapısına düşebilir. Boş metin ve tipçe geçerli fakat aralık dışı değer için ayrı kural görünmüyor. Watermark gerisinde kalma, mevcut `kirli` hedefinden ayrı bir nedendir ve bu olayların ham kopyasının yan çıktısı tanımlı görünmüyor. |
 | Profil ve değerlendirme · `analiz/kusur_ornekleri.py`, `is/akis_ozet.py` | Profil betiği ham JSON’da anahtarın yokluğu ile açık null’u ayırır ve birebir metin tekrarını sayar. Özet betiği ayrıştırılmış Kafka olaylarına akışın null filtresini uygular, sekiz alanda toplu tekilleştirir ve yazılan pencerelerle karşılaştırır. | Profil, toplu temizleme işi yerine geçmez. Özetin sonlu Kafka referansı, gerçek zamanlı watermark davranışını doğrudan taklit etmez. |
 
@@ -103,7 +120,7 @@ Toplu iş sonlu bir geçmiş veri kümesi üzerinde çalıştığı için akış
 
 ## 7. Önerilen veri temizleme politikası
 
-Aşağıdaki adımlar K1 ve K2’nin değerlendirmesi için öneridir. İncelenen kaynaklarda bunların tamamının uygulandığına dair kanıt bulunmuyor.
+Aşağıdaki adımlar mevcut null kontrolü, karantina ve sekiz alanlı tekilleştirmeyi genişleten önerilerdir. Önerilerin tamamı uygulanmış değildir.
 
 1. **Ayrıştırma ve doğrulama.** Ham içeriği ve kaynağını koruyarak açık şemayla oku. Mevcut kalite karşılaştırmaları için sekiz alanı ortak sözleşme olarak kullan. Ayrıştırma öncesinde alan yokluğu ve açık null’u, ayrıştırma sonrasında boş metni, tip hatasını ve alan kuralı ihlalini işaretle. Olay zamanını geçerli UTC zaman damgası, IP’yi geçerli adres biçimi, HTTP durumunu **100–599**, `bayt` ve `sure_ms` değerlerini sonlu ve negatif olmayan sayı olarak doğrula. Bu sınırlar önerilen doğrulama kurallarıdır. Bozuk zaman, IP veya durum koduna varsayılan değer atamak pencereyi, JOIN’i veya hata sayısını değiştirebilir.
 2. **Karantina.** Geçersiz kaydı analitik akıştan ayır. Kayıt için birden fazla neden kodunu sakla. Toplu işte nesne anahtarı ve satır referansı, akışta konu, bölüm ve ofset gibi kaynak kimliğini kullan. Karantina toplamını kayıt başına bir kez say. Alan ve kusur bazındaki sayaçlarda aynı kayıt birden fazla kategoriye girebilir. Erişim ve ham içeriğin kullanımı bölüm 8’deki politikaya tabi olmalı.
@@ -124,48 +141,39 @@ Projedeki IP’ler sentetik üreticinin oluşturduğu özel IPv4 adresleridir. G
 | Anahtarlı takma adlandırma | Kanonik IP üzerinden gizli anahtarla deterministik HMAC, aynı kapsam ve anahtar sürümünde eşit adresleri eşleştirebilir. Kafka bölüm anahtarı, boyut JOIN’i, IP bazlı dağılım ve olay kimliği bulunana kadar tam alan tekilleştirme bu eşitliği kullanabilir. Adresler arasındaki sıklık çarpıklığı sürer. HMAC anahtarı erişimi, sürümü ve rotasyonu yönetilmeli. Kafka bölüm eşlemesi değişebileceğinden dağılım ve geçiş süresindeki sıra etkisi ölçülmeli. |
 | Saklamama | Adres veya takma ad gerektirmeyen saat ve yol özetleri için uygun. Erken kaldırma IP bazlı JOIN’i ve dağılım analizini engeller. Kafka anahtarı ve olay kimliği için alternatifler gerekir. |
 
-**Önerilen üretim kararı.** Tam adresin analitik kopyalarda yer almasını önle. Eşitlik gerektiren kontrollü katmanda ortak ve sürümlü HMAC dönüşümü kullan. Olay ve IP boyut tablosu aynı kanonik adres biçimi ve aynı anahtar sürümüyle dönüştürülmeli. Olay kimliği kullanılabiliyorsa tekrar tanımı IP politikasından bağımsızlaştırılır. Çıktılarda IP bazında kimlik yerine gerekli toplulaştırmaları kullan. URL’deki sorgu parametreleri ve kimlik taşıyan yol parçaları da yayın öncesinde değerlendirilmelidir.
+**Laboratuvar için ekip kararı.** S3 ham veride tam sentetik IP bölümleme ve JOIN için korunur. Kafka ve işlem katmanında aynı sentetik anahtar kullanılır. Elasticsearch `web-loglari` belgesinde son oktet sıfırlanmış `ip_maskeli` vardır (kod: `is/es_yukle.py`); Kibana ve raporda ham IP gösterilmez. Özetlerde IP tutulmaz. Karantina ham içeriği barındırabilir; erişimi kısıtlanmalıdır. Gerçek üretimde tam IP saklama gerekçesi, saklama süresi ve erişim yetkisi ayrıca belirlenmelidir. Maskeleme veya anahtarsız SHA-1 kimlik tek başına anonimleştirme güvencesi değildir. HMAC, eşitlik gereken kontrollü katmanlarda gelecekteki alternatif olup uygulanmış değildir.
 
-| Katman | Önerilen IP işlemi |
-|---|---|
-| Ham veri | Girişte amaç için gereken alanları belirle ve erişimi sınırlı, şifreli arşiv kullan. Tam adresini saklamak için gerekçe ve dayanak doğrulanırsa tam adresi yalnızca bu kontrollü kopyada tut. |
-| İşlem katmanı ve Kafka | Geçerli IP’nin takma adını olay ve boyut eşleşmesinde kullan. Üretimde Kafka mesaj anahtarı geçişi ölçülerek yeni anahtara bağlanmalı. Mesaj gövdesi, ara veri, checkpoint ve günlükler için de aynı minimizasyonu uygula. Anahtarı veriden ve Git deposundan ayrı yönet. |
-| Karantina | Varsayılan inceleme kaydında neden, ofset veya nesne referansı ve mümkünse takma ad bulunsun. Düzeltme için ham içerik gerekirse sınırlı erişimli saklama alanı ve süre tanımla. |
-| Elasticsearch | Saat, yol kalıbı, durum sınıfı ve gerekliyse geniş ağ/kurum kategorisi gibi özet alanları indeksle. Tam IP ve kalıcı IP takma adını bu iki analiz sorusunun indeksine taşıma. |
-| Kibana | Toplu özetleri göster. Dışa aktarımlarda ham IP, IP takma adı ve seyrek grupların dolaylı açığa çıkma riskini değerlendir. |
-| Rapor ve sunum | IP’ler yerine sayım, oran, yol kalıbı ve dağılım gibi toplu sonuçları kullan. Şema örneği gerekirse sentetik veya maskeli örnek seç. |
+**Delta ve zaman yolculuğu.** `kanit/delta-history.txt` ve `z7_surum{0,1}_satir` iki sürümde 2.988.051 satır gösterir. Sürüm 0'da 2.000, sürüm 1'de 1.976 farklı IP (`z7_surum{0,1}_farkli_ip`) vardır. Son oktet maskelense de eski sürüm dosyalarında tam IP erişilebilir. Gerçek kişisel veride eski sürüm, yedek ve saklama politikaları birlikte yönetilir; VACUUM ancak uygun saklama ve güvenli temizleme prosedürüyle ele alınır. Time travel deneyi ile kalıcı silme aynı değildir. 365 gün ham saklama senaryo gereksinimidir, hukuki dayanak değildir.
 
-**Saklama ve mevcut durum.** **365 gün**, karttaki ham veri saklama gereksinimidir. Bu süre tek başına tam IP, analitik kopya, karantina veya indeks için saklama dayanağı oluşturmaz. Üretimde ham olayın ilk biçimini koruma yükümlülüğü ve tam adres gerekliliği ayrıca doğrulanmalı. Tam IP gerekmiyorsa ham veri sözleşmesine toplama anında minimize edilmiş olay dahil edilebilir. Mevcut kodda sentetik IP, Kafka anahtarında ve JSON gövdesinde bulunuyor, IP boyut tablosu aynı alanı kullanıyor, akış karantinası ham gövdeyi koruyor. Önerilen HMAC, maskeleme ve katman bazlı saklama politikalarının uygulanmış olduğuna ilişkin kanıt bulunmuyor. [Senaryo kartı](../../kanit/senaryo.txt) · [Üretici](../../araclar/uretici.py) · [Akış işi](../../is/akis_log.py)
+## 9. İki toplu analiz grafiği
 
-## 9. İki toplu analiz grafiğinin tasarımı
+Girdiler gerçek Spark Batch sonuçlarıdır: `analiz/sonuc_saatlik.csv` (`saat_tr,istek,hata_5xx,oran_5xx_yuzde`) ve `analiz/sonuc_5xx_yol.csv` (`yol_kalibi,istek,hata_5xx,oran_5xx_yuzde`). `sonuc_gun_saat.csv` ayrıca gün-saat kırılımını verir. 14 UTC günün Türkiye saatindeki sınırları kısmi yerel günler içerir; grafik günün saatlerine göre toplanan ham sayımları gösterir, günlük ortalama değildir. Yol kalıbı sondaki sayısal parçayı `/{n}` yapar. Kod `durum >= 500` kullanır; önerilen 500–599 doğrulaması henüz uygulanmış değildir.
 
-İncelenen çalışma ağacında iki toplu sorunun nihai sonuç veri dosyası veya bunları yazan tamamlanmış toplu sorgu bulunamadı. `toplu_is.py` IP bazında örnek sayım yapıyor. `bolumleme_olcum.py` ham ve tekil verideki yol sıralamasını konsola yazıyor ve tüm yol kümesinin temizlenmiş nihai çıktısını vermiyor. Kafka pencere özetleri kendi akış deneylerine ait. Grafikler ve altlarındaki bulgu cümleleri gerçek K1 çıktısını bekliyor. [Toplu iş](../../is/toplu_is.py) · [Bölümleme ölçüm kodu](../../is/bolumleme_olcum.py) · [Ölçüm CSV’si](../../kanit/olcumler.csv)
+![Saatlik trafik](grafikler/saatlik_trafik.png)
 
-| Tasarım | Saatlere göre trafik yoğunluğu | En çok 5xx üreten yollar |
-|---|---|---|
-| K1’den girdi sütunları | `saat_baslangici_utc` (timestamp), `olay_sayisi` (int64). Kaynak aralığı, tam gün/saat kapsaması ve uygulanan filtre bilgisi. | `yol_grubu` (string), `hata_5xx_sayisi` (int64). `yol_grubu` alanının normalleştirme kuralı ve kaynak zaman aralığı. |
-| Filtre ve gruplama | Kaliteyi geçen tekil olaylar. Olay zamanını raporda `Europe/Istanbul` ile yerel saate dönüştür. Tam günleri günün saati bazında topla. Kapsandığı bilinen boş saatler sıfır, eksik girdi bulunan saatler eksik veri olarak gösterilir. | Aynı temiz ve tekil veri. `500 ≤ durum ≤ 599` filtresi. Onaylı yol veya yol kalıbına göre sayıp azalan sıralama, eşitlikte yol adına göre sıralama. İlk **10** kategori önerilen gösterim sınırıdır. |
-| Grafik türü ve sayım | Sıralı saatler üzerinde çizgi grafik. X ekseni yerel saat, Y ekseni istek sayısı. Etiket ve açıklamada veri aralığı ile zaman dilimi. | Yatay çubuk grafik. X ekseni 5xx kayıt sayısı, Y ekseni yol veya kalıp. Yolun toplam istek sayısı, hata oranı da raporlanacaksa ayrı bir girdi. |
-| Çıktı | K1’den şemalı Parquet veya UTF-8 CSV özet. Sonraki aşamada rapor için PNG veya SVG ve ölçüme bağlanan bir cümlelik bulgu. | K1’den şemalı Parquet veya UTF-8 CSV özet. Sonraki aşamada rapor için PNG veya SVG ve ölçüme bağlanan bir cümlelik bulgu. |
+**Bulgu:** 22.00 (Türkiye saati), incelenen 14 günlük veri kesitinde 239.005 istekle en yoğun saat dilimidir.
 
-K1 ile tarih aralığı, kısmi günlerin muamelesi, yol gruplama kuralı ve JOIN’in satır sayısına etkisi teyit edilmeli. Hata yolu grafiği 5xx **sayısını** yanıtlar. İstek hacmi yüksek bir yolda hatanın çok görünmesi, tek başına o yolun hata oranının yüksek olduğunu göstermez.
+![En çok 5xx üreten yollar](grafikler/5xx_yollar.png)
+
+**Bulgu:** `/urun/{n}` 77.864 hata ile ilk sıradadır; 1.150.114 istekte hata oranı %6,77 olduğu için en yüksek hata oranına sahip yol olduğu sonucuna varılamaz.
+
+**Hata patlaması:** 27 Kasım 2026 saat 05.00’te (Türkiye saati) 1.368 isteğin 430’u 5xx’tir (%31,433). Aynı tarihteki diğer kayıtlı saatlerin toplamı 197.938 istek ve 11.601 hata, ağırlıklı hata oranı %5,86’dır. Böylece 05.00 diliminde belirgin bir sıçrama gözlenir. Bu, tek veya en yüksek sıçrama değildir: 30 Kasım 05.00’te 446/1.338 (%33,333) görülür. Kaynak: `analiz/sonuc_gun_saat.csv` (`gun_tr`, `saat_tr`, `istek`, `hata_5xx`, `oran_5xx_yuzde`); hesaplanan oranlar `kanit/hesaplar.csv` içindedir. Bu toplu saatlik bulgu, akış uyarısının tetiklenme veya teslim kanıtı değildir.
+
+Grafik betiği: `analiz/k3/grafikleri_uret.py`. Grafiklerin kaynağı sonuç CSV'leridir; sayımların türetimleri `kanit/hesaplar.csv` içindedir.
 
 ## 10. Eksik ölçümler ve ekip bağımlılıkları
 
-| Sorumlu | Bekleyen girdi |
-|---|---|
-| K1 · toplu kalite | Nihai çalışma kümesi ve temizlik kuralları. Boş/geçersiz alan sayıları, kirli–tekrar kesişimi veya sıralı aşama sayaçları, karantina, temizlik sonrası ve tekilleştirme sonrası sonuç. IP boyut eşleşmeyen anahtar sayısı ve JOIN öncesi/sonrası satır kontrolü. |
-| K1 · grafik girdisi | Nihai saatlik trafik ve 5xx yol özetleri. Çıktı yolu, tarih kapsamı, zaman dilimi ve yol normalleştirme kuralı. Raporda kullanılacak sayısal bulgular için CSV’ye dayanak olacak kayıtlar. |
-| K2 · akış kalitesi | Koşu bazında eksik alan, açık null, boş metin ve biçim/aralık ihlali ayrımı. Tekilleştirme ve watermark sayaçlarını olay kimliği ya da ofset düzeyinde uzlaştırma, kapanmamış pencereleri ayrı izleme. |
-| K1, K2 ve K3 · IP politikası | Eşitlik anahtarının uygulanacağı katmanlar, saklama ve erişim kararları. Uygulanırsa token bazlı bölüm dengesinin, JOIN kapsamının ve tekilleştirmenin yeniden ölçümü. |
+- Toplu sonuçlar, temel kalite sayımları ve grafikler hazır. K1/K2 için ortak boş metin, geçersiz biçim ve aralık doğrulaması ile JOIN kimlik uzlaştırması ek iyileştirmedir.
+- Akışta ayrı eksik/null/boş/geçersiz neden sayımları ve olay düzeyinde watermark/tekrar uzlaştırması bekliyor. Normal G10'da 36.065 mesaj, 78 kirli ve 65 temiz tekrar; Spark 65 tekrar elemiş (`z8_g10_spark_tekrar_dusen`).
+- Gerçek üretim için erişim, saklama ve IP dönüşümü politikalarının uygulanması ayrıca doğrulanmalı.
 
 ## 11. Sonuç
 
-Toplu kalite profili ve akış deneyleri, kusurların hangi veride ve hangi yöntemle sayıldığını ortaya koyuyor. G11’de azami gecikmenin büyüdüğü stres koşusu, yazılmış pencerelerdeki sayım kaybının akış sonuçlarını etkileyebildiğini gösteriyor. K3 raporunda tam temizleme sonrasındaki toplu sayımlar, IP politikasının uygulama kanıtı ve iki grafiğin ölçümlü bulguları henüz bekliyor. Kalite kararının doğrulanması için K1 ve K2’nin aynı kusur sözleşmesini ve kaynak aralığına bağlı aşama sayaçlarını kullanması önerilir.
+Nihai toplu koşuda 3.000.000 satırdan 6.027 kirli kayıt ayrıldı, 5.922 geçerli tekrar elendi ve 2.988.051 satır kaldı. İki grafik gerçek Spark çıktısına dayanır. KVKK için sentetik tam IP yalnız gerekli işlem katmanlarında korunur, arama çıktısı maskeli ve rapor özetlidir. Akış deneyleri uzun gecikmenin yazılmış pencere doğruluğunu bozabildiğini gösterir; tam hat veri bütünlüğü tüm koşullar için kanıtlanmış değildir.
 
-## 12. Ortak CSV'ye aktarılması gereken değerler (varsa)
+## 12. Ayrı hesap CSV’sindeki kontrol toplamları
 
-Aşağıdaki değerler `matematiksel hesap` niteliğinde kontrol toplamlarıdır. Her satır aynı deneyin Kafka toplu okumasında, toplam mesajdan ayrıştırma sonrası kirli kabul edilen mesajların çıkarılmasıyla elde edilmiştir. Referansta temizlikten hemen sonraki aşamayı temsil eder. Tekilleştirme, watermark ve pencere kapanışı bu aşamadan sonradır. Doğrudan ara aşama ölçümü ekipçe kaydedilirse o kayıt kullanılabilir. Bu hesaplar rapora alınacaksa yöntem ve kaynak anahtarlarıyla birlikte `hesaplanmış` olarak eklenmelidir.
+Aşağıdaki değerler `matematiksel hesap` niteliğinde kontrol toplamlarıdır. Her satır aynı deneyin Kafka toplu okumasında, toplam mesajdan ayrıştırma sonrası kirli kabul edilen mesajların çıkarılmasıyla elde edilmiştir. Referansta temizlikten hemen sonraki aşamayı temsil eder. Tekilleştirme, watermark ve pencere kapanışı bu aşamadan sonradır. Doğrudan ara aşama ölçümü ekipçe kaydedilirse o kayıt kullanılabilir. Bu hesaplar `kanit/hesaplar.csv` dosyasındadır; ölçüm CSV’sine eklenmez.
 
 | Önerilen `ne` anahtarı | Sonuç | Birim | Formül ve kaynak CSV anahtarları |
 |---|---:|---|---|
@@ -175,4 +183,4 @@ Aşağıdaki değerler `matematiksel hesap` niteliğinde kontrol toplamlarıdır
 | `z10_w-gec30_kafka_temizlik_sonrasi_hesap` | 30.010 | mesaj | `z8_w-gec30_kafka_mesaj` (30.064) − `z8_w-gec30_kafka_kirli` (54) |
 | `z10_w-gec30-10dk_kafka_temizlik_sonrasi_hesap` | 30.014 | mesaj | `z8_w-gec30-10dk_kafka_mesaj` (30.066) − `z8_w-gec30-10dk_kafka_kirli` (52) |
 
-Toplu hattın nihai temiz veya tekil sayısı için aktarılabilir bir hesap yok. Bu değerler K1’in ölçümüne bağlıdır. [Ölçüm CSV’si](../../kanit/olcumler.csv)
+Nihai toplu temiz/tekil sayısı doğrudan K1 ölçümüdür; dedup öncesi geçerli sayı ve temiz payı ayrı hesap CSV’sindedir. [Ölçüm CSV’si](../../kanit/olcumler.csv)

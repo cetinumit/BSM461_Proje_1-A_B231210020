@@ -1,0 +1,36 @@
+digraph Z0 {
+graph [rankdir=LR, bgcolor="white", pad="0.2", nodesep="0.28", ranksep="0.65", fontname="DejaVu Sans", labelloc="t", label="BSM461 · Web log analizi · Laboratuvar mimarisi"];
+node [shape=box, style="rounded,filled", color="#63778a", fillcolor="#f3f6fa", fontname="DejaVu Sans", fontsize=11, margin="0.12,0.09"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#596d80", arrowsize=0.7];
+S [label="Kaynak\nSentetik e-ticaret logları", fillcolor="#f3f6fa"];
+U [label="Toplama / üretici\nPython 3.12 · confluent-kafka 2.6.1", fillcolor="#f3f6fa"];
+K [label="Kuyruk\nKafka 4.0.0 · 6 bölüm · RF=1", fillcolor="#e0edf9"];
+R [label="Ham JSONL + IP boyutu\nSeaweedFS 4.48 / S3", fillcolor="#e0edf9"];
+B [label="Toplu işleme\nSpark 3.5.3", fillcolor="#f3f6fa"];
+P [label="Temiz + karantina Parquet\nZstd · tarih bölümlü temiz veri", fillcolor="#f3f6fa"];
+T [label="Delta özetleri\nDelta Lake 3.2.1 / S3", fillcolor="#f3f6fa"];
+C [label="Dört CSV + iki grafik\nPython / Matplotlib", fillcolor="#f3f6fa"];
+A [label="Akış işleme\nSpark Structured Streaming 3.5.3", fillcolor="#e0edf9"];
+W [label="Akış Parquet\n5xx · yavaş yol · karantina", fillcolor="#f3f6fa"];
+Q [label="Checkpoint\nS3 / SeaweedFS 4.48", fillcolor="#f3f6fa"];
+L [label="Geçmiş olay yükleyici\nPython 3.12", fillcolor="#f3f6fa"];
+E [label="Servis / arama\nElasticsearch 8.15.3", fillcolor="#e0edf9"];
+D [label="Pano\nKibana 8.15.3", fillcolor="#f3f6fa"];
+S -> U [label="01"];
+U -> K [label="02"];
+U -> R [label="03"];
+R -> B [label="04"];
+B -> P [label="05"];
+P -> B [label="06",constraint=false];
+B -> T [label="07"];
+B -> C [label="08"];
+K -> A [label="09"];
+A -> W [label="10"];
+A -> Q [label="11"];
+Q -> A [label="12",constraint=false];
+R -> L [label="13"];
+L -> E [label="14"];
+A -> E [label="15"];
+E -> D [label="16"];
+T -> E [label="17",style=dashed,color="#9c661e",constraint=false];
+}

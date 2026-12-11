@@ -81,7 +81,7 @@ Bu tablodaki sonuçlar, bölüm 2’deki büyüme varsayımıyla bölüm 3 form�
 | 500 GB – birkaç TB | Güçlü tek sunucu veya küçük küme. Karar ölçümle verilir. |
 | Birkaç TB üzeri ve sürekli büyüyen veri | Spark ve dağıtık depolama. |
 
-*Ders notu referansı · H01-ders-notu.pdf, s. 11, Bölüm 7, “Tek Makine 2026’da Nereye Kadar Gider?”*
+*Ders notu referansı · BSM 461 Büyük Veriye Giriş, Hafta 1 Ders Notu (H01-ders-notu.pdf), s. 11/32, Bölüm 7, “Tek Makine 2026’da Nereye Kadar Gider?”; orijinal PDF sayfası üzerinden doğrulanmıştır.*
 
 Karşılaştırmada **bir günlük ham veri**, günlük toplu iş için örnek çalışma kümesi olarak kullanıldı. Birden çok günü tarayan sorgunun çalışma kümesi seçilen tarih aralığına ve okunan sütunlara bağlıdır. Saklama sütunu, çevrim içi tutulacak ham veri toplamını gösterir.
 
@@ -91,30 +91,37 @@ Karşılaştırmada **bir günlük ham veri**, günlük toplu iş için örnek �
 | 10× | **46,3968 GB**, **10–100 GB** bandında. Tek sunucuda disk üzerinden Parquet taramak mümkün olabilir. Eşzamanlı yük ve tamamlanma süresi ölçülmeli. | **16,934832 TB** sürekli büyüyen ham veri için dağıtık nesne deposu önerilir. Günlük işler süre hedefini aşarsa Spark yürütücüleri ayrıca ölçeklenir. |
 | 100× | **463,968 GB**, **100–500 GB** bandının üst tarafında. Tek, seçici disk sorgusu hâlâ değerlendirilebilir. Sürekli akışla eşzamanlı uzun taramalar üretim kümesi için ölçülmelidir. | **169,34832 TB** ham arşiv ve sürekli giriş, dağıtık depolama ve dağıtık akış/toplu işleme planını gerektirir. |
 
+**Net karar:** 1× için günlük 4,64 GB toplu işleme tek makineyle yapılabilecek hacimdedir (üretim kapasitesi henüz ölçülmedi). 1,69 TB yıllık ham arşiv için büyüme ve dayanıklılık nedeniyle dağıtık nesne deposu tercih edilir; H1 bu hacimde güçlü tek sunucuyu da mümkün görür.
+
 **Geliştirme ortamı.** Compose’un tek makine düzeni örnek veri üzerinde bileşenleri ve sorguları doğrulamak için kullanılabilir. **Üretim ortamı.** Tek makinenin günlük işi tamamlayabilmesi, eşzamanlı akış, sorgu ve arşiv ihtiyaçlarının karşılandığını kendi başına göstermez. Karar, işlenen aralığa, makinedeki kaynak rekabetine, gecikme bütçesine ve arıza sonrası toparlanmaya dayanmalıdır. [Compose](../../docker-compose.yml)
 
-## 8. Darboğaz adayları
+## 8. İlk darboğaz kararı ve diğer riskler
 
 | Bileşen | Darboğaz oluşturabileceği koşul ve gözlem |
 |---|---|
 | Kafka | Sıcak IP tek bir bölümü doldurduğunda veya broker diski ve ağ doygunluğa ulaştığında bölüm bazında lag ve üretici gecikmesi artabilir. Yerel tek bölümde `z8_kapasite_uretici_acks_all` medyanı **132.918,8 kayıt/s** (6 koşu), `z8_kapasite_tuketici` medyanı **52.843,4 mesaj/s** (3 koşu). Bu testler Kafka’ya ait. Mevcut **1.200 olay/s** tepe için Kafka aktarımı güçlü bir ilk darboğaz adayı görünmüyor. **120.000 olay/s** tepe ise tek bölüm tüketim medyanının üzerinde. Daha fazla bölümün toplam aktarımı, broker paylaşımı ve anahtar dağılımıyla birlikte ölçülmelidir. |
 | Spark | Tek makinede toplu ve akış işleri aynı kaynaklar için yarışır. Tekilleştirme ve pencere durumu, shuffle, bellek taşması ve checkpoint gecikmesi mikro-yığın süresini artırabilir. Normal koşuda pencere başlangıcından yazım zaman damgasına en büyük fark **480 sn** (`z8_g10_gecikme_baslangic_max`). Kafka kesinti koşusunda bu fark **690 sn** (`z8_g12_gecikme_baslangic_max`), pencere bitişinden en büyük fark **390 sn** (`z8_g12_gecikme_bitis_max`). Kesinti koşusunda **0** uyarı penceresi var (`z8_g12_uyari_pencere`). Bu nedenle 690 sn, 600 sn’lik bütçenin aşılabileceğine işaret eden pencere ölçüsüdür. Tetiklenen bir uyarının uçtan uca gecikmesi henüz ölçülmedi. |
 | SeaweedFS | Ham arşiv, toplu tarama, akış Parquet çıktıları ve checkpoint aynı depoyu kullandığında disk, ağ ve nesne istekleri birbirini etkileyebilir. Küçük dosyalar arttığında listeleme ve açma işi büyür. Yerel dağıtımda veri tek servis düğümündeki volume üzerinde tutuluyor. Yazım hızı, nesne sayısı/boyutu ve eşzamanlı okuma-yazma gecikmesi ölçülmeli. |
-| Elasticsearch | Gerçek analiz sonuçları indekslenirken arama ve pano toplamaları aynı disk, CPU ve belleği paylaşır. Yüksek indeks hızı, geniş zaman aralığı veya sıcak shard sorgu p99’unu yükseltebilir. Compose tek düğüm tanımlıyor. Proje indeksleme hızı, indeks hacmi ve sorgu p99’u için CSV kaydı bekleniyor. |
+| Elasticsearch | Gerçek analiz sonuçları indekslenirken arama ve pano toplamaları aynı disk, CPU ve belleği paylaşır. Yüksek indeks hızı, geniş zaman aralığı veya sıcak shard sorgu p99’unu yükseltebilir. Compose tek düğüm tanımlıyor. 200 bin ham kayıt deneyinde 199.223 belge, 29,7 MB indeks ve arama/toplama p99 değerleri 115,99 / 93,26 ms ölçüldü (`z9_es_yuklenen_belge`, `z9_es_indeks_boyutu`, `z9_es_arama_istemci_p99`, `z9_es_toplama_istemci_p99`); eşzamanlı yük ve 3 milyonluk veri için genellenemez. |
 
 **IP çarpıklığı.** Toplu veride en sık IP’nin payı **%17,39** (`toplu_en_cok_ip_payi`). Kafka’da aynı IP aynı bölüme gittiğinde, bölüm eklemek o IP’nin trafiğini kendi arasında bölmez. Altı bölümlü gerçek örnekte en dolu bölüm / ortalama **1,409** (`z8_akis_bolum_en_dolu_ort`). Toplu IP’lerin Kafka bölümleyicisiyle yeniden dağıtımında bu oran altı bölümde **1,418**, on iki bölümde **2,501** (`z8_kafka_6bolum_en_dolu_ort`, `z8_kafka_12bolum_en_dolu_ort`). Bunlar alternatif bölüm sayılarının dağılım karşılaştırmasıdır. Spark tarafında IP’ye deterministik tuz ekleme deneyinde en dolu bölüm / ortalama **2,224’ten 1,352’ye** düştü (`z3_ip_en_dolu_ort`, `z3_ip_tuzlu_en_dolu_ort`). Spark toplamasında tuzlu kısmi sonuçlar birleştirilebilir. Kafka anahtarı tuzlanırsa aynı IP farklı bölümlere gidebilir ve IP başına bölüm sırası korunamaz. [Ölçüm CSV’si](../../kanit/olcumler.csv) · [Kafka konu tasarımı](../../kanit/kafka-konu.txt)
 
-**İlk ölçülecek adaylar Spark durum deposu ve SeaweedFS yazımı.** G12 koşusunda Kafka **88 sn** erişilemez kaldı ve Spark işi durdu (`z11_kafka_erisilemez_toplam`, `z11_spark_is_bitis`). Elle yeniden başlatmaya kadar **131 sn** geçti (`z11_spark_elle_yeniden_baslatma_gecikmesi`). Birikmiş mikro-yığın **11.976 satır** içerdi ve tetik yürütmesi **6.220 ms** sürdü (`z11_birikmis_yigin_satir`, `z11_birikmis_yigin_sure`). Bunlar yerel kesinti ve toparlanma gözlemleri. Sürekli tepe yük altında ilk doyan bileşen, gecikme ve kaynak kullanımının aynı koşuda ölçülmesiyle belirlenebilir. [Ölçüm CSV’si](../../kanit/olcumler.csv) · [Kafka kesinti deneyi](../../kanit/kirilma-deneyi-kafka.md)
+**İlk tıkanması beklenen bileşen: Spark Structured Streaming (durumlu mikro-yığın işleme).** Sağlıklı servislerle artan yük altında pencere toplaması ve sekiz alanlı tekilleştirmenin state, shuffle ve checkpoint maliyeti, tek makinede toplu işle de kaynak paylaşması nedeniyle öncelikli kapasite riskidir. Kafka bileşen testindeki tüketim medyanı 52.843,4 mesaj/s iken senaryo tepesi 1.200 olay/s’dir; bu, Kafka’nın tüm hat kapasitesini kanıtlamaz. S3 I/O, Spark’ın bu darboğazını ağırlaştırabilecek bir bağımlılıktır; ayrı bir birinci aday olarak seçilmemiştir. Bu mühendislik tahmini, ölçülmüş doygunluk sonucu değildir. G12 koşusunda Kafka **61 sn** kapalı (`z11_kafka_durma_suresi`), toplam **88 sn** erişilemez kaldı ve Spark işi durdu (`z11_kafka_erisilemez_toplam`, `z11_spark_is_bitis`). Elle yeniden başlatmaya kadar **131 sn** geçti (`z11_spark_elle_yeniden_baslatma_gecikmesi`). Birikmiş mikro-yığın **11.976 satır** içerdi ve tetik yürütmesi **6.220 ms** sürdü (`z11_birikmis_yigin_satir`, `z11_birikmis_yigin_sure`). Bunlar yerel kesinti ve toparlanma gözlemleri. Sürekli tepe yük altında ilk doyan bileşen, gecikme ve kaynak kullanımının aynı koşuda ölçülmesiyle belirlenebilir. [Ölçüm CSV’si](../../kanit/olcumler.csv) · [Kafka kesinti deneyi](../../kanit/kirilma-deneyi-kafka.md)
 
 ## 9. Parquet hacim değerlendirmesi
 
-**K1 ölçümü bekleniyor.** Güncel CSV’de aynı veri kümesinin toplam JSON ve Parquet dosya boyutlarını veren eşlenik kayıt bulunmuyor. Karşılaştırmada tarih aralığı, satır kümesi, Parquet kodeki ve toplam nesne baytı kaydedilmeli. Parquet çıktısı temizlik nedeniyle daha az satır içeriyorsa farkın bir kısmı satır elemeden gelir. Kodek etkisini ölçmek için aynı mantıksal satır kümesi karşılaştırılmalı.
+K1'in `is/bicim_olcum.py` deneyi 3 milyon ham satırı aynı sekiz alanla üç kodekte yazar; temizlik deneyiyle karıştırılmaz. Boyutlar MB olarak yuvarlanmıştır. Aşağıdaki oranlar CSV'de daha hassas baytlardan hesaplanarak kaydedilen deney göstergeleridir.
 
-- `r = ölçülen Parquet toplam baytı / aynı veri kümesinin ölçülen JSON toplam baytı`
-- `Parquet günlük tahmin (GB) = V_gün × r`
-- `Parquet 365 günlük tahmin (TB) = V_365 × r`
+| Biçim | Boyut (MB) | JSON/Parquet oranı | 5xx yol sorgusu, 5 tekrar ortalaması (sn) |
+|---|---:|---:|---:|
+| JSON | 540,0 | — | 0,593 |
+| Parquet Snappy | 53,1 | 10,16 | 0,135 |
+| Parquet Zstd | 39,0 | 13,86 | 0,110 |
+| Parquet Gzip | 38,7 | 13,97 | 0,120 |
 
-Bu tahmin analitik kopyanın kapasite planına girer. Senaryo kartındaki ham veri saklama yükümlülüğü devam eder. [Ölçüm CSV’si](../../kanit/olcumler.csv)
+Kaynak: `z2_json_boyut`, `z2_parquet_{snappy,zstd,gzip}_boyut`, `z2_json_parquet_{snappy,zstd,gzip}_oran`, `z2_sorgu_{json,snappy,zstd,gzip}_sure` (kanit/olcumler.csv). Zstd, boyut ve ölçülen hedef sorgu süresi arasında uygun tercih; tüm sütun okumasında Snappy daha hızlıdır (0,155 sn; Zstd 0,162 sn). Bu nedenle genel bir hız üstünlüğü iddiası yoktur.
+
+Ölçülen 13,86 oranının üretimde sabit kalacağı varsayımıyla 1× analitik kopya yaklaşık **0,335 GB/gün, 0,122 TB/365 gün** olur. Bu bir tahmindir; gerçek temiz/enriched Parquet şeması ve dağılımı farklı olabilir. Ham JSON saklama ihtiyacının yerine geçmez. Hesaplar `kanit/hesaplar.csv` dosyasındadır.
 
 ## 10. Sonuç ve mimari öneriler
 
@@ -128,15 +135,14 @@ Bu tahmin analitik kopyanın kapasite planına girer. Senaryo kartındaki ham ve
 
 | Bekleyen girdi | Karara etkisi |
 |---|---|
-| K1’den aynı veri kümesinin JSON ve Parquet toplam baytları, kodek ve dosya sayıları | Analitik kopya hacmi, dosya düzeni ve disk I/O planı. |
 | Senaryo tepesinde tam hat koşusu. Üretim ve tüketim hızı, bölüm lag’i, Spark mikro-yığın süresi, durum boyutu, shuffle ve bellek taşması, S3 I/O | İlk kapasite sınırının belirlenmesi ve tek makine kararının doğrulanması. |
 | Yoğun yük ve kesinti altında tetiklenmiş uyarının erişilebilir olma süresi ve geç veriye bağlı kayıp | 600 sn cevap ve %1 kayıp hedeflerinin doğrulanması. |
-| Elasticsearch gerçek veriyle eşzamanlı indeksleme ve sorgu koşusu. İndeks hacmi ve sorgu p99’u | 200 ms servis hedefi ve arama katmanı kapasitesi. |
+| Elasticsearch eşzamanlı indeksleme ve sorgu koşusu; 3 milyonluk kümede ve diğer erişim desenlerinde p99 | 200 ms servis hedefi ve arama katmanı kapasitesi. |
 | Ham arşiv kapsamı, saklama ve geri okuma kanıtı | 365 gün saklama gereksiniminin ve arşiv tasarımının doğrulanması. |
 
-## 12. Ortak ölçüm CSV'sine aktarılacak hesaplanmış değerler
+## 12. Ayrı hesap CSV’sindeki değerler
 
-Aşağıdaki aday satırlar `Matematiksel hesap` kategorisindedir. Nihai rapordan önce ekip onayıyla `kanit/olcumler.csv` dosyasına bu nitelikle eklenmelidir. `komut_yontem` alanı için formül ve kaynak sütunundaki bilgi kullanılabilir. **Kart** senaryonun `R₀`, `P` ve `D` girdilerini, **B** CSV’deki `toplu_ort_olay_boyutu` kaydını, **m** ise 1×, 10× ve 100× ölçek çarpanlarını gösterir. 1× ortalama hız doğrudan senaryo kartı girdisidir. [Senaryo kartı](../../kanit/senaryo.txt) · [Ölçüm CSV’si](../../kanit/olcumler.csv)
+Aşağıdaki satırlar matematiksel hesap olarak `kanit/hesaplar.csv` dosyasına yazılmıştır. Ortak ölçüm CSV’sine eklenmez. **Kart** senaryonun `R₀`, `P` ve `D` girdilerini, **B** CSV’deki `toplu_ort_olay_boyutu` kaydını, **m** ise 1×, 10× ve 100× ölçek çarpanlarını gösterir. 1× ortalama hız doğrudan senaryo kartı girdisidir. [Senaryo kartı](../../kanit/senaryo.txt) · [Ölçüm CSV’si](../../kanit/olcumler.csv)
 
 | Önerilen `ne` anahtarı | `sonuc` | `birim` | Formül ve kaynak |
 |---|---:|---|---|
