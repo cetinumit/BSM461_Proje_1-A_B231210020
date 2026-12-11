@@ -498,3 +498,8 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 15:46,z9_es_toplu_patlama_took_p50,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false · yanıttaki took",100,3.0,ms
 2026-12-11 15:46,z9_es_toplu_patlama_took_p99,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false · yanıttaki took",100,6,ms
 2026-12-11 15:46,z9_es_toplu_patlama_gun_sayisi,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false: dönen gün kovası",1,15,gün
+2026-12-11 16:24,z8_yavas_yol_1_ort_sure,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /sepet ortalama yanıt süresi (en yavaş yol),1,229.5,ms
+2026-12-11 16:24,z8_yavas_yol_2_ort_sure,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /api/arama ortalama yanıt süresi (ikinci),1,137.5,ms
+2026-12-11 16:24,z8_yavas_yol_ortanca,yavas_yol.py: 2.988.051 temiz satır / 14 gün; 13 yol kalıbının ortalamalarının ortancası,1,49.1,ms
+2026-12-11 16:24,z8_yavas_yol_1_pencere,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /sepet en yavaş olduğu 5 dk pencere (toplam 4032),1,3836,pencere
+2026-12-11 16:24,z8_yavas_yol_1_pencere_payi,yavas_yol.py: 2.988.051 temiz satır / 14 gün; /sepet en yavaş olduğu pencere / 4032,1,95.1,%
