@@ -1,0 +1,2 @@
+tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
+2026-12-11 10:18,akis_ort_olay_boyutu,analiz/olay_boyutu.py paylasim/ornek_loglar.jsonl (50 Kafka mesajı; JSON satırı UTF-8 bayt ortalaması),1,178.8,bayt
