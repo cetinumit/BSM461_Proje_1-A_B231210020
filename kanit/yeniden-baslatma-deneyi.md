@@ -1,7 +1,7 @@
 # Yeniden başlatma deneyi — iş ölünce ve yeniden başlayınca ne oluyor? (Z8, G11)
 
-**Tarih:** 2026-12-11, zamanlar UTC. Bütün sayılar `kanit/olcumler.csv`'de (`z8_r1_*`, `z8_g12_*`).
-**İlerleme günlükleri:** `kanit/akis-ilerleme-r1.jsonl`, `kanit/akis-ilerleme-g12.jsonl`. **Özet:** `kanit/akis-ozet-r1.txt`.
+**Tarih:** 2026-12-11, zamanlar UTC. Bütün sayılar `kanit/olcumler.csv`'de (`z8_r1_*`, `z8_r2_*`, `z8_g12_*`).
+**İlerleme günlükleri:** `kanit/akis-ilerleme-{r1,r2,g12}.jsonl`. **Özetler:** `kanit/akis-ozet-{r1,r2}.txt`.
 
 ## Düzenek
 
@@ -28,7 +28,7 @@ bash analiz/akis_deneyi.sh r1 web-loglari-r1 600 "" 240
 
 Batch numaraları kesintisiz (8 → 9): yeniden başlayan iş, checkpoint'teki son tamamlanmış yığından (8) sonra devam etti.
 
-**Not — ölüm anı:** `kill -9` 12:02:55'te geldi. batch 8'in en uzun sorgusu (`hata_orani`) 12:02:30 + 12,4 sn ≈ 12:02:42'de bitmişti. Sonraki tetik 12:03:00'teydi. Yani r1'de iş iki yığının **arasında** öldü. Yığının **ortasında** ölme durumunu G12 gösteriyor (aşağıda). Planlanmış bir zamanlamayla ikinci bir deney (r2) de var.
+**Not — ölüm anı:** `kill -9` 12:02:55'te geldi. batch 8'in en uzun sorgusu (`hata_orani`) 12:02:30 + 12,4 sn ≈ 12:02:42'de bitmişti. Sonraki tetik 12:03:00'teydi. Yani r1'de iş iki yığının **arasında** öldü. Yığının **ortasında** ölme durumunu r2 (aşağıda) ve G12 gösteriyor.
 
 ## Sonuç (r1)
 
@@ -47,7 +47,40 @@ Batch numaraları kesintisiz (8 → 9): yeniden başlayan iş, checkpoint'teki s
 
 Olay kaybı yok, çift sayım yok. Ölü kalınan ~65 sn'nin bedeli gecikme: en kötü olay→cevap 480 sn'den (g10) 555,4 sn'ye çıktı.
 
-## Yığın ortasında ölme (G12, Kafka kesintisi)
+## Yığın ortasında `kill -9` (r2)
+
+```
+OLDUR_FAZ=6 bash analiz/akis_deneyi.sh r2 web-loglari-r2 600 "" 240
+```
+
+Spark'ın 30 sn'lik tetikleri saatin :00 ve :30 saniyelerine hizalı, bir yığın ≈ 8–10 sn sürüyor. `OLDUR_FAZ=6`, öldürmeyi bir tetikten 6 sn sonraya kaydırıyor.
+
+| UTC | Olay |
+|---|---|
+| 12:26:30 | batch 9 (`hata_orani` 1.503 satır, 10.404 ms) tamamlandı |
+| 12:27:00 | batch 10 başladı |
+| **12:27:06** | **`kill -9`**: `hata_orani` ve `yavas_yol` batch 10'un ortasında |
+| 12:28:09 | Aynı checkpoint ile yeniden başlatma (ölü süre 63 sn) |
+| 12:28:31 | İlk yığın yine **batch 10**: 1.504 satır. Yarım kalan yığın aynı ofset aralığıyla yeniden işlendi |
+| 12:29:00 | batch 11: 6.009 satır (ölü süre boyunca biriken). 12:29:30'dan sonra normal (≈ 1.500) |
+
+`kirli` sorgusu (yığını ≈ 2–4 sn) batch 9'u kill'den önce bitirmişti. Yeniden başlayınca batch 10'dan, birikmiş 4.657 satırla devam etti. Her sorgu kendi checkpoint'inden.
+
+| | r2 |
+|---|---|
+| Üretici / Kafka (= temiz tekil + kirli 63 + tekrar 58) | 30.000 / 30.058 |
+| Kayan pencereler (10): beklenen ↔ sayılan | pencere başına en büyük fark **0** |
+| Sabit pencerelerde kaçan | **0** |
+| 5xx oranı farkı / yanlış / kaçan uyarı | 0,0 / 0 / 0 |
+| Kirli: Kafka ↔ akış · tekrar: Kafka ↔ Spark | 63 ↔ 63 · 58 ↔ 58 |
+| S3 `hata_orani` dosya ↔ `_spark_metadata` | 31 ↔ 31 (kayıtsız 0) |
+| S3 `kirli` dosya ↔ `_spark_metadata` | 60 ↔ 60 (kayıtsız 0) |
+| `_spark_metadata`'sız okuma (DuckDB glob): satır / farklı pencere | 10 / 10 (çift satır yok) |
+| Gecikme: pencere bitişinden yazılmaya en çok / en kötü olay→cevap | 270 sn / 570 sn (600 sn sınırı içinde) |
+
+Yığın ortasında ölmede de kayıp ve çift sayım yok. Yarım yığın yazma aşamasına gelmeden öldüğü için S3'te yetim dosya da kalmadı.
+
+## Yığın ortasında hata ile durma (G12, Kafka kesintisi)
 
 G12'de iş, `kirli` sorgusunun batch 6'sını yazarken Kafka'ya ulaşamayınca hata ile sonlandı (11:20:31–11:20:38). Bu bir **yarım yığın**. Bazı görevler bitmiş, bazıları yarıda kalmıştı.
 - 11:22:49'da aynı checkpoint ile yeniden başlatıldı.
@@ -69,9 +102,9 @@ G12'de iş, `kirli` sorgusunun batch 6'sını yazarken Kafka'ya ulaşamayınca h
    Yeniden işleme sonucu değiştirmiyor.
 4. **Mantıksal tekrarlar** (üreticinin bilerek gönderdiği) `dropDuplicatesWithinWatermark(8 alan)` ile düşüyor: 63 ↔ 63.
 
-**Sonuç: çıktı için tam bir kez.** İki deney de bunu gösteriyor: yığın arasında `kill -9` (r1) ve yığın ortasında hata (g12). Kafka'dan okuma en az bir kez, ama yazma tarafı idempotent olduğu için sonuç bir kez.
+**Sonuç: çıktı için tam bir kez.** Üç deney de bunu gösteriyor: yığınlar arasında `kill -9` (r1), yığın ortasında `kill -9` (r2), yığın ortasında Kafka hatası (g12). Kafka'dan okuma en az bir kez, ama yazma tarafı idempotent olduğu için sonuç bir kez.
 
 **Sınırlar:**
-- `_spark_metadata`'yı okumayan bir okuyucu (ör. S3 klasörünü doğrudan glob'layan DuckDB) yarım kalmış bir yığının dosyalarını görebilir. Bizim r1'de böyle dosya oluşmadı (kayıtsız 0), ama yığın ortasında ölmede oluşabilir.
+- `_spark_metadata`'yı okumayan bir okuyucu (ör. S3 klasörünü doğrudan glob'layan DuckDB) yarım kalmış bir yığının dosyalarını görebilir. r1 ve r2'de böyle dosya oluşmadı (kayıtsız 0). r2'de iş, yığın dosyaları yazmaya başlamadan öldü. Yazma sırasında ölseydi kayıtsız dosya kalabilirdi. Bunu denemedik.
 - Checkpoint silinir ya da `--deney` adı değişirse iş `earliest`'ten baştan okur. Her şey yeniden sayılır ve eski çıktının yanına yazılır (çift sayım).
 - Kod değişip sorgu yapısı değişirse checkpoint kullanılamaz.

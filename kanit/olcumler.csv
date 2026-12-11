@@ -305,3 +305,105 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 12:21,z8_es1_spark_watermark_dusen_dedup,akis-ilerleme-es1.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
 2026-12-11 12:21,z8_es1_spark_watermark_dusen_agg,akis-ilerleme-es1.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
 2026-12-11 12:21,z8_es1_spark_tekrar_dusen,akis-ilerleme-es1.jsonl: numDroppedDuplicateRows toplamı,1,24,satır
+2026-12-11 12:22,z8_es1_uyari_penceresi_olay,kanit/akis-ozet-es1.txt: uyari=True penceresi (12:06–12:11) olay_sayisi,1,281,olay
+2026-12-11 12:22,z8_es1_uyari_penceresi_oran,"kanit/akis-ozet-es1.txt: uyari=True penceresi oran_5xx (Kafka'dan beklenen oran da 0,2456)",1,0.2456,oran
+2026-12-11 12:22,z9_es_akis_5xx_belge,curl localhost:9200/akis-5xx/_count (es1 bittikten sonra),1,4,belge
+2026-12-11 12:22,z9_s3_akis_5xx_satir,duckdb count(*) s3://islenmis/akis/log/es1/hata_orani/*.parquet,1,4,satır
+2026-12-11 12:33,z8_uyari-demo_uretici_gonderilen,uretici.py çıktısı '✓ toplam N olay' (tekrarlar hariç),1,15000,olay
+2026-12-11 12:33,z8_uyari-demo_kafka_mesaj,spark.read kafka earliest→latest count(),1,15026,mesaj
+2026-12-11 12:33,z8_uyari-demo_kafka_kirli,eksik alan / null içeren mesaj,1,34,mesaj
+2026-12-11 12:33,z8_uyari-demo_kafka_temiz_tekil,temiz mesajların dropDuplicates(8 alan) sonrası,1,14966,olay
+2026-12-11 12:33,z8_uyari-demo_kafka_tekrar,temiz − tekil (birebir aynı mesaj fazlası),1,26,mesaj
+2026-12-11 12:33,z8_uyari-demo_kafka_gec_30sn,temiz mesajda kafka_zamani − olay_zamani ≥ 30 sn,1,131,mesaj
+2026-12-11 12:33,z8_uyari-demo_kafka_gec_120sn_ustu,temiz mesajda kafka_zamani − olay_zamani > 120 sn (watermark'tan geç),1,0,mesaj
+2026-12-11 12:33,z8_uyari-demo_yazilan_sabit_pencere,yol_ortalama'daki farklı pencere,1,1,pencere
+2026-12-11 12:33,z8_uyari-demo_sabit_pencere_beklenen,yazılan pencerelerde Kafka'daki temiz+tekil olay,1,6708,olay
+2026-12-11 12:33,z8_uyari-demo_sabit_pencere_sayilan,yazılan pencerelerde akış çıktısındaki olay_sayisi toplamı,1,6708,olay
+2026-12-11 12:33,z8_uyari-demo_sabit_pencere_kacan,beklenen − sayılan,1,0,olay
+2026-12-11 12:33,z8_uyari-demo_sabit_pencere_kacan_oran,(beklenen − sayılan) / beklenen,1,0.0,%
+2026-12-11 12:33,z8_uyari-demo_hata_orani_pencere,hata_orani çıktısındaki satır,1,4,pencere
+2026-12-11 12:33,z8_uyari-demo_gecikme_bitis_min,min(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:33,z8_uyari-demo_gecikme_bitis_medyan,medyan(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:33,z8_uyari-demo_gecikme_bitis_max,max(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:33,z8_uyari-demo_gecikme_baslangic_max,max(yazilma_zamani − pencere_baslangic) — en kötü durum olay→cevap,1,480.0,sn
+2026-12-11 12:33,z8_uyari-demo_uyari_pencere,uyari=true pencere,1,0,pencere
+2026-12-11 12:33,z8_uyari-demo_oran_5xx_max,max(oran_5xx),1,0.0407,oran
+2026-12-11 12:33,z8_uyari-demo_kayan_pencere_beklenen_toplam,hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür),1,11162,olay
+2026-12-11 12:33,z8_uyari-demo_kayan_pencere_sayilan_toplam,hata_orani olay_sayisi toplamı,1,11162,olay
+2026-12-11 12:33,z8_uyari-demo_kayan_pencere_max_fark,max |beklenen − sayılan| (pencere başına),1,0,olay
+2026-12-11 12:33,z8_uyari-demo_yanlis_uyari,akış uyarı verdi ama Kafka'nın tamamına göre oran ≤ eşik (pencere),1,0,pencere
+2026-12-11 12:33,z8_uyari-demo_kacan_uyari,Kafka'nın tamamına göre oran > eşik ama akış uyarı vermedi (pencere),1,0,pencere
+2026-12-11 12:33,z8_uyari-demo_oran_max_fark,max |beklenen_oran − akış oran_5xx| (pencere başına),1,0.0,oran
+2026-12-11 12:33,z8_uyari-demo_akis_kirli,kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı),1,34,satır
+2026-12-11 12:33,z8_uyari-demo_spark_watermark_dusen_dedup,akis-ilerleme-uyari-demo.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:33,z8_uyari-demo_spark_watermark_dusen_agg,akis-ilerleme-uyari-demo.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:33,z8_uyari-demo_spark_tekrar_dusen,akis-ilerleme-uyari-demo.jsonl: numDroppedDuplicateRows toplamı,1,26,satır
+2026-12-11 12:39,z8_r2_uretici_gonderilen,uretici.py çıktısı '✓ toplam N olay' (tekrarlar hariç),1,30000,olay
+2026-12-11 12:39,z8_r2_kafka_mesaj,spark.read kafka earliest→latest count(),1,30058,mesaj
+2026-12-11 12:39,z8_r2_kafka_kirli,eksik alan / null içeren mesaj,1,63,mesaj
+2026-12-11 12:39,z8_r2_kafka_temiz_tekil,temiz mesajların dropDuplicates(8 alan) sonrası,1,29937,olay
+2026-12-11 12:39,z8_r2_kafka_tekrar,temiz − tekil (birebir aynı mesaj fazlası),1,58,mesaj
+2026-12-11 12:39,z8_r2_kafka_gec_30sn,temiz mesajda kafka_zamani − olay_zamani ≥ 30 sn,1,264,mesaj
+2026-12-11 12:39,z8_r2_kafka_gec_120sn_ustu,temiz mesajda kafka_zamani − olay_zamani > 120 sn (watermark'tan geç),1,0,mesaj
+2026-12-11 12:39,z8_r2_yazilan_sabit_pencere,yol_ortalama'daki farklı pencere,1,2,pencere
+2026-12-11 12:39,z8_r2_sabit_pencere_beklenen,yazılan pencerelerde Kafka'daki temiz+tekil olay,1,21829,olay
+2026-12-11 12:39,z8_r2_sabit_pencere_sayilan,yazılan pencerelerde akış çıktısındaki olay_sayisi toplamı,1,21829,olay
+2026-12-11 12:39,z8_r2_sabit_pencere_kacan,beklenen − sayılan,1,0,olay
+2026-12-11 12:39,z8_r2_sabit_pencere_kacan_oran,(beklenen − sayılan) / beklenen,1,0.0,%
+2026-12-11 12:39,z8_r2_hata_orani_pencere,hata_orani çıktısındaki satır,1,10,pencere
+2026-12-11 12:39,z8_r2_gecikme_bitis_min,min(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:39,z8_r2_gecikme_bitis_medyan,medyan(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:39,z8_r2_gecikme_bitis_max,max(yazilma_zamani − pencere_bitis),1,270.0,sn
+2026-12-11 12:39,z8_r2_gecikme_baslangic_max,max(yazilma_zamani − pencere_baslangic) — en kötü durum olay→cevap,1,570.0,sn
+2026-12-11 12:39,z8_r2_uyari_pencere,uyari=true pencere,1,1,pencere
+2026-12-11 12:39,z8_r2_oran_5xx_max,max(oran_5xx),1,0.5,oran
+2026-12-11 12:39,z8_r2_kayan_pencere_beklenen_toplam,hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür),1,79241,olay
+2026-12-11 12:39,z8_r2_kayan_pencere_sayilan_toplam,hata_orani olay_sayisi toplamı,1,79241,olay
+2026-12-11 12:39,z8_r2_kayan_pencere_max_fark,max |beklenen − sayılan| (pencere başına),1,0,olay
+2026-12-11 12:39,z8_r2_yanlis_uyari,akış uyarı verdi ama Kafka'nın tamamına göre oran ≤ eşik (pencere),1,0,pencere
+2026-12-11 12:39,z8_r2_kacan_uyari,Kafka'nın tamamına göre oran > eşik ama akış uyarı vermedi (pencere),1,0,pencere
+2026-12-11 12:39,z8_r2_oran_max_fark,max |beklenen_oran − akış oran_5xx| (pencere başına),1,0.0,oran
+2026-12-11 12:39,z8_r2_akis_kirli,kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı),1,63,satır
+2026-12-11 12:39,z8_r2_spark_watermark_dusen_dedup,akis-ilerleme-r2.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:39,z8_r2_spark_watermark_dusen_agg,akis-ilerleme-r2.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:39,z8_r2_spark_tekrar_dusen,akis-ilerleme-r2.jsonl: numDroppedDuplicateRows toplamı,1,58,satır
+2026-12-11 12:40,z8_r2_hata_orani_parquet_dosya,S3 list_objects akis/log/r2/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,31,dosya
+2026-12-11 12:40,z8_r2_hata_orani_kayitsiz_dosya,S3 list_objects akis/log/r2/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,0,dosya
+2026-12-11 12:40,z8_r2_kirli_parquet_dosya,S3 list_objects akis/log/r2/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,60,dosya
+2026-12-11 12:40,z8_r2_kirli_kayitsiz_dosya,S3 list_objects akis/log/r2/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,0,dosya
+2026-12-11 12:40,z8_r2_duckdb_glob_satir,duckdb count(*) s3://islenmis/akis/log/r2/hata_orani/*.parquet (_spark_metadata'sız okuma),1,10,satır
+2026-12-11 12:40,z8_r2_duckdb_glob_farkli_pencere,aynı sorgu count(DISTINCT pencere_baslangic),1,10,pencere
+2026-12-11 12:40,z8_r2_olu_sure,olaylar.log: kill -9 12:27:06 → yeniden başlatma 12:28:09,1,63,sn
+2026-12-11 12:40,z8_r2_yarim_yigin,"kanit/akis-ilerleme-r2.jsonl: hata_orani/yavas_yol batch 10 12:27:00'de başladı (~10 sn sürer), kill 12:27:06; yeniden başlayınca ilk yığın yine batch 10",1,10,batch
+2026-12-11 12:40,z8_r2_yarim_yigin_yeniden_satir,kanit/akis-ilerleme-r2.jsonl: hata_orani batch 10 numInputRows (yeniden işleme),1,1504,satır
+2026-12-11 12:40,z8_r2_birikmis_yigin_satir,kanit/akis-ilerleme-r2.jsonl: hata_orani batch 11 numInputRows,1,6009,satır
+2026-12-11 12:40,z8_r2_uyari_penceresi_olay,"kanit/akis-ozet-r2.txt: uyari=True penceresi (12:16–12:21) olay_sayisi, eşik 0,20",1,2,olay
+2026-12-11 12:44,z8_uyari-demo2_uretici_gonderilen,uretici.py çıktısı '✓ toplam N olay' (tekrarlar hariç),1,15000,olay
+2026-12-11 12:44,z8_uyari-demo2_kafka_mesaj,spark.read kafka earliest→latest count(),1,15026,mesaj
+2026-12-11 12:44,z8_uyari-demo2_kafka_kirli,eksik alan / null içeren mesaj,1,34,mesaj
+2026-12-11 12:44,z8_uyari-demo2_kafka_temiz_tekil,temiz mesajların dropDuplicates(8 alan) sonrası,1,14966,olay
+2026-12-11 12:44,z8_uyari-demo2_kafka_tekrar,temiz − tekil (birebir aynı mesaj fazlası),1,26,mesaj
+2026-12-11 12:44,z8_uyari-demo2_kafka_gec_30sn,temiz mesajda kafka_zamani − olay_zamani ≥ 30 sn,1,131,mesaj
+2026-12-11 12:44,z8_uyari-demo2_kafka_gec_120sn_ustu,temiz mesajda kafka_zamani − olay_zamani > 120 sn (watermark'tan geç),1,0,mesaj
+2026-12-11 12:44,z8_uyari-demo2_yazilan_sabit_pencere,yol_ortalama'daki farklı pencere,1,1,pencere
+2026-12-11 12:44,z8_uyari-demo2_sabit_pencere_beklenen,yazılan pencerelerde Kafka'daki temiz+tekil olay,1,778,olay
+2026-12-11 12:44,z8_uyari-demo2_sabit_pencere_sayilan,yazılan pencerelerde akış çıktısındaki olay_sayisi toplamı,1,778,olay
+2026-12-11 12:44,z8_uyari-demo2_sabit_pencere_kacan,beklenen − sayılan,1,0,olay
+2026-12-11 12:44,z8_uyari-demo2_sabit_pencere_kacan_oran,(beklenen − sayılan) / beklenen,1,0.0,%
+2026-12-11 12:44,z8_uyari-demo2_hata_orani_pencere,hata_orani çıktısındaki satır,1,4,pencere
+2026-12-11 12:44,z8_uyari-demo2_gecikme_bitis_min,min(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:44,z8_uyari-demo2_gecikme_bitis_medyan,medyan(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:44,z8_uyari-demo2_gecikme_bitis_max,max(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:44,z8_uyari-demo2_gecikme_baslangic_max,max(yazilma_zamani − pencere_baslangic) — en kötü durum olay→cevap,1,480.0,sn
+2026-12-11 12:44,z8_uyari-demo2_uyari_pencere,uyari=true pencere,1,0,pencere
+2026-12-11 12:44,z8_uyari-demo2_oran_5xx_max,max(oran_5xx),1,0.0407,oran
+2026-12-11 12:44,z8_uyari-demo2_kayan_pencere_beklenen_toplam,hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür),1,11264,olay
+2026-12-11 12:44,z8_uyari-demo2_kayan_pencere_sayilan_toplam,hata_orani olay_sayisi toplamı,1,11264,olay
+2026-12-11 12:44,z8_uyari-demo2_kayan_pencere_max_fark,max |beklenen − sayılan| (pencere başına),1,0,olay
+2026-12-11 12:44,z8_uyari-demo2_yanlis_uyari,akış uyarı verdi ama Kafka'nın tamamına göre oran ≤ eşik (pencere),1,0,pencere
+2026-12-11 12:44,z8_uyari-demo2_kacan_uyari,Kafka'nın tamamına göre oran > eşik ama akış uyarı vermedi (pencere),1,0,pencere
+2026-12-11 12:44,z8_uyari-demo2_oran_max_fark,max |beklenen_oran − akış oran_5xx| (pencere başına),1,0.0,oran
+2026-12-11 12:44,z8_uyari-demo2_akis_kirli,kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı),1,34,satır
+2026-12-11 12:44,z8_uyari-demo2_spark_watermark_dusen_dedup,akis-ilerleme-uyari-demo2.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:44,z8_uyari-demo2_spark_watermark_dusen_agg,akis-ilerleme-uyari-demo2.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:44,z8_uyari-demo2_spark_tekrar_dusen,akis-ilerleme-uyari-demo2.jsonl: numDroppedDuplicateRows toplamı,1,26,satır
