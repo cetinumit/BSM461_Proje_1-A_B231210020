@@ -15,7 +15,7 @@ Ham loglarda bilinçli dört kusur vardır: IP çarpıklığı, geç gelen olay,
 
 Normal G10 akışında 36.065 mesaj, 78 kirli çıktı ve 65 elenen geçerli tekrar kaydedildi (`z8_g10_*`). Uzun gecikmeli stres koşusunda yazılmış sabit pencerelerde %29,982 eksik sayım gözlendi; normal kart koşusuna genellenmez. Dört toplu sonuç CSV'sinde istek toplamı 2.988.051 ve hata toplamı 202.923'tür (hesaplar.csv). 5xx filtresi mevcut kodda `durum >= 500` olarak uygulanır.
 
-**KVKK kararı:** S3 ham sentetik IP bölümleme ve JOIN için korunur. Elasticsearch son okteti sıfırlar; rapor ve Kibana ham IP göstermez, özetlerde IP tutulmaz. Maskeleme anonimleştirme garantisi değildir. Delta sürüm 1'de maskeleme uygulanmış olsa da sürüm 0 tam IP'leri korur; gerçek kişisel veride erişim, hukuki saklama ve eski sürümlerin güvenli yönetimi gerekir. 365 gün senaryo gereksinimi hukuki dayanak değildir.
+**KVKK kararı:** S3 ham sentetik IP bölümleme ve JOIN için korunur. Elasticsearch son okteti sıfırlar; Kibana ham IP göstermez, özetlerde IP tutulmaz. Bu rapordaki birkaç tam IP örneği sentetik veridendir, gerçek bir kişiye ait değildir. Maskeleme anonimleştirme garantisi değildir. Delta sürüm 1'de maskeleme uygulanmış olsa da sürüm 0 tam IP'leri korur; gerçek kişisel veride erişim, hukuki saklama ve eski sürümlerin güvenli yönetimi gerekir. 365 gün senaryo gereksinimi hukuki dayanak değildir.
 
 ![Şekil 10.1 — Günün saatlerine göre trafik](../analiz/k3/grafikler/saatlik_trafik.png)
 

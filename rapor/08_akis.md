@@ -102,11 +102,11 @@ Konu 6 bölümlü, anahtar `ip` (gerekçe 6.2: kapasite için 1 bölüm yeterdi,
 |---|---|---|---|
 | İşin ölü kaldığı süre | 62 sn | 63 sn | 131 sn |
 | Yeniden başlayınca | batch 9, birikmiş 5.310 satır | yarım batch 10 aynı 1.504 satırla yeniden | yarım batch 6 aynı 1.503 satırla yeniden |
-| Kayıp / çift sayım (beklenen ↔ sayılan) | 0 / 0 | 0 / 0 | 0 / 0 |
+| Yazılan pencerelerde kayıp / çift sayım (beklenen ↔ sayılan) | 0 / 0 | 0 / 0 | 0 / 0 |
 | S3'te kayıtsız (yetim) dosya | 0 | 0 | ölçülmedi |
 | En kötü olay→cevap | 555,4 sn | 570 sn | 690 sn ❌ |
 
-Yeniden başlayan iş checkpoint'ten devam ediyor:
+Yeniden başlayan iş checkpoint'ten devam ediyor (sonuçlar karşılaştırdığımız, yazılmış pencereler için):
 - Commit edilmiş yığınları tekrar okumuyor, bu yüzden **kayıp yok**.
 - Yarım yığını aynı aralıkla yeniden işliyor, ama yazma idempotent/atomik olduğu için **çift sayım yok**.
 - **Bedeli gecikme:** biriken olaylar tek büyük yığında işleniyor.

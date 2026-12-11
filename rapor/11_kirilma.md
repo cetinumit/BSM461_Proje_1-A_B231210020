@@ -71,7 +71,7 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 | Yazılan pencerelerde kayıp | 0 | ölçülmedi | 0 |
 | En uzun sonuç süresi | 480 sn | ölçülmedi | 480 sn |
 
-- **Ne gördük?** Senaryo tepesini rahat kaldırdı. 10 katında bellek doldu: Spark, tekrar eden olayları ayıklamak için son dakikaların olaylarını belleğinde tutuyor. Bu durumu RocksDB'ye taşıyan **tek bir ayarla** aynı yük, aynı bellekle çalıştı.
+- **Ne gördük?** Senaryo tepesine çok yakın yükü (1.180 olay/s, hedef 1.200) sorunsuz kaldırdı. 10 katında bellek doldu: Spark, tekrar eden olayları ayıklamak için son dakikaların olaylarını belleğinde tutuyor. Bu durumu RocksDB'ye taşıyan **tek bir ayarla** aynı yük, aynı bellekle çalıştı.
 - **Neye bakınca gördük?** Spark günlüğündeki `OutOfMemoryError: Java heap space` hatasına. Çökmeden önceki yığın süreleri normaldi, yani yalnızca hıza baksaydık geleceğini anlayamazdık.
 - **Gerçek sistemde ne yapardık?** RocksDB'yi baştan açar, bellek doluluğuna alarm kurardık. Saatler süren yükü ölçmedik.
 

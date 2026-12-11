@@ -78,7 +78,7 @@ Senaryo kartında ortalama 300 istek/s, tepe çarpanı 4, ham saklama 365 gün, 
 
 **Karar:** H01 ders notu s. 11, Bölüm 7 tablosuna göre günlük 4,64 GB tek makineyle işlenebilir hacimdedir. Yıllık 1,69 TB güçlü sunucuda da tutulabilir; dayanıklılık ve sürekli büyüme için işlemden bağımsız dağıtık nesne deposu seçilir. 10× ölçekte günlük disk tabanlı tarama mümkün, arşiv için dağıtık depo gereklidir; 100× ölçekte sürekli akış ve arşiv dağıtık işlem/depolama gerektirir. Saklama ortalama hıza, işlem kapasitesi tepe 1.200 olay/s ve toparlanma yüküne göre planlanır.
 
-3 milyon ham satırdaki biçim deneyinde JSON 540 MB, Zstd Parquet 39 MB (ölçülen boyut oranı 13,86 kat; `z2_json_parquet_zstd_oran`). Oran sabit varsayılırsa analitik kopya 0,335 GB/gün ve 0,122 TB/yıl olur; ham saklamanın yerine geçmez. Kafka tek bölüm tüketim medyanı 52.843,4 mesaj/s (`z8_kapasite_tuketici`) yalnız bileşen ölçümüdür; ilk tıkanması beklenen bileşen Spark Structured Streaming’dir: pencere/tekilleştirme state’i, shuffle ve checkpoint yazımı tek makinede kaynak paylaşır. S3 I/O bu baskıyı artırabilir. Deneyimiz bunu doğruladı: senaryo tepesini rahat kaldıran hatta, tepenin yaklaşık 9 katında (10.854 olay/s) ilk çöken parça belleği dolan Spark oldu (11. bölüm, Deney 6). Kafka durdurma deneyinde pencere başlangıcından Spark yazımına 690 sn ölçülmüş ve 600 sn bütçesi aşılmıştır (`z8_g12_gecikme_baslangic_max`); uçtan uca uyarı teslimi ölçülmemiştir. 365 günlük arşiv doğrulanmadı.
+3 milyon ham satırdaki biçim deneyinde JSON 540 MB, Zstd Parquet 39 MB (ölçülen boyut oranı 13,86 kat; `z2_json_parquet_zstd_oran`). Oran sabit varsayılırsa analitik kopya 0,335 GB/gün ve 0,122 TB/yıl olur; ham saklamanın yerine geçmez. Kafka tek bölüm tüketim medyanı 52.843,4 mesaj/s (`z8_kapasite_tuketici`) yalnız bileşen ölçümüdür; ilk tıkanması beklenen bileşen Spark Structured Streaming’dir: pencere/tekilleştirme state’i, shuffle ve checkpoint yazımı tek makinede kaynak paylaşır. S3 I/O bu baskıyı artırabilir. Deneyimiz bunu doğruladı: senaryo tepesine çok yakın yükü (1.180 olay/s) kaldıran hatta, tepenin yaklaşık 9 katında (10.854 olay/s) ilk çöken parça belleği dolan Spark oldu (11. bölüm, Deney 6). Kafka durdurma deneyinde pencere başlangıcından Spark yazımına 690 sn ölçülmüş ve 600 sn bütçesi aşılmıştır (`z8_g12_gecikme_baslangic_max`); uçtan uca uyarı teslimi ölçülmemiştir. 365 günlük arşiv doğrulanmadı.
 
 Hacim ve ölçek türetimleri ölçüm değil matematiksel hesaptır; `kanit/hesaplar.csv` içinde ayrı tutulur.
 
@@ -511,11 +511,11 @@ Seçilen 2 dk watermark, kart koşusunda yazılan pencerelerde sıfır fark verd
 |---|---|---|---|
 | İşin ölü kaldığı süre | 62 sn | 63 sn | 131 sn |
 | Yeniden başlayınca | batch 9, birikmiş 5.310 satır | yarım batch 10 aynı 1.504 satırla yeniden | yarım batch 6 aynı 1.503 satırla yeniden |
-| Kayıp / çift sayım (beklenen ↔ sayılan) | 0 / 0 | 0 / 0 | 0 / 0 |
+| Yazılan pencerelerde kayıp / çift sayım (beklenen ↔ sayılan) | 0 / 0 | 0 / 0 | 0 / 0 |
 | S3'te kayıtsız (yetim) dosya | 0 | 0 | ölçülmedi |
 | Pencere başlangıcından Spark yazımına en uzun süre | 555,4 sn | 570 sn | 690 sn (sınır aşıldı) |
 
-Yeniden başlayan iş checkpoint'ten devam ediyor:
+Yeniden başlayan iş checkpoint'ten devam ediyor (sonuçlar karşılaştırdığımız, yazılmış pencereler için):
 
 - Commit edilmiş yığınları tekrar okumuyor, bu yüzden **kayıp yok**.
 - Yarım yığını aynı aralıkla yeniden işliyor, ama yazma idempotent/atomik olduğu için **çift sayım yok**.
@@ -619,7 +619,7 @@ Ham loglarda bilinçli dört kusur vardır: IP çarpıklığı, geç gelen olay,
 
 Normal akış koşusunda 36.065 mesaj, 78 kirli çıktı ve 65 elenen geçerli tekrar kaydedildi (`z8_g10_*`). Uzun gecikmeli stres koşusunda yazılmış sabit pencerelerde %29,982 eksik sayım gözlendi; normal kart koşusuna genellenmez. Dört toplu sonuç CSV'sinde istek toplamı 2.988.051 ve hata toplamı 202.923'tür (hesaplar.csv). 5xx filtresi mevcut kodda `durum >= 500` olarak uygulanır.
 
-**KVKK kararı:** S3 ham sentetik IP bölümleme ve JOIN için korunur. Elasticsearch son okteti sıfırlar; rapor ve Kibana ham IP göstermez, özetlerde IP tutulmaz. Maskeleme anonimleştirme garantisi değildir. Delta sürüm 1'de maskeleme uygulanmış olsa da sürüm 0 tam IP'leri korur; gerçek kişisel veride erişim, hukuki saklama ve eski sürümlerin güvenli yönetimi gerekir. 365 gün senaryo gereksinimi hukuki dayanak değildir.
+**KVKK kararı:** S3 ham sentetik IP bölümleme ve JOIN için korunur. Elasticsearch son okteti sıfırlar; Kibana ham IP göstermez, özetlerde IP tutulmaz. Bu rapordaki birkaç tam IP örneği sentetik veridendir, gerçek bir kişiye ait değildir. Maskeleme anonimleştirme garantisi değildir. Delta sürüm 1'de maskeleme uygulanmış olsa da sürüm 0 tam IP'leri korur; gerçek kişisel veride erişim, hukuki saklama ve eski sürümlerin güvenli yönetimi gerekir. 365 gün senaryo gereksinimi hukuki dayanak değildir.
 
 ![Şekil 10.1 — Günün saatlerine göre trafik](../analiz/k3/grafikler/saatlik_trafik.png)
 
@@ -708,7 +708,7 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 | Yazılan pencerelerde kayıp | 0 | ölçülmedi | 0 |
 | En uzun sonuç süresi | 480 sn | ölçülmedi | 480 sn |
 
-- **Ne gördük?** Senaryo tepesini rahat kaldırdı. 10 katında bellek doldu: Spark, tekrar eden olayları ayıklamak için son dakikaların olaylarını belleğinde tutuyor. Bu durumu RocksDB'ye taşıyan **tek bir ayarla** aynı yük, aynı bellekle çalıştı.
+- **Ne gördük?** Senaryo tepesine çok yakın yükü (1.180 olay/s, hedef 1.200) sorunsuz kaldırdı. 10 katında bellek doldu: Spark, tekrar eden olayları ayıklamak için son dakikaların olaylarını belleğinde tutuyor. Bu durumu RocksDB'ye taşıyan **tek bir ayarla** aynı yük, aynı bellekle çalıştı.
 - **Neye bakınca gördük?** Spark günlüğündeki `OutOfMemoryError: Java heap space` hatasına. Çökmeden önceki yığın süreleri normaldi, yani yalnızca hıza baksaydık geleceğini anlayamazdık.
 - **Gerçek sistemde ne yapardık?** RocksDB'yi baştan açar, bellek doluluğuna alarm kurardık. Saatler süren yükü ölçmedik.
 

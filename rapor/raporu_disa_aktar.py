@@ -62,6 +62,8 @@ def parse(markdown_text, base):
         if not re.match(r"(https?:|mailto:|#)", href):
             target = (base / href).resolve().relative_to(HERE.parent).as_posix()
             link.set("href", f"https://github.com/cetinumit/BSM461_Proje_1-A_B231210020/blob/teslim/{target}")
+    for title in root.xpath(".//h1[starts-with(., '13.')]"):      # katkı beyanı ana raporun tek başına son sayfası
+        title.set("style", "break-before: page")
     for img in root.xpath(".//img"):
         path = (base / img.get("src")).resolve()
         if not path.is_file() or path.suffix.lower() != ".png":
