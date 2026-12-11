@@ -73,7 +73,7 @@ Kaynaklar. Ekip bilgileri için *Big Data Proje Roadmapi (v2)*, kapak. [Senaryo 
 
 def ai_files(text):
     """Dosya listelerini beyandan ayırır; listeler Ek E'ye gider."""
-    start = re.search(r"(?m)^\*\*Claude Code'un[^\n]*dosyalar:\*\*", text)
+    start = re.search(r"(?m)^\*\*(?:Claude Code'un|ChatGPT ve Codex'in)[^\n]*dosyalar:\*\*", text)
     if not start:
         return text, ""
     stop = text.find("**YZ'siz:**", start.start())
@@ -90,7 +90,7 @@ CODES = [(r"G12 Kafka kesintisinde", "Kafka durdurma deneyinde"), (r"\(G12\)", "
          (r"G10[’']da", "Normal akış koşusunda"), (r"K1'in Z4/Z7 kararı", "bkz. 5. bölüm"),
          (r"\(K1'in `analiz", "(`analiz"), (r" ?\(K1[367]\)", ""), (r", K1[38]\)", ")"), (r", K13", ""),
          (r"bütün K1 deneylerini", "kendi bölümündeki bütün deneyleri"), (r"Rapordaki K1 ölçümleri", "Rapordaki bu ölçümler"),
-         (r"K3 çalışmalarında", "Bu çalışmalarda"), (r"kanıtlarını, gün-saat", "kanıtlarını, gün-saat"), (r"G17 ES toplu", "Elasticsearch toplu"),
+         (r"K3 çalışmalarında", "Bu çalışmalarda"), (r"K3 çalışmaları kapsamında", "Bu çalışma kapsamında"), (r"kanıtlarını, gün-saat", "kanıtlarını, gün-saat"), (r"G17 ES toplu", "Elasticsearch toplu"),
          (r"K3 analiz ve", "analiz ve"), (r"K3 çalışmasını kapsar", "Hüseyin'in çalışmasını kapsar"),
          (r"K1[’']in toplu", "Alpcan'ın toplu"), (r"K2[’']nin Kafka", "Ümit'in Kafka")]
 
@@ -111,14 +111,6 @@ def declarations():
         ai += [f"## {name}", statement]
         if files:
             lists += [f"### {name}", files]
-    ai.append("Yapay zekânın ilk hâlini yazdığı dosyaların listesi Ek E'dedir.")
-    ai.append(
-        "Son rapor hazırlığında Codex, yönerge, kaynak, CSV ve deney kanıtlarını karşılaştırdı; "
-        "mimari şemayı sadeleştirdi, ısı haritasını gerçek Spark özetinden üretti, ölçüm betiğini "
-        "ve kurulum kontrol listesini hazırladı, bölüm metinlerini birleştirdi ve sayfa düzenini "
-        "doğruladı. Bu aşamada sistem veya performans deneyi yürütülmedi. Nihai insan kontrolü "
-        "ve ekip onayı 13. bölümde ayrıca kaydedilecektir."
-    )
     contribution = ["# 13. Katkı beyanı"]
     for name, role in entries[:2]:
         contribution += [f"## {name}", body(read(f"13_katki_{role}.md")),

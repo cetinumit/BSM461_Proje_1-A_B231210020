@@ -725,20 +725,11 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 
 ## Alpcan Ekşi
 
-Bu bölümdeki işlerde **Claude (sohbet)** ve **Claude Code** kullanıldı.
+Depolama, toplu hat, tablo biçimi ve kırılma deneyleri kapsamındaki çalışmalarımda Claude (sohbet) ve Claude Code araçlarından yararlanılmıştır. Yapay zekâ ağırlıklı olarak iş planının hazırlanması, Spark ve deney kodlarının ilk hâlinin yazılıp Docker ortamında denenmesi, ölçümlerin yorumlanması, rapor metinlerinin ilk hâlinin yazılması ve bölümlerin kontrol edilmesi aşamalarında kullanılmıştır. Birleşik raporun son düzenlemesi ve sunumun ilk hâli de Claude Code tarafından hazırlanmıştır.
 
-**Yapay zekânın yaptıkları:** Claude (sohbet) ilk iş planını çıkardı. Claude Code aşağıdaki kodların ve rapor metinlerinin ilk hâlini yazdı, kodları Docker ortamında önceden denedi, ölçümlerin yorumlanmasına ve bölümlerin kontrolüne yardım etti. Birleşik raporun son düzenlemesini ayrı bir dalda doğrudan yaptı ve sunumun ilk hâlini hazırladı. Teknik kararları (karantina, zstd, günde tek dosya, broadcast JOIN, Delta) gerekçeleriyle önerdi.
+Karantina, zstd, günde tek dosya, broadcast JOIN ve Delta gibi teknik kararlar gerekçeleriyle Claude Code tarafından önerilmiş, tarafımdan incelenerek kabul edilmiştir. Docker ortamının kurulması, 3 milyon satırlık verinin üretilmesi, kodların depoya eklenmesi ve kayda geçen toplu hat, depolama ve kırılma deneylerinin çalıştırılması tarafımdan yapılmıştır. Bu sırada çıkan hatalar Claude Code'un yardımıyla giderilmiştir. Spark UI ekran görüntülerinin alınması, commit ve birleştirme işleri ile bölümler arasındaki tutarsızlıkların ekip arkadaşlarına iletilmesi de tarafımdan yürütülmüştür.
 
-**Alpcan'ın yaptıkları:**
-
-- **Kurulum ve veri:** Docker ortamını kendi bilgisayarında kurdu, çıkan hataları Claude Code'un yardımıyla giderdi, 3 milyon satırlık veriyi üretti.
-- **Kod:** Claude Code'un dosyaları doğrudan yazması yerine, neyin nerede olduğunu öğrenmek için kodları depoya kendisi ekledi.
-- **Deneyler:** Kayda geçen kendi bölümündeki bütün deneyleri kendi bilgisayarında çalıştırdı: toplu iş, biçim ve dosya düzeni ölçümleri, yarıda kesilen yazma, S3 durdurma, tepe yük. Toplu hattı ve biçim ölçümünü önce kaydetmeden denedi, sonuçlar beklenenle tutunca kaydetti.
-- **Kanıt:** Spark UI'dan görev sürelerini gösteren ekran görüntülerini aldı.
-- **Karar:** Önerilen kararları inceleyip kabul etti.
-- **Ekip:** Dal, commit ve main'e birleştirme işlerini yürüttü; bölümler arasındaki tutarsızlıkları ekip arkadaşlarına iletip düzeltilmelerini takip etti.
-
-Rapordaki bu ölçümler bu çalıştırmalardan gelir; tepe yük deneyinin son üç değerini Claude Code aynı deneyin verisinden hesapladı. `olcumler.csv`'deki `z5_ui_*`, `z5_s1_*`, `z5_s2_*`, `z5_genel_*`, `z5_patlama_*` ve `z5_normal_*` satırları, ekran görüntülerinden ve `analiz/sonuc_*.csv` dosyalarından Claude Code yardımıyla çıkarıldı.
+Bu bölümlerdeki ölçümler söz konusu çalıştırmalardan alınmıştır. `olcumler.csv` içindeki `z5_ui_*`, `z5_s1_*`, `z5_s2_*`, `z5_genel_*`, `z5_patlama_*` ve `z5_normal_*` satırları ekran görüntülerinden ve `analiz/sonuc_*.csv` dosyalarından Claude Code yardımıyla çıkarılmış, tepe yük deneyinin son üç değeri Claude Code tarafından aynı deneyin verisinden hesaplanmıştır. Yapay zekâ yardımıyla ilk hâli hazırlanan dosyalar Ek E'de belirtilmiştir.
 
 ## Ümit Çetin
 
@@ -748,15 +739,13 @@ Bu bölümdeki işlerde iki yapay zekâ aracı kullanıldı. **Claude (sohbet)**
 
 ## Hüseyin Yığcı
 
-Bu çalışmalarda ChatGPT ve VS Code içindeki Codex, ödev yönergesinin yorumlanması, iş planı, kaynak kodu ve mevcut deney kanıtlarının incelenmesi, Z1/Z6/Z10/Z11 analiz taslakları, ayrı hesap CSV'si, Z0 şeması ve garanti tablosu, grafik betiği ve rapor taslaklarının hazırlanmasında kullanıldı. ChatGPT, teslim öncesi verilen proje ZIP'inin kopyası üzerinde çalıştı; grafikler mevcut Spark sonuç CSV'lerinden Python/Matplotlib ile üretildi ve sayım toplamları kontrol edildi. Yeni Docker/Spark/Kafka/ES deneyi çalıştırılmadı; deney ölçümleri ekip tarafından üretilmiş `kanit/olcumler.csv` ve kanıt dosyalarından alındı. Hesaplanmış değerler `kanit/hesaplar.csv` içinde ayrı tutuldu. Diğer ekip üyelerinin kaynak kodları ve ortak ölçüm dosyası değiştirilmedi.
+Bu çalışma kapsamında ChatGPT ve VS Code içerisindeki Codex araçlarından yararlanılmıştır. Yapay zekâ ağırlıklı olarak Python betiklerinin ilk hâlinin yazılması, matematiksel hesaplamaların kodlanması, mimari şema ve garanti tablosunun oluşturulması, veri görselleştirme, teknik rapor taslaklarının hazırlanması ve rapor bölümlerinin birleştirilmesi aşamalarında kullanılmıştır.
 
-Ekip geri bildirimiyle ChatGPT, H01 sayfa atfını, gün-saat sonuç CSV’sindeki hata patlaması bulgusunu ve deney kanıtlarının kapsamını kontrol etti; Z1 darboğaz kararını, Z0/Z3 tutarlılık dilini ve Z11 kanıt açıklamalarını güncelledi. Yeni deney çalıştırılmadı. Bu beyan Hüseyin'in çalışmasını kapsar.
+Z0, Z1, Z6, Z10 ve Z11 kapsamındaki teknik planlama, kaynak kod ve deney kanıtlarının incelenmesi, analiz yöntemlerinin değerlendirilmesi ve sonuçların yorumlanmasında da yapay zekâ desteği alınmıştır. Önerilen çözümlerin gözden geçirilmesi, ekip geri bildirimleri doğrultusunda çalışmaların yönlendirilmesi, GitHub entegrasyonu ve teslim hazırlıkları tarafımdan yürütülmüştür.
 
-Son güncellemede ChatGPT, ekipçe kaydedilen S3 kesinti ve Elasticsearch toplu yükleme kanıtlarını, gün-saat CSV’sini ve Bölüm 7.2’yi karşılaştırdı; analiz ve rapor metinleri ile mimari şemayı güncelledi. Yeni Docker deneyi yapılmadı.
+Grafikler mevcut Spark sonuç CSV’lerinden Python/Matplotlib ile üretilmiştir. Son rapor hazırlığında Codex, sade mimari şema, hata patlaması ısı haritası, sorgu ölçüm betiği, kurulum kontrol listesi ve rapor üretim araçlarının hazırlanmasına destek olmuştur. Deney sonuçları ekip üyelerinin gerçek ölçüm ve kanıt dosyalarından alınmış, hesaplanan değerler gerçek ölçümlerden ayrı tutulmuştur. Bu kapsamda tarafımdan yeni bir Docker, Spark, Kafka veya Elasticsearch performans deneyi gerçekleştirilmemiştir.
 
-Yapay zekânın ilk hâlini yazdığı dosyaların listesi Ek E'dedir.
-
-Son rapor hazırlığında Codex, yönerge, kaynak, CSV ve deney kanıtlarını karşılaştırdı; mimari şemayı sadeleştirdi, ısı haritasını gerçek Spark özetinden üretti, ölçüm betiğini ve kurulum kontrol listesini hazırladı, bölüm metinlerini birleştirdi ve sayfa düzenini doğruladı. Bu aşamada sistem veya performans deneyi yürütülmedi. Nihai insan kontrolü ve ekip onayı 13. bölümde ayrıca kaydedilecektir.
+Yapay zekâ yardımıyla ilk hâli hazırlanan dosyalar Ek E’de belirtilmiştir. Kullanılan yöntemlerin, teknik kararların ve teslim edilen çalışmaların sorumluluğu proje ekibine aittir.
 
 # 13. Katkı beyanı
 
@@ -1082,3 +1071,7 @@ IP boyut tablosunda ülke ve kurum türü bulunur. [Tam veri sözlüğü ve kusu
 - Deney yazıları: `kanit/kirilma-deneyi-kafka.md`, `kanit/watermark-deneyi.md`, `kanit/yeniden-baslatma-deneyi.md`, `kanit/uyari-gosterimi.md`, `kanit/es-sorgular.md`
 - Komut çıktıları (elle yazılmadı): `kanit/*.txt`, `kanit/*.log`, `kanit/akis-ilerleme-*.jsonl`, `kanit/olcumler.csv` satırları
 - Kitte tek değişiklik: `docker-compose.yml` S3 sağlık denetimi (`localhost` → `127.0.0.1`)
+
+### Hüseyin Yığcı
+
+**ChatGPT ve Codex'in ilk hâlini hazırladığı dosyalar:** `analiz/k3/grafikleri_uret.py`, `analiz/k3/rapor_gorselleri.py`, `analiz/k3/servis_sorgu_olc.py`, `analiz/k3/z0_mimari_ve_garantiler.md`, `analiz/k3/z1_olcek.md`, `analiz/k3/z6_servis_deposu.md`, `analiz/k3/z10_veri_kalitesi.md`, `analiz/k3/z11_kirilma_tablosu.md`, `kanit/hesaplar.csv`, `rapor/03_mimari.md`, `rapor/04_olcek.md`, `rapor/09a_servis_deposu.md`, `rapor/10_veri_kalitesi.md`, `rapor/raporu_birlestir.py`, `rapor/raporu_disa_aktar.py`, `rapor/temiz_kurulum_kontrol_listesi.md` ve bu dosya.
