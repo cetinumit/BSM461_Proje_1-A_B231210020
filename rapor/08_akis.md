@@ -96,18 +96,20 @@ Kaynak: `[z8_<koşu>_kafka_gec_120sn_ustu]`, `[z8_<koşu>_spark_watermark_dusen_
 
 | Halka | Mekanizma | Garanti |
 |---|---|---|
-| Üretici → Kafka | `acks=all` + idempotent üretici | Bölüm başına tam bir kez (yeniden deneme çift yazmaz). Üreticinin **bilerek** gönderdiği tekrarlar ayrı olaylardır. |
+| Üretici → Kafka | `acks=all` + idempotent üretici | Bölüm içinde yeniden denemede çift yazmaz (idempotent üretici). Üreticinin **bilerek** gönderdiği tekrarlar ayrı olaylardır. |
 | Kafka → Spark | Ofsetler checkpoint'te (`s3a://islenmis/_checkpoint/log/<deney>/`). Yeniden başlayınca son tamamlanmamış yığın aynı ofset aralığıyla yeniden işlenir | En az bir kez okuma |
-| Spark → Parquet (`hata_orani`, `kirli`) | Dosya hedefinin commit günlüğü `_spark_metadata`: bir yığının dosyaları ancak günlüğe yazılınca görünür. Yeniden işlenen yığın ikinci kez eklenmez | Tam bir kez (okuyucu `_spark_metadata`'yı kullanırsa) |
-| Spark → `yavas_yol` (foreachBatch) | Her yığın `batch_id=N` klasörüne `overwrite`. Yeniden işlenince aynı klasörün üstüne yazılır | Tam bir kez (idempotent yazma) |
-| Spark → Elasticsearch | `_id = deney\|pencere_baslangic` ile `_bulk index` | Tam bir kez (aynı belge üstüne yazılır) |
+| Spark → S3 Parquet (`hata_orani`, `kirli`) | Dosya hedefinin commit günlüğü `_spark_metadata`: bir yığının dosyaları ancak günlüğe yazılınca görünür. Yeniden işlenen yığın ikinci kez eklenmez | Tam bir kez, okuyucu `_spark_metadata`'yı kullanırsa (r1, r2, G12 ile gösterildi) |
+| Spark → S3 `yavas_yol` (foreachBatch) | Her yığın `batch_id=N` klasörüne `overwrite`. Yeniden işlenince aynı klasörün üstüne yazılır | Tam bir kez (idempotent yazma; r1, r2, G12'de sabit pencerelerde kaçan 0, fazla 0) |
+| Spark → Elasticsearch | `_id = deney\|pencere_baslangic` ile `_bulk index`, S3'ten ayrı bir sorgu ve ayrı checkpoint | Idempotent yazma (aynı `_id` aynı belgenin üstüne yazar), **deneyle doğrulanmadı**: yeniden başlatma deneyleri `--es` olmadan yapıldı |
 | Mantıksal tekrarlar | `dropDuplicatesWithinWatermark(8 alan)` | Watermark içinde gelen tekrar 1 kez sayılır |
 
 **Deneyle gösterdiklerimiz:**
 - **Kafka 61 sn durdu, iş çöktü ve yeniden başlatıldı (G12):** kayan pencerelerde beklenen 81.987 ↔ sayılan 81.987, en büyük fark 0 `[z8_g12_kayan_pencere_max_fark]`. Sabit pencerelerde kaçan 0 `[z8_g12_sabit_pencere_kacan]`.
 - **İş `kill -9` ile öldürüldü ve aynı checkpoint ile yeniden başlatıldı, yığınlar arasında (r1) ve yığın ortasında (r2):** kayıp 0, çift sayım 0, S3'te kayıtsız dosya 0. Bkz. 8.6.
 
-Bu üç deney uçtan uca **tam bir kez** sonucunu destekliyor. Ama bu yalnızca **çıktı** için geçerli: Spark yığınları yeniden **işliyor**, sonucu ikinci kez **yazmıyor**.
+**Ortak cümlemiz:** S3'teki pencere sonuçlarında tam bir kez gösterdik (r1, r2, G12 deneyleri); Elasticsearch dahil bütün hat için bu iddiayı kurmuyoruz — ES ile S3 ortak commit kullanmıyor.
+
+Spark yığınları yeniden **işliyor** (okuma en az bir kez), ama S3'e sonucu ikinci kez **yazmıyor**. ES'ye yazma ile S3'e yazma ayrı sorgularda, ayrı checkpoint'lerle yürüyor. Biri yazıp öteki yazmadan iş ölürse iki depo bir süre farklı olabilir. Bu yüzden iddiayı S3 ile sınırlıyoruz.
 
 **Sınırları:**
 - `_spark_metadata`'yı okumayan bir okuyucu (ör. S3 klasörünü doğrudan okuyan DuckDB) yarım kalmış bir yığının dosyalarını görebilir.
