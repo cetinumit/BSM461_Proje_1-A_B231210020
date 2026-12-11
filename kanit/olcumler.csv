@@ -461,3 +461,15 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 13:34,z7_kesme_parquet_yazarken_sonra,delta_deneyi.py: parquet_yazarken: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,0,satır
 2026-12-11 13:34,z7_kesme_parquet_tasirken_once,delta_deneyi.py: parquet_tasirken: kesmeden önce okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
 2026-12-11 13:34,z7_kesme_parquet_tasirken_sonra,delta_deneyi.py: parquet_tasirken: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,373506,satır
+2026-12-11 14:37,z11_s3_kesintisiz_yazma,kirilma_s3.sh: aynı yazma işi; kesinti yok; Spark açılışı dahil,1,14,sn
+2026-12-11 14:39,z11_s3_varsayilan_kapali,kirilma_s3.sh: S3 stop komutundan istek kabul edene kadar,1,74,sn
+2026-12-11 14:39,z11_s3_varsayilan_cikis,kirilma_s3.sh: yazma işinin çıkış kodu (0 = başarılı),1,0,kod
+2026-12-11 14:39,z11_s3_varsayilan_bitis,kirilma_s3.sh: S3 stop komutundan işin bitmesine/çökmesine kadar,1,112,sn
+2026-12-11 14:39,z11_s3_varsayilan_yeni_surum,kirilma_s3.sh: deneyde eklenen Delta sürümü,1,1,sürüm
+2026-12-11 14:39,z11_s3_varsayilan_satir,kirilma_s3.sh: deneyden sonra tabloda okunan (önce 2988051),1,2988051,satır
+2026-12-11 14:40,z11_s3_hizli_hata_kapali,kirilma_s3.sh: S3 stop komutundan istek kabul edene kadar,1,81,sn
+2026-12-11 14:40,z11_s3_hizli_hata_cikis,kirilma_s3.sh: yazma işinin çıkış kodu (0 = başarılı),1,1,kod
+2026-12-11 14:40,z11_s3_hizli_hata_bitis,kirilma_s3.sh: S3 stop komutundan işin bitmesine/çökmesine kadar,1,1,sn
+2026-12-11 14:40,z11_s3_hizli_hata_yeni_surum,kirilma_s3.sh: deneyde eklenen Delta sürümü,1,0,sürüm
+2026-12-11 14:40,z11_s3_hizli_hata_satir,kirilma_s3.sh: deneyden sonra tabloda okunan (önce 2988051),1,2988051,satır
+2026-12-11 14:41,z11_s3_toparlanma_satir,kirilma_s3.sh: çöken iş yeniden çalıştırılınca tabloda okunan,1,2988051,satır
