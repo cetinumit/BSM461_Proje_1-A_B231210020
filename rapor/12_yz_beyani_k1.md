@@ -9,7 +9,7 @@ Bu bölümdeki işlerde **Claude (sohbet)** ve **Claude Code** kullanıldı.
 - **Kod:** Claude Code'un dosyaları doğrudan yazması yerine, neyin nerede olduğunu öğrenmek için kodları depoya kendisi ekledi.
 - **Deneyler:** Kayda geçen bütün K1 deneylerini kendi bilgisayarında çalıştırdı: toplu iş, biçim ve dosya düzeni ölçümleri, yarıda kesilen yazma, S3 durdurma, tepe yük. Toplu hattı ve biçim ölçümünü önce kaydetmeden denedi, sonuçlar beklenenle tutunca kaydetti.
 - **Kanıt:** Spark UI'da ilgili aşamayı bulup görev sürelerini gösteren ekran görüntülerini aldı.
-- **Karar:** Önerilen kararları inceleyip kabul etti, sunumda savunacak.
+- **Karar:** Önerilen kararları inceleyip kabul etti.
 - **Ekip:** Dal, commit ve main'e birleştirme işlerini yürüttü; bölümler arasındaki tutarsızlıkları ekip arkadaşlarına iletip düzeltilmelerini takip etti.
 
 Rapordaki K1 ölçümleri bu çalıştırmalardan gelir. `olcumler.csv`'deki `z5_ui_*`, `z5_s1_*`, `z5_s2_*`, `z5_genel_*`, `z5_patlama_*` ve `z5_normal_*` satırları, ekran görüntülerinden ve `analiz/sonuc_*.csv` dosyalarından Claude Code yardımıyla çıkarıldı.
