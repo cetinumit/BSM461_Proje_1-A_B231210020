@@ -52,7 +52,7 @@ es_ozet = (es.groupBy(F.to_date("window.start").alias("gun"))
 print(f"eşik {a.esik}: aşan pencere {es.count()} · güne göre:")
 for r in es_ozet:
     print(f"   {r['gun']}: {r['pencere']} pencere, {r['ilk']} … {r['son']}")
-disari = es.filter(~F.hour("window.start").isin(4, 5)).orderBy("window.start")   # büyük patlama 05:00–05:20 UTC
+disari = es.filter(~F.hour("window.start").isin(4, 5)).orderBy("window.start")   # bu iki günde (12-09, 12-10) büyük patlama 05:00–05:20 UTC; 14 günde saat değişiyor (rapor 7.2)
 n_disari = disari.count()
 print(f"büyük patlama (04–05 UTC) dışında eşiği aşan pencere (yanlış alarm adayı): {n_disari}")
 disari.select(F.col("window.start").alias("baslangic"), "n", "h", F.round("oran", 4).alias("oran")).show(truncate=False)

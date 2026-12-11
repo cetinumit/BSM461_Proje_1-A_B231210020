@@ -21,7 +21,8 @@ KARARLAR (rapor 8. bölüm; sayılar kanit/olcumler.csv'de):
     uyarı ≈ 1 + 2 + 0,5 dk; en kötü durumda (olay pencerenin başında) 5 + 2 + 0,5 = 7,5 dk = 450 sn < kartın 600 sn'si.
     Daha kısa watermark → daha hızlı ama geç olaylar kaybolur (G11'de --gec-orani 0.3 ile ölçülür).
   · Eşik 0,20: toplu veride (is/esik_hesapla.py) 5 dk pencerelerde 5xx oranı p50 0,0574 · p95 0,1045 · p99 0,7596.
-    p99 kullanılamaz: günlük büyük patlama pencerelerin %1'inden fazlasını kaplıyor, p99 patlamanın içine düşüyor.
+    p99 kullanılamaz: eşik verisindeki iki günde (12-09, 12-10) büyük patlama pencerelerin %1'inden fazlasını
+    kaplıyor, p99 patlamanın içine düşüyor. (14 günlük veride patlama her gün bir saat, ama saati değişiyor — rapor 7.2.)
     0,20 ≈ 2 × p95: aşan 51 pencerenin 48'i büyük patlama, 3'ü gece düşük hacimli (52–59 olay) tek bir dönem.
   · Tekilleştirme: olay kimliği yok → 8 alanın tamamı (K13). dropDuplicatesWithinWatermark: aynı olay watermark
     içinde ikinci kez gelirse atılır; durum yalnızca watermark kadar tutulur.

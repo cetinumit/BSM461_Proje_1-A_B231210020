@@ -35,12 +35,12 @@ uretici.py ──(anahtar=ip, acks=all, idempotent)──► Kafka "web-loglari"
 - p95 0,1045 `[z8_esik_5xx_p95]`
 - p99 0,7596 `[z8_esik_5xx_p99]`
 
-**p99 eşik olamaz.** Her gün 05:00–05:20 UTC'deki büyük patlama pencerelerin %1'inden fazlasını kaplıyor, bu yüzden p99 patlamanın **içine** düşüyor. p99'u eşik almak, patlamanın büyük kısmında uyarı vermemek demek. 0,20 ≈ 2 × p95: bu eşiği aşan 51 pencerenin 48'i büyük patlama `[z8_esik_asan_pencere]`. Kalan 3'ü 12-09 gecesi düşük hacimli (52–59 olay) tek bir dönem. Bu yüzden gerçek sistemde uyarıya "pencerede en az N olay" koşulu eklenmeli.
+**p99 eşik olamaz.** Eşik hesabında kullandığımız iki günde (12-09, 12-10) patlama 05:00–05:20 UTC'deydi; 14 günlük veride patlama her gün bir saat sürüyor ama saati değişiyor (7.2). Bu iki günde büyük patlama pencerelerin %1'inden fazlasını kaplıyor, bu yüzden p99 patlamanın **içine** düşüyor. p99'u eşik almak, patlamanın büyük kısmında uyarı vermemek demek. 0,20 ≈ 2 × p95: bu eşiği aşan 51 pencerenin 48'i büyük patlama `[z8_esik_asan_pencere]`. Kalan 3'ü 12-09 gecesi düşük hacimli (52–59 olay) tek bir dönem. Bu yüzden gerçek sistemde uyarıya "pencerede en az N olay" koşulu eklenmeli.
 
 **Uyarı canlı akışta da çalıştı (es1, gerçek eşik 0,20).**
 - 12:06–12:11 penceresi: 281 olay `[z8_es1_uyari_penceresi_olay]`, oran 0,2456 `[z8_es1_uyari_penceresi_oran]`. Kafka'nın tamamından hesaplanan oran da aynı, yani yanlış uyarı değil `[z8_es1_yanlis_uyari]`.
 - Ama bu, üretici yeni başlarken oluşan düşük hacimli bir kenar pencere. Yukarıdaki "en az N olay" ihtiyacını canlı akışta da gösteriyor.
-- Günlük büyük patlama 05:00–05:20 UTC'de olduğu için gerçek eşiğin patlamada çalıştığını canlı göstermek bugün mümkün değil. Uyarı yolunun çalıştığını gösteren düşük eşikli koşu `kanit/uyari-gosterimi.md`'de, **gösterim amaçlı** ve buradaki sonuçlarla karıştırılmamalı.
+- Patlamanın saati günden güne değiştiği için (7.2) onu önceden bilip canlı akışa denk getiremiyoruz. Gerçek eşiğin büyük patlamada çalıştığını canlı göstermek bu yüzden mümkün olmadı. Uyarı yolunun çalıştığını gösteren düşük eşikli koşu `kanit/uyari-gosterimi.md`'de, **gösterim amaçlı** ve buradaki sonuçlarla karıştırılmamalı.
 
 ## 8.2 Konu tasarımı ve sıralama garantisi
 
