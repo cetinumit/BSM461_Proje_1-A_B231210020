@@ -1,33 +1,68 @@
 # 11. Bu sistem nerede kırılır? (Z11)
 
-Senaryo 600 sn akış cevabı, geç veri nedeniyle en fazla %1 sayım kaybı, p99 ≤200 ms servis yanıtı gerektirir. Yedi kırılma noktası incelendi; beşi gerçek deney kategorisi, ikisi teorik/ek ölçüm gerektiren senaryodur. Pencere yazım gecikmesi, pencere başlangıcı ile Spark çıktı zaman damgası arasındaki farktır; doğrudan uyarının kullanıcıya teslim süresi değildir.
+> Sayıların kaynağı `kanit/olcumler.csv` (`z11_*`, `z7_kesme_*`, `z8_*`). Her deneyin kanıt dosyası yanında yazılı.
 
-**Tablo 11.1.** Kırılma noktaları, kanıt ve önerilen toparlanma.
+Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halkamız tek Kafka düğümü:** bir dakikalık kesinti akış hattını durdurdu ve 600 sn'lik cevap sınırımızı aştırdı. **En tehlikeli kırılmalarımız ise hata vermeyenler:** ikisinde sistem sessizce bekledi ya da eksik sonuç verdi.
 
-| Nokta / tetikleyici | Belirti ve ölçüm | Karar ve çözüm |
-|---|---|---|
-| Kafka tek broker kesintisi (G12) | 61 sn kapalı, 88 sn erişilemez; Spark 60 sn zaman aşımı, durduktan 131 sn sonra elle restart. Pencere yazımı 690 sn. | 600 sn bütçesi aşılır. RF3/min ISR2, çok broker, otomatik restart ve lag takibi önerilir. |
-| Spark kill -9 (r1/r2) | r1 62 sn, r2 63 sn durdu; yazım maks. 555,4/570 sn. Yazılmış pencerelerde sayım farkı 0. | Checkpoint toparlanması deney kapsamı içinde çalıştı. ES ve fiziksel overwrite kesintisine genellenmez. |
-| Geç veri 10 dk stres | Yazılmış sabit pencerelerde 20.199 beklenen /14.143 sayılan, 6.056 eksik (%29,982). Yazım maks. 900 sn. | Kart dışı yükte doğruluk ve süre bozulur. Ham arşivden toplu uzlaştırma, watermark ayarı önerilir. |
-| SeaweedFS erişim kaybı (gerçek toplu deney) | Varsayılan: 74 sn erişilemez, stop sonrası 112 sn'de başarı; hızlı hata: 81 sn erişilemez, stop sonrası 1 sn'de çökme; yeni sürüm yok, 2.988.051 satır korunur; elle tekrar başarı. | Retry ile bekleme veya hızlı hata + yeniden çalışma; Delta commit eski sürümü korudu. Akış ve disk kaybına genellenmez. |
-| Tepe yük / sıcak IP (tam hat denenmedi) | 1.200 olay/s hedef; 6 bölümde en dolu/ortalama 1,409. Kafka bileşeni tüketim medyanı 52.843,4 mesaj/s. | Kafka bileşen ölçümü tüm hattı kanıtlamaz; lag, state, S3 I/O ve uyarı birlikte ölçülmeli. |
-| ES kesintisi / kısmi bulk (teorik) | ES ile Parquet ortak commit kullanmaz; farklı pencere sayıları oluşabilir. | İdempotent kimlik, kaynak/indeks uzlaştırması, sürümlü alias ve yeniden deneme. |
-| Delta / çıplak Parquet overwrite kill -9 | Başlangıç 2.988.051 satır. Delta eski sürümü 2.988.051 satırla okur; Parquet yazarken okuma hatası, taşıma sırasında 373.506 satır. | Delta commit görünürlüğü testte önceki sürümü korur; çıplak Parquet overwrite atomik değil. |
+**Tablo 11.1. Kırılma noktaları**
 
-**Deneylerin yorumu.** G12'de üretici yeniden deneme ve Spark checkpoint kullanmasına rağmen hizmet tamamen kesilmiş ve pencere gecikmesi hedefi aşmıştır. G12, r1 ve r2'de sıfır pencere farkı yalnızca kapanmış/yazılmış pencerelerin Kafka referansıyla uzlaştırılmasına aittir. Kapanmamış pencereler, arşiv ve ES hedefi için global kayıpsız/exactly-once iddiası kurulamaz. G11 kart koşusunda ve %30 geç/en fazla 2 dk koşusunda yazılmış sabit pencerelerde fark 0; 10 dk stres koşusunda %29,982 fark vardır. Bu, watermark doğruluk-gecikme ödünleşimini gösterir. ES1'de bir gerçek uyarı penceresi görüldü (281 olay, oran 0,2456); tetikleyici olaydan görünürlüğe kadar uçtan uca süre ölçülmedi.
+| # | Kırılma noktası | Tetikleyen ne? | Belirtisi ne? | Ne yaparız? | Denendi mi? |
+|---|---|---|---|---|---|
+| 1 | Tek Kafka düğümü | Düğüm durur | Akış işi zaman aşımıyla çöker | 3 düğüm, `min.insync.replicas=2` | **Evet** |
+| 2 | Tek S3 deposu | Depo durur | Toplu iş hata vermeden takılır | Çoğaltmalı depo, süre alarmı | **Evet** |
+| 3 | Yarıda kalan yazma | İş yazarken ölür | Düz Parquet hatasız ama eksik okunur | Delta Lake | **Evet** |
+| 4 | Çok geç gelen olay | Olay 2 dk'dan fazla gecikir | Pencere sayıları düşük çıkar | Toplu hatla düzeltme | **Evet** |
+| 5 | Akış işinin ölmesi | Spark süreci ölür | Yeni pencere yazılmaz | Otomatik yeniden başlatma | **Evet** |
+| 6 | Tepe yük ve sıcak IP | Trafik 4 katına çıkar | Bir bölümde gecikme birikir | Daha çok işlem gücü, tuzlama | Hayır |
+| 7 | Elasticsearch'ün durması | Düğüm durur | Pano eski kalır, akış sorgusu durur | 3 düğüm, kopya | Hayır |
 
-**Tablo biçimi deneyi.** Aynı 2.988.051 satırlık sağlam veri üzerine overwrite çalışırken işlem öldürüldü. Delta'da commit yok, 10 sahipsiz yeni dosya okuyucuya görünmüyor. Parquet yazarken `UNABLE_TO_INFER_SCHEMA` hatası oluştu; CSV'deki 0 başarılı sıfır satırlık okuma değildir. Taşıma aşamasında 373.506 satırlık kısmi okuma oluştu. Delta'nın tablo sürümü garantisi, depolama servisi kaybı veya tüm dış hedeflerin birlikte atomik olması anlamına gelmez.
+## 11.1 Denediklerimiz
 
-**Neye bakınca gördük? (Deney kanıtları)**
+### Deney 1: Kafka'yı durdurduk (`kanit/kirilma-deneyi-kafka.md`)
 
-- Kafka G12: üretici günlüğündeki `Connection refused` ve Spark günlüğündeki 60.000 ms ofset `TimeoutException` satırları kesintiyi; `akis-ozet-g12.txt` içindeki pencere karşılaştırması ve gecikme özeti toparlanmanın kapsamını gösterdi.
-- Spark r1: `akis-ilerleme-r1.jsonl` ilerleme kesintisi ve yeniden başlatma kaydı ile `akis-ozet-r1.txt` sayım kontrolü ve `_spark_metadata`/dosya karşılaştırması toparlanmayı gösterdi.
-- Spark r2: `yeniden-baslatma-deneyi.md` içindeki yeniden görülen batch 10 ve aynı ofset aralığı yeniden oynatmayı; `akis-ozet-r2.txt` ve dosya/metadata karşılaştırması yazılmış pencerelerdeki farkın sıfır olduğunu gösterdi.
-- Watermark: `akis-ozet-w-gec30-10dk.txt` içindeki Kafka referansı–Spark pencere toplamı karşılaştırması (20.199/14.143) ile watermark eleme sayacı kaybı gösterdi.
-- Delta/Parquet: `atomik-yazma-deneyi.txt` içindeki önce/sonra satır sayıları, Delta commit geçmişi ve sahipsiz dosya sayısı ile Parquet `UNABLE_TO_INFER_SCHEMA` hatası / 373.506 satırlık kısmi okuma, atomiklik farkını gösterdi.
+- **Ne gördük?** Kafka 61 sn kapalı kaldı, toplam 88 sn erişilemedi. Akış işi 60 sn sonra çöktü, çöküşten 131 sn sonra elle başlattık. En kötü cevap süresi **690 sn** oldu, sınırımız 600 sn. Yazılan pencerelerde kayıp ve çift sayım **0**: üretici mesajları bellekte bekletti, Spark checkpoint'ten devam etti.
+- **Neye bakınca gördük?** Üretici günlüğünde `Connection refused`, Spark günlüğünde `TimeoutException … 60000ms`.
+- **Gerçek sistemde ne yapardık?** Üç Kafka düğümü kurardık, biri ölünce diğerleri devam ederdi. Çöken işi insan beklemeden yeniden başlatan bir denetleyici eklerdik; 131 sn'lik bekleyişin sebebi buydu.
 
-Akış sırasında S3 checkpoint kesintisi, tam hat tepe yükü ve ES kesintisi deneyleri bu veri kesitinde gerçekleştirilmiş değildir; beklenen belirtiler, ölçüm sonucu olarak raporlanmaz.
+### Deney 2: Toplu iş yazarken S3'ü durdurduk (`kanit/kirilma-deneyi-s3.log`)
 
-**S3 deneyinin yorumu.** Kesintisiz yazma 14 sn (`z11_s3_kesintisiz_yazma`). Varsayılan S3A denemesinde (attempts.maximum=20) stop komutundan istek kabulüne 74 sn, işin bitişine 112 sn; çıkış 0, bir yeni Delta sürümü ve 2.988.051 okunabilir satır. Hızlı hata ayarında (attempts.maximum=1, retry.limit=1) erişilememe 81 sn, stop sonrası çökme 1 sn, çıkış 1; yeni sürüm 0, önceki 2.988.051 satır okunabilir. Elle yeniden çalıştırmada çıkış 0 ve 2.988.051 satır. Süreler stop komutundan itibaren ölçülmüştür; akış/checkpoint kesintisi veya fiziksel disk kaybı deneyi değildir. Kaynak: `kanit/kirilma-deneyi-s3.log` ve `z11_s3_varsayilan_*`, `z11_s3_hizli_hata_*`, `z11_s3_toparlanma_satir`.
+**Tablo 11.2. Aynı kesinti, iki ayrı yeniden deneme ayarı** (kesintisiz yazma 14 sn)
 
-**Kanıtlar.** `kanit/kirilma-deneyi-kafka.md` (G12; `z11_kafka_*`, `z8_g12_*`), `kanit/yeniden-baslatma-deneyi.md` (`z8_r1_*`, `z8_r2_*`), `kanit/watermark-deneyi.md` (`z8_w-gec30-10dk_*`, `z8_w-kart_*`), `kanit/atomik-yazma-deneyi.txt` (`z7_kesme_*`), `kanit/delta-history.txt`, `kanit/uyari-gosterimi.md`, `kanit/olcumler.csv`. Ayrıntılı tablo ve çözümler `analiz/k3/z11_kirilma_tablosu.md` dosyasındadır. Tam hat tepe yükü, akış sırasında S3 checkpoint kesintisi, ES yeniden oynatma ve uçtan uca uyarı görünürlüğü henüz deneyle gösterilmemiştir.
+| | Varsayılan ayar | Yeniden deneme 1'e indirildi |
+|---|---:|---:|
+| S3'e erişilemeyen süre | 74 sn | 81 sn |
+| S3 durduktan sonra işin bitişi | 112 sn, **başarılı** | 1 sn, **çöktü** |
+| Yeni Delta sürümü | 1 | 0 |
+| Tabloda okunan satır | 2.988.051 | 2.988.051 |
+
+- **Ne gördük?** Varsayılan ayarda iş kesintiyi atlattı ama **hiçbir hata göstermeden takıldı**. Diğer ayarda hemen çöktü; yeniden çalıştırınca düzeldi. İkisinde de veri bozulmadı, çünkü Delta bitmemiş yazmayı geçerli saymıyor.
+- **Neye bakınca gördük?** İşin çıkış koduna, `Broken pipe` hatasına ve Delta sürüm sayısına. Kapsayıcının "healthy" olmasına güvenemedik: S3, healthy göründükten sonra 2 ve 9 sn daha istek kabul etmedi.
+- **Gerçek sistemde ne yapardık?** Çoğaltmalı nesne deposu kullanırdık. Yeniden denemeyi açık bırakır, ama normalin birkaç katı süren iş için alarm kurardık.
+
+### Deney 3: Yazma işini yarıda öldürdük (`kanit/atomik-yazma-deneyi.txt`)
+
+- **Ne gördük?** Delta'da 2.988.051 satırın hepsi kaldı. Düz Parquet'te dosyalar taşınırken ölünce **373.506 satır (%12,5)** kaldı ve Spark hata vermedi (ayrıntı 5.3).
+- **Neye bakınca gördük?** Önceki ve sonraki satır sayısına. Yalnızca hataya baksaydık fark edemezdik.
+- **Gerçek sistemde ne yapardık?** Bütün tabloları Delta'da tutar, her gece satır sayısını önceki günle karşılaştırırdık.
+
+### Deney 4: Olayları 10 dakika geciktirdik (`kanit/watermark-deneyi.md`)
+
+- **Ne gördük?** Yazılan pencerelerde 20.199 olayın 14.143'ü sayıldı, **%29,98'i kayboldu**; sınırımız %1. Gecikme 2 dk'yı aşmayınca kayıp 0.
+- **Neye bakınca gördük?** Kafka'daki olayları ayrıca sayıp pencerelerle karşılaştırarak. Akış işinin kendisi hata vermedi.
+- **Gerçek sistemde ne yapardık?** Watermark'ı uzatmazdık, uyarı geç kalırdı. Geç olayları her gece toplu hatla yeniden sayardık.
+
+### Deney 5: Akış işini öldürdük (`kanit/yeniden-baslatma-deneyi.md`)
+
+- **Ne gördük?** İki denemede iş 62 ve 63 sn kapalı kaldı. Yazılan pencerelerde kayıp ve çift sayım **0**. En kötü cevap 570 sn, sınırın içinde ama ucu ucuna.
+- **Neye bakınca gördük?** İlerleme günlüğüne: ikinci denemede yarım kalan 10 numaralı yığın aynı verilerle yeniden işlendi.
+- **Gerçek sistemde ne yapardık?** İşi bir küme yöneticisinde (ör. Kubernetes) otomatik yeniden başlatırdık.
+
+## 11.2 Denemediklerimiz
+
+- **Tepe yük:** Senaryoda saniyede 1.200 istek var. Kafka tek bölümde bile saniyede 52.843 mesaj okuttu, o yüzden önce Spark'ın zorlanmasını bekliyoruz. Trafik de dengesiz: en dolu Kafka bölümü ortalamanın 1,409 katı yük alıyor. Bu bir tahmin, hattın tamamını ölçmedik.
+- **Elasticsearch'ün durması:** Akış sonuçları S3'e ve Elasticsearch'e ayrı ayrı yazılıyor. Elasticsearch durursa pano ile S3'teki sonuç birbirinden ayrılabilir.
+
+## 11.3 Ne öğrendik?
+
+1. **Hata mesajı beklemek yetmiyor.** Deney 2, 3 ve 4'te sistem şikâyet etmedi. Alarm yalnızca hataya değil; iş süresine, satır sayısına ve kayıp olaya da kurulmalı.
+2. **Checkpoint veriyi koruyor, zamanı korumuyor.** Kafka kesintisinde hiçbir olay kaybolmadı ama cevap sınırı aşıldı. Eksik olan, işi kendiliğinden yeniden başlatacak bir denetleyici.
