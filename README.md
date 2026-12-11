@@ -402,6 +402,7 @@ bash analiz/akis_deneyi.sh w-kart        web-loglari-w1 600 ""                  
 bash analiz/akis_deneyi.sh w-gec30       web-loglari-w2 600 "--gec-orani 0.3"
 bash analiz/akis_deneyi.sh w-gec30-10dk  web-loglari-w3 600 "--gec-orani 0.3 --gec-en-fazla-dk 10"
 bash analiz/akis_deneyi.sh r1            web-loglari-r1 600 "" 240                               # 240. sn'de kill -9, yeniden başlat
+OLDUR_FAZ=6 bash analiz/akis_deneyi.sh r2 web-loglari-r2 600 "" 240                          # kill -9 tetikten 6 sn sonra (yığın ortası)
 bash analiz/kirilma_kafka.sh g12                                                                  # Kafka'yı 60 sn durdur
 ```
 `kirilma_kafka.sh` sırasında akış işi Kafka'ya 60 sn ulaşamayınca çöker (bkz. `kanit/kirilma-deneyi-kafka.md`). Aynı checkpoint ile elle yeniden başlatın, sonra ölçün:
@@ -416,6 +417,7 @@ docker compose --profile arama --profile pano up -d
 docker compose exec araclar python is/es_yukle.py --kaydet                                # eşleme (is/es_mapping.json) + toplu veri
 docker compose exec araclar python is/es_sorgu_olcum.py --kaydet --md kanit/es-sorgular.md # 2 sorgu × 100, p50/p99
 docker compose exec araclar python is/kibana_pano.py                                      # veri görünümleri + 3 görsel + pano
+docker compose exec araclar python is/es_toplu_yukle.py --kaydet                          # K1'in analiz/sonuc_*.csv → toplu-ozet-* + sorgu p50/p99
 ```
 Pano: http://localhost:5601/app/dashboards#/view/bsm461-pano. Akış görseli, adım 4'teki iş `--es` ile çalışırken dolar.
 
