@@ -4,14 +4,17 @@
 
 Elasticsearch, zaman/yol/durum filtreleri, tarih histogramı, sayısal toplama ve Kibana entegrasyonu nedeniyle seçildi. MongoDB sabit kimlikli erişim ve sık kısmi güncellemede alternatif olabilirdi; karşılaştırmalı hız deneyi yapılmadı. Elasticsearch'te özet sayaçlar aynı belgeye gömülür, kaynak veri kümesi/deney bilgisi izlenebilirlik sağlar. Akışta `akis-5xx` ve `akis-yavas-yol` indekslerinin kimliği deney+pencere başlangıcıdır; yeniden işleme aynı somut indekste aynı belgeyi yeniler. Varsayılan hash routing ile monoton `_id` tek başına sıcak shard oluşturmaz; özel IP/tarih routing veya tek etkin indeks yük yoğunlaştırabilir. MongoDB'de monoton zaman alanı range shard anahtarı olursa yeni yazımlar son aralığa yığılabilir. Laboratuvar ES 1 primary/0 replica; üretim replika ve shard sayısı ölçümle seçilir.
 
-**Tablo 9.1.** Erişim desenleri (sıklık tasarım önerisi, p99 hedefi senaryo gereksinimi).
+**Tablo 9.1. Erişim desenleri** (sıklıklar tasarım değeridir; p99 sınırı senaryo kartından)
 
-| Sorgu | Sıklık | Hedef p99 | Ölçüm |
+| Sorgu | Sıklık | p99 sınırı | Ölçülen p99 |
 |---|---|---:|---|
-| Saatlik trafik | Pano açılışı/tarih filtresi | ≤200 ms | Ayrı test yok |
-| 5xx yol sıralaması | Pano açılışı/filtre | ≤200 ms | Yol+kurum toplaması 93,26 ms; tüm olay indeksi, aynı sorgu değil |
-| Kapanan 5xx penceresi | Aktif pano 30 sn yenileme | ≤200 ms | Ayrı test yok |
-| En yavaş yol | Pano açılışı/pencere değişimi | ≤200 ms | Ayrı test yok |
+| Saatlik trafik | Pano açılışında 1 | 200 ms | Ölçülmedi |
+| En çok 5xx üreten yollar | Pano açılışında 1 | 200 ms | 93,26 ms (olay indeksinde) |
+| Son 5xx penceresi, uyarı durumu | Açık pano başına dakikada 2 | 200 ms | Ölçülmedi |
+| Pencerenin en yavaş yolu | Pencere değişince 1 | 200 ms | Ölçülmedi |
+| Bir yolun son 5xx kayıtlarını arama | Olay incelemesinde | 200 ms | 115,99 ms |
+
+Ölçülmeyen üç sorgu için hazır betik: `analiz/k3/servis_sorgu_olc.py`.
 
 Eski 200 binlik ham veri deneyinde ES 199.223 belge içerir; arama p99 115,99 ms ve toplama p99 93,26 ms (100 çağrı, 5 ısınma hariç) ile hedef karşılandı. G17 ile 3 milyonluk Spark deneyinin dört sonuç CSV’si ES’ye yüklendi (24/13/4/336 belge; `z9_toplu_*`). Geçmiş olay yükleyicisi ayrı olarak ham veriyi temizleyip IP’yi maskeler. Spark akış özetleri `--es` ile yazılır; ES1 5xx pencere sayısı ES/S3 4/4'tür, içerik eşitliği kanıtı değildir. Z6 sonuç yazımı akışta mevcuttur. G17 günün en yüksek 5xx oranlı saati sorgusu p50 5,6 ms, p99 10,16 ms (100 çağrı, 5 ısınma hariç), 200 ms hedefi içinde. 14 UTC gün, 15 yerel gün kovasına yayılır. Özetlerde `sum(istek)` kullanılmalı; zaman filtreli yol için gün-yol kırılımı gerekir. Yükleyici strict mapping ve deterministik anahtar kullanır, indeksleri silip yeniden kurar; atomik yayın değildir. 3 milyon ham olayın ES testi ve kalan sorgular ölçülmedi.
 

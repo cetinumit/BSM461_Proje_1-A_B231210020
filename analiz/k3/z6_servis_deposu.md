@@ -26,18 +26,18 @@ Akışta `--es` ile çalışan `is/akis_log.py`, kapanan kayan pencerenin 5xx ö
 
 ## 3. Erişim deseni tablosu
 
-Tablodaki sıklıklar sorgu yükü için **tasarım önerisidir**. K2’nin mevcut Kibana betiği, aktif pano için **30 sn** otomatik yenileme ayarı içerir. Bu değer bir yapılandırmadır. Oturum sayısı ve kullanıcı kaynaklı istek hızı bekleyen ölçümlerdir. Ölçülen p99 sütununda varsa doğrudan eşleşen uygulama sorgusu veya kapsamı belirtilmiş Z9 referansı gösterilir. [Pano ayarı](../../is/kibana_pano.py) · [Senaryo kartı](../../kanit/senaryo.txt)
+Sıklıklar oturum ve kullanıcı eylemi başına tasarım değerleridir. Toplam üretim sorgu trafiği ölçülmedi. Hedef, senaryo kartındaki istemci p99 sınırıdır.
 
-| Sorgu adı | Sorgunun amacı | Kullanılan veri | Filtreleme ve toplulaştırma türü | Sorgu sıklığı | Beklenen yanıt süresi | Ölçülen p99 | Ölçüm kaynağı | Durum |
-|---|---|---|---|---|---|---|---|---|
-| Saatlik trafik (Toplu 1) | Saatlere göre istek yoğunluğunu ve isteğe bağlı durum sınıfı dağılımını göstermek | `web-loglari`, `toplu-ozet-saatlik`, `toplu-ozet-gun-saat` | Zaman aralığı, yerel saat dilimi ve durum sınıfı. Olay belgesinde `date_histogram + count`, özette `sum(istek)` | Pano açılışı, toplu sonuç yayımlandığında veya tarih filtresi değiştiğinde | p99 ≤ 200 ms | Bekleyen ölçüm | CSV’de saatlik trafik p99 kaydı bulunamadı | Pano zaman grafiği ve ES saatlik/gün-saat özetleri var; saatlik sorgunun ayrı testi bekliyor. |
-| En çok 5xx üreten yollar (Toplu 2) | Hata sayısı en yüksek yol kalıplarını ve gerekiyorsa kurum kırılımını göstermek | `web-loglari`, `toplu-ozet-5xx-yol` | Zaman aralığı ve 5xx koşulu. Mevcut olaylarda `terms(yol_kalibi)` ve kurum kırılımı, özette yol bazında `sum(hata_5xx)` ve azalan sıralama | Pano açılışı, tarih veya kurum filtresi değiştiğinde | p99 ≤ 200 ms | **93,26 ms**, mevcut tüm indeks üzerinde Z9 yol ve kurum toplaması | `z9_es_toplama_istemci_p99` | Mevcut sorgu hedef içinde. Zaman filtreli ve Spark özetli sürümün p99’u bekliyor. |
-| Son kapanan 5xx uyarı pencereleri (Akış 1) | Son kesinleşmiş pencerenin hata oranını ve uyarı durumunu görüntülemek | `akis-5xx` | `deney` ve `pencere_baslangic` aralığı. En yeni pencereyi seçme, gerekirse `uyari = true` filtresi | Aktif panoda 30 sn yenileme ve isteğe bağlı uyarı incelemesi | p99 ≤ 200 ms | Bekleyen ölçüm | CSV’de bu ES sorgusunun p99 kaydı bulunamadı | ES yazıcı ve pano grafiği var. Sorgu gecikmesi bekliyor. |
-| Pencerenin en yavaş yolu (Akış 2) | Kapanan sabit pencerede ortalama süresi en yüksek yol kalıbını göstermek | `akis-yavas-yol` | `deney` ve istenen pencere. Kazanan belgeyi doğrudan oku veya pencere başlangıcına göre en yeniyi seç | Pano veya operasyon ekranı açılışında ve pencere değişiminde | p99 ≤ 200 ms | Bekleyen ölçüm | CSV’de bu ES sorgusunun p99 kaydı bulunamadı | ES yazıcı ve veri görünümü var. Ayrı panel ve sorgu testi bekliyor. |
+| Sorgu ve amaç | Hedef indeks | Önerilen sıklık ve dayanak | Hedef p99 | İstemci p50 / p99 | Kanıt ve durum |
+|---|---|---|---:|---|---|
+| Saatlik trafik · hacim eğrisi | `toplu-ozet-saatlik` | Oturum açılışında veya kapsam değişiminde 1 sorgu; özet sadece toplu yüklemede değişir. | ≤200 ms | — / — | Ayrı sorgu ölçülmedi. |
+| En çok 5xx üreten yollar · sıralama | `toplu-ozet-5xx-yol`; mevcut ham varyant `web-loglari` | Oturum açılışında veya filtre değişiminde 1 sorgu; sıralama toplu veri kesitine bağlı. | ≤200 ms | Özet: — / —. Ham yol ve kurum toplaması: 6,93 / 93,26 ms. | Ham varyant hedefi sağladı (`z9_es_toplama_istemci_p50`, `z9_es_toplama_istemci_p99`); özet sorgusu ölçülmedi. |
+| Son 5xx penceresi · uyarı durumu | `akis-5xx` | Aktif pano başına 2 sorgu/dk; mevcut 30 sn yenileme aralığı örnek alındı. | ≤200 ms | — / — | Ayrı sorgu ölçülmedi. |
+| Son en yavaş yol · pencerenin kazananı | `akis-yavas-yol` | Görünüm açılışında ve pencere değişiminde 1 sorgu; mevcut veri görünümünde sürekli yenilenen ayrı panel yok. | ≤200 ms | — / — | Ayrı sorgu ölçülmedi. |
 
-**Ek erişim deseni (G17):** Her günün en yüksek 5xx oranlı saati, `toplu-ozet-gun-saat` üzerinde gün bazında `terms` + `top_hits` ile okunur. Pano/rapor açılışı veya analiz isteğinde çalışması önerilir; p99 hedefi 200 ms, ölçüm 10,16 ms (`z9_es_toplu_patlama_istemci_p99`). Bu, saatlik trafik sorgusunun ayrı ölçümü değildir.
+Dört erişim deseninin ayrı ölçümü için salt okunur Python betiği [servis_sorgu_olc.py](servis_sorgu_olc.py) hazırlandı. Betik kurulu indeksleri sorgular, ısınmayı ayırır ve p50/p95/p99 ile hata sayısını JSON satırları olarak verir. Boş sorgu kapsamını başarı olarak saymaz. Yerel Elasticsearch erişilebilir olmadığı için yeni sonuç kaydedilmedi.
 
-`akis-5xx` belgeleri örtüşen kayan pencerelerdir. Panoda oran ve uyarı pencere düzeyinde okunmalı. Bu belgelerin olay sayılarını toplayarak bir dönemin tekil trafiği hesaplanmaz. [Akış işi](../../is/akis_log.py)
+Günün en yüksek 5xx saatini seçen ayrı toplu özet sorgusu `toplu-ozet-gun-saat` üzerinde p50 **5,60 ms** ve p99 **10,16 ms** ölçtü. Bu kayıt, saatlik trafik okuması veya yol sıralaması için kullanılmaz. [Ölçüm CSV’si](../../kanit/olcumler.csv) · [ES sorgu kanıtı](../../kanit/es-sorgular.md)
 
 ## 4. Elasticsearch ve MongoDB karşılaştırması
 

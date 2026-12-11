@@ -157,7 +157,9 @@ Girdiler gerçek Spark Batch sonuçlarıdır: `analiz/sonuc_saatlik.csv` (`saat_
 
 **Bulgu:** `/urun/{n}` 77.864 hata ile ilk sıradadır; 1.150.114 istekte hata oranı %6,77 olduğu için en yüksek hata oranına sahip yol olduğu sonucuna varılamaz.
 
-**Hata patlaması (Bölüm 7.2 ile ortak bulgu):** 14 UTC günlük veri, Türkiye saatiyle 15 takvim gününe yayılır (336 gün-saat). 27 Kasım–10 Aralık arasındaki 14 yerel tarihin her birinde bir saat %28,719–33,333 5xx oranına ulaşır; diğer 322 saatte en yüksek oran %6,952'dir. 11 Aralık'ın üç saatlik kısmi gününde patlama yoktur. Patlama saati günden güne değişir. Örneğin 27 Kasım 05.00 TR: 430/1.368 (%31,433); 30 Kasım 05.00 TR: 446/1.338 (%33,333). Sabit saat kontrolü yerine sürekli akış uyarısını gerekçelendirir; uçtan uca uyarı teslim süresini kanıtlamaz. Kaynak: `analiz/sonuc_gun_saat.csv`, `rapor/07_toplu_hat.md` §7.2, `z5_patlama_saat_sayisi`, `z5_patlama_oran_min`, `z5_patlama_oran_max`, `z5_normal_saat_oran_max`; örnek oran hesapları `kanit/hesaplar.csv`.
+![Saatlik 5xx hata oranı, UTC](grafikler/saatlik_5xx_isi_haritasi.png)
+
+**Saatlik 5xx ısı haritası.** CSV’deki Türkiye saati etiketlerini UTC’ye dönüştürünce 27 Kasım–10 Aralık 2026 arasındaki 14 günün her biri 24 saat içeriyor. Her UTC günde %10’u aşan bir saat var. Bu saatlerde 5xx payı %28,719–33,333, diğer saatlerde en fazla %6,952. Sıçrama saati günden güne değişiyor. Pay, ilgili saatteki 5xx sayısının toplam istek sayısına bölünmesiyle hesaplandı. Türkiye saatiyle ilk ve son takvim günü kısmi. Bölüm 7.2 bulguyu yorumluyor. [Gün-saat CSV’si](../sonuc_gun_saat.csv) · [Ölçüm kayıtları](../../kanit/olcumler.csv)
 
 Grafik betiği: `analiz/k3/grafikleri_uret.py`. Grafiklerin kaynağı sonuç CSV'leridir; sayımların türetimleri `kanit/hesaplar.csv` içindedir.
 
