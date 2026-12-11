@@ -50,7 +50,7 @@ ham.filter(kusurlu).withColumn("kusurlu_alan", sebep).coalesce(1).write.mode("ov
 temiz = (ham.filter(~kusurlu).dropDuplicates(ALANLAR)
             .withColumn("zaman", F.to_timestamp("olay_zamani"))
             .withColumn("yol_kalibi", F.regexp_replace("yol", r"/\d+$", "/{n}")))   # /urun/17 → /urun/{n}
-temiz.write.mode("overwrite").partitionBy("tarih").parquet(PARQUET)
+temiz.repartition("tarih").write.mode("overwrite").option("compression", "zstd").partitionBy("tarih").parquet(PARQUET)
 sure_hat = time.time() - t0
 
 # ── 3. Sayımlar. Elle şemada "alan yok" ile "alan null" ayırt edilemez → ikisi ham metinden sayılır
