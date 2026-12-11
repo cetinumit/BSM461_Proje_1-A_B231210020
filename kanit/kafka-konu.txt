@@ -1,0 +1,69 @@
+# Kafka konu tasarımı — web-loglari (Z8) · 2026-12-11
+Bütün sayılar kanit/olcumler.csv'de (z8_ ile başlayan satırlar).
+
+## 1. Bölüm sayısı hesabı
+Senaryo kartı: ortalama 300 olay/s, tepe ×4 = 1.200 olay/s. Olay boyutu 179,0 bayt (toplu_ort_olay_boyutu).
+Tepe hacim = 1.200 × 179 B ≈ 215 KB/s.
+
+Tek bölümün kapasitesi ÖLÇÜLDÜ (bu makine, tek broker, 1 bölümlü geçici konu "kapasite-testi", 200.000 × 179 B):
+  kafka-producer-perf-test.sh  acks=all, idempotent, linger.ms=20, lz4  → 6 koşu, medyan 132.918,8 kayıt/s (77.760,5 – 153.256,7)
+  kafka-producer-perf-test.sh  acks=1                                    → 3 koşu, medyan 120.772,9 kayıt/s (112.422,7 – 139.178,8)
+  kafka-consumer-perf-test.sh                                            → 3 koşu, medyan  52.843,4 mesaj/s (yeniden dengeleme dahil)
+→ Kafka'nın aktarım hızı için 1 bölüm yeter: en yavaş ölçüm (52.843 mesaj/s tüketim) bile tepe yükün ~44 katı.
+  Bölüm sayısını aktarım hızı değil, (a) tüketici paralelliği ve (b) anahtar çarpıklığı belirler.
+
+(b) Anahtar çarpıklığı: üretici anahtar = ip (araclar/uretici.py:294). En sık ip olayların %17,39'u (z3_ip_en_buyuk_pay).
+  Bir ip her zaman tek bölüme düştüğü için, bölüm sayısı 1/0,174 ≈ 5,7'yi geçince o ip'nin bölümü ortalamanın
+  üstüne çıkmak zorunda; daha çok bölüm yalnızca dengesizliği artırır. Toplu verideki 200.000 olayın ip'leri
+  librdkafka bölümleyicisiyle (crc32(ip) % n) dağıtıldı (analiz/kafka_bolum_dagilimi.py):
+      bölüm sayısı   1      3      6      8      12
+      en dolu/ort.   1,000  1,174  1,418  1,798  2,501
+(a) Tüketici paralelliği: Spark Kafka kaynağı her mikro-yığında bölüm başına bir görev açar. 6 bölüm = 6 paralel görev
+  (Docker'da 12 CPU).
+
+KARAR: 6 bölüm, replication-factor 1 (tek broker; kitte başka seçenek yok). 6, çarpıklık eşiğine (~5,7) en yakın ve
+paralelliği ikiye katlayan değer; 8 ve 12 dengesizliği 1,80 / 2,50'ye çıkarıyor. Bölüm sayısı sonradan azaltılamaz,
+artırılırsa ip → bölüm eşlemesi değişir (aynı ip'nin sırası bozulur); bu yüzden "ileride büyür" diye fazla açılmadı.
+Gerçek sistemde (300 olay/s, 365 gün saklama) aynı hesap geçerli. Asıl ölçek sorunu Kafka değil, Spark'taki durum
+(state) ve S3 yazımı.
+
+## 2. Konunun yeniden açılması (yönerge Adım 11.1)
+  docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic web-loglari
+  docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic web-loglari --partitions 6 --replication-factor 1
+
+$ kafka-topics.sh --describe --topic web-loglari
+Topic: web-loglari	TopicId: P_kz01E5RCyX1L5Y8Kz_pQ	PartitionCount: 6	ReplicationFactor: 1	Configs: 
+	Topic: web-loglari	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: web-loglari	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: web-loglari	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: web-loglari	Partition: 3	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: web-loglari	Partition: 4	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: web-loglari	Partition: 5	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+
+## 3. Gerçek akışta bölüm başına mesaj
+  docker compose exec araclar python araclar/uretici.py --grup B231210020 --sablon log --hiz 50 --sure 60   → "✓ toplam 3.000 olay"
+  docker compose exec kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic web-loglari
+web-loglari:0:490
+web-loglari:1:307
+web-loglari:2:340
+web-loglari:3:691
+web-loglari:4:473
+web-loglari:5:706
+  Toplam 3.007 mesaj = 3.000 gönderilen + 7 üretici tekrarı ("gönderilen" sayısına tekrarlar dahil değil).
+  En dolu bölüm 706 / ortalama 501,17 = 1,409 (toplu veriden öngörülen 1,418 ile tutarlı).
+  analiz/kafka_bolum_dagilimi.py --dogrula web-loglari → 3.007 mesajın 3.007'si crc32(ip) % 6 ile aynı bölümde.
+  Not: confluent_kafka (librdkafka) varsayılan bölümleyicisi "consistent_random" = crc32. Java istemcisinin
+  murmur2'si değil (murmur2 ile eski 3 bölümlü konudaki 1.054 mesajın yalnız 278'i tutmuştu).
+
+## 4. Sıralama ve teslim garantisi (üretici tarafı)
+- Sıralama yalnızca BÖLÜM İÇİNDE garantilidir. Anahtar ip olduğu için aynı ip'nin istekleri aynı bölümde ve
+  gönderildiği sırada durur. Farklı ip'ler ya da bölümler arasında sıra yoktur. Pencere hesapları olay zamanına
+  (olay_zamani + watermark) dayandığı için bölümler arası sıra gerekmiyor.
+- Üretici varsayılanı acks=all + enable.idempotence=true: broker her yazmayı ISR'deki bütün kopyalar alınca onaylar.
+  Idempotent üretici (üretici kimliği + sıra numarası) ağ hatasında yeniden denenen gönderimi broker'da tekilleştirir,
+  yani yeniden deneme kaynaklı tekrar ve sıra bozulması olmaz. Bedeli: onay gecikmesi ve uçuştaki istek sınırı (≤5).
+- Bu kitte replication-factor 1: tek kopya var, acks=all ile acks=1 aynı şeyi bekler. Ölçümde de fark yok
+  (acks=1 medyan 120.773, acks=all medyan 132.919 kayıt/s; fark koşular arası oynamanın içinde). acks=all'ın
+  dayanıklılık kazancı ancak RF=3 + min.insync.replicas=2 ile ortaya çıkar. Gerçek sistemde öyle kurulur.
+- Idempotent üretici, üreticinin BİLEREK iki kez gönderdiği olayları (uygulama düzeyi tekrar) ayıklamaz. Onlar
+  akış işinde dropDuplicatesWithinWatermark ile ayıklanır (K13).

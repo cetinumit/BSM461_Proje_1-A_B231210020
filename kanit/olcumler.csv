@@ -39,3 +39,16 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 10:38,z3_5xx_dedupli,bolumleme_olcum.py: durum>=500 (dropDuplicates sonrası),2,13176,satır
 2026-12-11 10:38,z3_5xx_orani_dedupsuz,bolumleme_olcum.py: 5xx / satır (ham),2,6.6045,%
 2026-12-11 10:38,z3_5xx_orani_dedupli,bolumleme_olcum.py: 5xx / satır (dedup),2,6.6013,%
+2026-12-11 10:40,z8_kafka_1bolum_en_dolu_ort,kafka_bolum_dagilimi.py: crc32(ip)%1 (librdkafka) ile 200.000 toplu olay; en dolu / ortalama,1,1.0,oran
+2026-12-11 10:40,z8_kafka_3bolum_en_dolu_ort,kafka_bolum_dagilimi.py: crc32(ip)%3 (librdkafka) ile 200.000 toplu olay; en dolu / ortalama,1,1.174,oran
+2026-12-11 10:40,z8_kafka_6bolum_en_dolu_ort,kafka_bolum_dagilimi.py: crc32(ip)%6 (librdkafka) ile 200.000 toplu olay; en dolu / ortalama,1,1.418,oran
+2026-12-11 10:40,z8_kafka_8bolum_en_dolu_ort,kafka_bolum_dagilimi.py: crc32(ip)%8 (librdkafka) ile 200.000 toplu olay; en dolu / ortalama,1,1.798,oran
+2026-12-11 10:40,z8_kafka_12bolum_en_dolu_ort,kafka_bolum_dagilimi.py: crc32(ip)%12 (librdkafka) ile 200.000 toplu olay; en dolu / ortalama,1,2.501,oran
+2026-12-11 10:42,z8_kapasite_uretici_acks_all,"kafka-producer-perf-test.sh 1 bölümlü konu, 200.000 kayıt × 179 B, acks=all idempotent, linger.ms=20 lz4; medyan (en az 77.760,5 – en çok 153.256,7)",6,132918.8,kayıt/s
+2026-12-11 10:42,z8_kapasite_uretici_acks_1,"kafka-producer-perf-test.sh aynı ayar, acks=1 idempotent kapalı; medyan (en az 112.422,7 – en çok 139.178,8)",3,120772.9,kayıt/s
+2026-12-11 10:42,z8_kapasite_tuketici,"kafka-consumer-perf-test.sh 1 bölüm, 200.435 mesaj; nMsg.sec medyan (52.061,0 – 53.406,6; yeniden dengeleme ~3,4 sn dahil)",3,52843.4,mesaj/s
+2026-12-11 10:42,z8_konu_bolum_sayisi,kafka-topics.sh --create --topic web-loglari --partitions 6 --replication-factor 1,1,6,bölüm
+2026-12-11 10:42,z8_akis_gonderilen,uretici.py --grup B231210020 --sablon log --hiz 50 --sure 60 (✓ toplam),1,3000,olay
+2026-12-11 10:42,z8_akis_konudaki_mesaj,kafka-get-offsets.sh toplamı (6 bölüm),1,3007,mesaj
+2026-12-11 10:42,z8_akis_bolum_en_dolu_ort,kafka-get-offsets.sh: en dolu (706) / ortalama (501.17),1,1.409,oran
+2026-12-11 10:42,z8_bolumleyici_dogrulama,kafka_bolum_dagilimi.py --dogrula web-loglari: crc32(ip)%6 ile gerçek bölümü tutan mesaj,1,3007,mesaj
