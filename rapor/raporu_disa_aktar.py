@@ -23,7 +23,7 @@ CHROME = next((p for p in (Path("C:/Program Files/Google/Chrome/Application/chro
 CSS = """
 @page { size: A4; margin: 16mm 17mm 17mm; @bottom-center { content: counter(page) " / " counter(pages); font: 11pt Arial; color: #43546a; } }
 * { box-sizing: border-box; }
-body { margin: 0; font: 11pt/1.27 Arial, sans-serif; color: #182431; }
+body { margin: 0; font: 11pt/1.23 Arial, sans-serif; color: #182431; }
 h1,h2,h3,h4 { color: #163653; line-height: 1.18; break-after: avoid; }
 h1 { font-size: 18pt; border-bottom: 0.7pt solid #c3d2df; padding-bottom: .14em; margin: .92em 0 .5em; }
 h2 { font-size: 14pt; margin: .82em 0 .38em; }
@@ -41,7 +41,7 @@ th,td { border: .5pt solid #c2d1df; text-align: left; padding: 3.5pt 4pt; vertic
 th { background: #eaf1f8; color: #163653; }
 tr { break-inside: avoid; }
 figure { margin: 3mm auto; break-inside: avoid; text-align: center; }
-figure img { display:block; margin:auto; max-width:100%; max-height:75mm; object-fit:contain; }
+figure img { display:block; margin:auto; max-width:100%; max-height:68mm; object-fit:contain; }
 figure img[alt*="Sadeleştirilmiş"], figure img[alt*="hata oranı, UTC"] { max-height: 100mm; }
 figcaption { margin: 1.5mm 0 0; color: #304b64; text-align: left; }
 .cover { padding-top: 25mm; break-after: page; }

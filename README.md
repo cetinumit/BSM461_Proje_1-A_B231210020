@@ -83,6 +83,8 @@ Pano: http://localhost:5601/app/dashboards#/view/bsm461-pano
 | Dosya düzeni (Z4) | `docker compose exec spark spark-submit --driver-memory 2g is/dosya_duzeni.py` | `z4_*`, `kanit/explain-3.txt` |
 | Delta sürümleri, yarıda kesilen yazma (Z7) | `docker compose exec spark spark-submit --driver-memory 2g is/delta_deneyi.py` | `kanit/delta-history.txt`, `kanit/atomik-yazma-deneyi.txt` |
 | S3 durursa (Z11), yaklaşık 4 dakika | `bash analiz/kirilma_s3.sh` | `kanit/kirilma-deneyi-s3.log` |
+| En yavaş yol (Akış 2'nin sağlaması) | `docker compose exec araclar python analiz/yavas_yol.py` | `z8_yavas_yol_*` |
+| Yük 10 katına çıkarsa (Z11), yaklaşık 22 dakika | `bash analiz/kirilma_tepe_yuk.sh` | `kanit/kirilma-deneyi-tepe-yuk.log` |
 | Kafka durursa, watermark, yeniden başlatma (Z8, Z11) | bu dosyanın sonundaki "Akış hattı ve arama" bölümü | `kanit/*.md` |
 
 ### Kitte değiştirdiklerimiz

@@ -78,7 +78,7 @@ Senaryo kartında ortalama 300 istek/s, tepe çarpanı 4, ham saklama 365 gün, 
 
 **Karar:** H01 ders notu s. 11, Bölüm 7 tablosuna göre günlük 4,64 GB tek makineyle işlenebilir hacimdedir. Yıllık 1,69 TB güçlü sunucuda da tutulabilir; dayanıklılık ve sürekli büyüme için işlemden bağımsız dağıtık nesne deposu seçilir. 10× ölçekte günlük disk tabanlı tarama mümkün, arşiv için dağıtık depo gereklidir; 100× ölçekte sürekli akış ve arşiv dağıtık işlem/depolama gerektirir. Saklama ortalama hıza, işlem kapasitesi tepe 1.200 olay/s ve toparlanma yüküne göre planlanır.
 
-3 milyon ham satırdaki biçim deneyinde JSON 540 MB, Zstd Parquet 39 MB (ölçülen boyut oranı 13,86 kat; `z2_json_parquet_zstd_oran`). Oran sabit varsayılırsa analitik kopya 0,335 GB/gün ve 0,122 TB/yıl olur; ham saklamanın yerine geçmez. Kafka tek bölüm tüketim medyanı 52.843,4 mesaj/s (`z8_kapasite_tuketici`) yalnız bileşen ölçümüdür; ilk tıkanması beklenen bileşen Spark Structured Streaming’dir: pencere/tekilleştirme state’i, shuffle ve checkpoint yazımı tek makinede kaynak paylaşır. S3 I/O bu baskıyı artırabilir. Bu, tam hat tepe yükünde henüz doğrulanmamış mühendislik tahminidir. Kafka durdurma deneyinde pencere başlangıcından Spark yazımına 690 sn ölçülmüş ve 600 sn bütçesi aşılmıştır (`z8_g12_gecikme_baslangic_max`); uçtan uca uyarı teslimi ölçülmemiştir. Tam hat tepe yükü ve 365 günlük arşiv doğrulanmadı.
+3 milyon ham satırdaki biçim deneyinde JSON 540 MB, Zstd Parquet 39 MB (ölçülen boyut oranı 13,86 kat; `z2_json_parquet_zstd_oran`). Oran sabit varsayılırsa analitik kopya 0,335 GB/gün ve 0,122 TB/yıl olur; ham saklamanın yerine geçmez. Kafka tek bölüm tüketim medyanı 52.843,4 mesaj/s (`z8_kapasite_tuketici`) yalnız bileşen ölçümüdür; ilk tıkanması beklenen bileşen Spark Structured Streaming’dir: pencere/tekilleştirme state’i, shuffle ve checkpoint yazımı tek makinede kaynak paylaşır. S3 I/O bu baskıyı artırabilir. Deneyimiz bunu doğruladı: senaryo tepesini rahat kaldıran hatta, tepenin yaklaşık 9 katında (10.854 olay/s) ilk çöken parça belleği dolan Spark oldu (11. bölüm, Deney 6). Kafka durdurma deneyinde pencere başlangıcından Spark yazımına 690 sn ölçülmüş ve 600 sn bütçesi aşılmıştır (`z8_g12_gecikme_baslangic_max`); uçtan uca uyarı teslimi ölçülmemiştir. 365 günlük arşiv doğrulanmadı.
 
 Hacim ve ölçek türetimleri ölçüm değil matematiksel hesaptır; `kanit/hesaplar.csv` içinde ayrı tutulur.
 
@@ -632,7 +632,7 @@ Kaynak: `is/toplu_is.py`, `is/akis_log.py`, `is/es_yukle.py`, `kanit/olcumler.cs
 
 > Sayıların kaynağı `kanit/olcumler.csv` (`z11_*`, `z7_kesme_*`, `z8_*`). Her deneyin kanıt dosyası yanında yazılı.
 
-Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halkamız tek Kafka düğümü:** bir dakikalık kesinti akış hattını durdurdu ve 600 sn'lik cevap sınırımızı aştırdı. **En tehlikeli kırılmalarımız ise hata vermeyenler:** ikisinde sistem sessizce bekledi ya da eksik sonuç verdi.
+Yedi kırılma noktası belirledik, altısını gerçekten denedik. **En zayıf halkamız tek Kafka düğümü:** bir dakikalık kesinti akış hattını durdurdu ve 600 sn'lik sınırımızı aştırdı. **En tehlikeli kırılmalarımız ise hata vermeyenler:** ikisinde sistem sessizce bekledi ya da eksik sonuç verdi.
 
 Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazılmasına kadar geçen en uzun süredir. Uyarının kullanıcının ekranına ulaşmasını ayrıca ölçmedik.
 
@@ -645,7 +645,7 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 | 3 | Yarıda kalan yazma | İş yazarken ölür | Düz Parquet hatasız ama eksik okunur | Delta Lake | **Evet** |
 | 4 | Çok geç gelen olay | Olay 2 dk'dan fazla gecikir | Pencere sayıları düşük çıkar | Toplu hatla düzeltme | **Evet** |
 | 5 | Akış işinin ölmesi | Spark süreci ölür | Yeni pencere yazılmaz | Otomatik yeniden başlatma | **Evet** |
-| 6 | Tepe yük ve sıcak IP | Trafik 4 katına çıkar | Bir bölümde gecikme birikir | Daha çok işlem gücü, tuzlama | Hayır |
+| 6 | Yükün çok artması | Trafik tepenin 10 katına çıkar | Spark'ın belleği dolar, iş çöker | Durumu RocksDB'de tutmak | **Evet** |
 | 7 | Elasticsearch'ün durması | Düğüm durur | Pano eski kalır, akış sorgusu durur | 3 düğüm, kopya | Hayır |
 
 ## 11.1 Denediklerimiz
@@ -689,14 +689,29 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 - **Neye bakınca gördük?** İlerleme günlüğüne: ikinci denemede yarım kalan 10 numaralı yığın aynı verilerle yeniden işlendi.
 - **Gerçek sistemde ne yapardık?** İşi bir küme yöneticisinde (ör. Kubernetes) otomatik yeniden başlatırdık.
 
+### Deney 6: Yükü tepeye ve 10 katına çıkardık (`kanit/kirilma-deneyi-tepe-yuk.log`)
+
+**Tablo 11.3. Aynı akış işi, artan yük** (Spark belleği 1 GB, her koşuda 3–4 dakika yük)
+
+| | Senaryo tepesi | 10 katı | 10 katı + RocksDB |
+|---|---:|---:|---:|
+| Gerçekleşen hız (olay/s) | 1.180 | 10.854 | 10.800 |
+| Sonuç | Çalıştı | **121. saniyede çöktü** | **Çalıştı** |
+| En uzun yığın (tetik 30 sn) | 13,5 sn | 9,9 sn | 9,2 sn |
+| Yazılan pencerelerde kayıp | 0 | ölçülmedi | 0 |
+| En uzun sonuç süresi | 480 sn | ölçülmedi | 480 sn |
+
+- **Ne gördük?** Senaryo tepesini rahat kaldırdı. 10 katında bellek doldu: Spark, tekrar eden olayları ayıklamak için son dakikaların olaylarını belleğinde tutuyor. Bu durumu RocksDB'ye taşıyan **tek bir ayarla** aynı yük, aynı bellekle çalıştı.
+- **Neye bakınca gördük?** Spark günlüğündeki `OutOfMemoryError: Java heap space` hatasına. Çökmeden önceki yığın süreleri normaldi, yani yalnızca hıza baksaydık geleceğini anlayamazdık.
+- **Gerçek sistemde ne yapardık?** RocksDB'yi baştan açar, bellek doluluğuna alarm kurardık. Saatler süren yükü ölçmedik.
+
 ## 11.2 Denemediklerimiz
 
-- **Tepe yük:** Senaryoda saniyede 1.200 istek var. Kafka tek bölümde bile saniyede 52.843 mesaj okuttu, o yüzden önce Spark'ın zorlanmasını bekliyoruz. Trafik de dengesiz: en dolu Kafka bölümü ortalamanın 1,409 katı yük alıyor. Bu bir tahmin, hattın tamamını ölçmedik.
 - **Elasticsearch'ün durması:** Akış sonuçları S3'e ve Elasticsearch'e ayrı ayrı yazılıyor. Elasticsearch durursa pano ile S3'teki sonuç birbirinden ayrılabilir.
 
 ## 11.3 Ne öğrendik?
 
-1. **Hata mesajı beklemek yetmiyor.** Deney 2, 3 ve 4'te sistem şikâyet etmedi. Alarm yalnızca hataya değil; iş süresine, satır sayısına ve kayıp olaya da kurulmalı.
+1. **Hata mesajı beklemek yetmiyor.** Deney 2, 3 ve 4'te sistem şikâyet etmedi, Deney 6'da da çökene kadar belirti vermedi. Alarm yalnızca hataya değil; iş süresine, satır sayısına, kayıp olaya ve belleğe de kurulmalı.
 2. **Checkpoint veriyi koruyor, zamanı korumuyor.** Kafka kesintisinde yazılan pencerelerde olay kaybolmadı ama 600 sn sınırı aşıldı. Eksik olan, işi kendiliğinden yeniden başlatacak bir denetleyici.
 
 # 12. Yapay zekâ kullanım beyanı
@@ -705,13 +720,13 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 
 Bu bölümdeki işlerde **Claude (sohbet)** ve **Claude Code** kullanıldı.
 
-**Yapay zekânın yaptıkları:** Claude (sohbet) ilk iş planını çıkardı. Claude Code aşağıdaki kodların ve rapor metinlerinin ilk hâlini yazdı, kodları Docker ortamında önceden denedi, ölçümlerin yorumlanmasına ve bölümlerin kontrolüne yardım etti. Teknik kararları (karantina, zstd, günde tek dosya, broadcast JOIN, Delta) gerekçeleriyle önerdi.
+**Yapay zekânın yaptıkları:** Claude (sohbet) ilk iş planını çıkardı. Claude Code aşağıdaki kodların ve rapor metinlerinin ilk hâlini yazdı, kodları Docker ortamında önceden denedi, ölçümlerin yorumlanmasına ve bölümlerin kontrolüne yardım etti. Birleşik raporun son düzenlemesini ayrı bir dalda doğrudan yaptı ve sunumun ilk hâlini hazırladı. Teknik kararları (karantina, zstd, günde tek dosya, broadcast JOIN, Delta) gerekçeleriyle önerdi.
 
 **Alpcan'ın yaptıkları:**
 
-- **Kurulum ve veri:** Docker ortamını kurdu, çıkan hataları giderdi, 3 milyon satırlık veriyi üretti.
+- **Kurulum ve veri:** Docker ortamını kendi bilgisayarında kurdu, çıkan hataları giderdi, 3 milyon satırlık veriyi üretti.
 - **Kod:** Claude Code'un dosyaları doğrudan yazması yerine, neyin nerede olduğunu öğrenmek için kodları depoya kendisi ekledi.
-- **Deneyler:** Kayda geçen kendi bölümündeki bütün deneyleri kendi bilgisayarında çalıştırdı: toplu iş, biçim ve dosya düzeni ölçümleri, yarıda kesilen yazma, S3 durdurma. Toplu hattı ve biçim ölçümünü önce kaydetmeden denedi, sonuçlar beklenenle tutunca kaydetti.
+- **Deneyler:** Kayda geçen kendi bölümündeki bütün deneyleri kendi bilgisayarında çalıştırdı: toplu iş, biçim ve dosya düzeni ölçümleri, yarıda kesilen yazma, S3 durdurma, tepe yük. Toplu hattı ve biçim ölçümünü önce kaydetmeden denedi, sonuçlar beklenenle tutunca kaydetti.
 - **Kanıt:** Spark UI'da ilgili aşamayı bulup görev sürelerini gösteren ekran görüntülerini aldı.
 - **Karar:** Önerilen kararları inceleyip kabul etti, sunumda savunacak.
 - **Ekip:** Dal, commit ve main'e birleştirme işlerini yürüttü; bölümler arasındaki tutarsızlıkları ekip arkadaşlarına iletip düzeltilmelerini takip etti.
@@ -744,7 +759,7 @@ Son rapor hazırlığında Codex, yönerge, kaynak, CSV ve deney kanıtlarını 
 - **Depolama (Z2, Z4):** JSON, Parquet ve üç kodeğin ölçümü; `tarih=…/` düzeni; 112 dosyanın 14'e indirilmesinin önce ve sonra ölçümü.
 - **Tablo biçimi (Z7):** Delta sürümleri, zaman yolculuğu, IP maskeleme, yarıda kesilen yazma deneyi.
 - **Kirli veri (Z10):** karantina kararı ve toplu hattaki kirli, tekrar ve temiz kayıt sayımları.
-- **Kırılma deneyi (Z11):** toplu iş yazarken S3'ün durdurulması.
+- **Kırılma deneyleri (Z11):** toplu iş yazarken S3'ün durdurulması, akış hattının tepe yükü ve 10 katı.
 - **Rapor ve README:** 5. ve 7. bölümler, README'deki sıfırdan çalıştırma adımları. Bu işlerde yapay zekâ kullanımı 12. bölümde beyan edildi.
 
 **Onay ve tarih:** [Üyenin onayı bekleniyor]
@@ -1035,7 +1050,7 @@ IP boyut tablosunda ülke ve kurum türü bulunur. [Tam veri sözlüğü ve kusu
 
 ### Alpcan Ekşi
 
-**Claude Code'un ilk hâlini yazdığı dosyalar:** `is/toplu_is.py`, `is/bicim_olcum.py`, `is/dosya_duzeni.py`, `is/delta_deneyi.py`, `analiz/kirilma_s3.sh`, `rapor/05_depolama.md`, `rapor/07_toplu_hat.md`, README'deki "Sıfırdan çalıştırma" bölümü, bu dosya ve `rapor/13_katki_k1.md`.
+**Claude Code'un ilk hâlini yazdığı dosyalar:** `is/toplu_is.py`, `is/bicim_olcum.py`, `is/dosya_duzeni.py`, `is/delta_deneyi.py`, `is/pencere_farki.py`, `analiz/kirilma_s3.sh`, `analiz/kirilma_tepe_yuk.sh`, `analiz/yavas_yol.py`, `rapor/02_ozet.md`, `rapor/05_depolama.md`, `rapor/07_toplu_hat.md`, `rapor/11_kirilma.md`, `rapor/03_mimari.md`'nin son hâli, sunum, README'deki "Sıfırdan çalıştırma" bölümü, bu dosya ve `rapor/13_katki_k1.md`.
 
 ### Ümit Çetin
 

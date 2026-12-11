@@ -4,5 +4,5 @@
 - **Depolama (Z2, Z4):** JSON, Parquet ve üç kodeğin ölçümü; `tarih=…/` düzeni; 112 dosyanın 14'e indirilmesinin önce ve sonra ölçümü.
 - **Tablo biçimi (Z7):** Delta sürümleri, zaman yolculuğu, IP maskeleme, yarıda kesilen yazma deneyi.
 - **Kirli veri (Z10):** karantina kararı ve toplu hattaki kirli, tekrar ve temiz kayıt sayımları.
-- **Kırılma deneyi (Z11):** toplu iş yazarken S3'ün durdurulması.
+- **Kırılma deneyleri (Z11):** toplu iş yazarken S3'ün durdurulması, akış hattının tepe yükü ve 10 katı.
 - **Rapor ve README:** 5. ve 7. bölümler, README'deki sıfırdan çalıştırma adımları. Bu işlerde yapay zekâ kullanımı 12. bölümde beyan edildi.

@@ -2,7 +2,7 @@
 
 > Sayıların kaynağı `kanit/olcumler.csv` (`z11_*`, `z7_kesme_*`, `z8_*`). Her deneyin kanıt dosyası yanında yazılı.
 
-Yedi kırılma noktası belirledik, beşini gerçekten denedik. **En zayıf halkamız tek Kafka düğümü:** bir dakikalık kesinti akış hattını durdurdu ve 600 sn'lik cevap sınırımızı aştırdı. **En tehlikeli kırılmalarımız ise hata vermeyenler:** ikisinde sistem sessizce bekledi ya da eksik sonuç verdi.
+Yedi kırılma noktası belirledik, altısını gerçekten denedik. **En zayıf halkamız tek Kafka düğümü:** bir dakikalık kesinti akış hattını durdurdu ve 600 sn'lik sınırımızı aştırdı. **En tehlikeli kırılmalarımız ise hata vermeyenler:** ikisinde sistem sessizce bekledi ya da eksik sonuç verdi.
 
 Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazılmasına kadar geçen en uzun süredir. Uyarının kullanıcının ekranına ulaşmasını ayrıca ölçmedik.
 
@@ -15,7 +15,7 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 | 3 | Yarıda kalan yazma | İş yazarken ölür | Düz Parquet hatasız ama eksik okunur | Delta Lake | **Evet** |
 | 4 | Çok geç gelen olay | Olay 2 dk'dan fazla gecikir | Pencere sayıları düşük çıkar | Toplu hatla düzeltme | **Evet** |
 | 5 | Akış işinin ölmesi | Spark süreci ölür | Yeni pencere yazılmaz | Otomatik yeniden başlatma | **Evet** |
-| 6 | Tepe yük ve sıcak IP | Trafik 4 katına çıkar | Bir bölümde gecikme birikir | Daha çok işlem gücü, tuzlama | Hayır |
+| 6 | Yükün çok artması | Trafik tepenin 10 katına çıkar | Spark'ın belleği dolar, iş çöker | Durumu RocksDB'de tutmak | **Evet** |
 | 7 | Elasticsearch'ün durması | Düğüm durur | Pano eski kalır, akış sorgusu durur | 3 düğüm, kopya | Hayır |
 
 ## 11.1 Denediklerimiz
@@ -59,12 +59,27 @@ Bu bölümde **sonuç süresi**, pencerenin başlangıcından sonucun S3'e yazı
 - **Neye bakınca gördük?** İlerleme günlüğüne: ikinci denemede yarım kalan 10 numaralı yığın aynı verilerle yeniden işlendi.
 - **Gerçek sistemde ne yapardık?** İşi bir küme yöneticisinde (ör. Kubernetes) otomatik yeniden başlatırdık.
 
+### Deney 6: Yükü tepeye ve 10 katına çıkardık (`kanit/kirilma-deneyi-tepe-yuk.log`)
+
+**Tablo 11.3. Aynı akış işi, artan yük** (Spark belleği 1 GB, her koşuda 3–4 dakika yük)
+
+| | Senaryo tepesi | 10 katı | 10 katı + RocksDB |
+|---|---:|---:|---:|
+| Gerçekleşen hız (olay/s) | 1.180 | 10.854 | 10.800 |
+| Sonuç | Çalıştı | **121. saniyede çöktü** | **Çalıştı** |
+| En uzun yığın (tetik 30 sn) | 13,5 sn | 9,9 sn | 9,2 sn |
+| Yazılan pencerelerde kayıp | 0 | ölçülmedi | 0 |
+| En uzun sonuç süresi | 480 sn | ölçülmedi | 480 sn |
+
+- **Ne gördük?** Senaryo tepesini rahat kaldırdı. 10 katında bellek doldu: Spark, tekrar eden olayları ayıklamak için son dakikaların olaylarını belleğinde tutuyor. Bu durumu RocksDB'ye taşıyan **tek bir ayarla** aynı yük, aynı bellekle çalıştı.
+- **Neye bakınca gördük?** Spark günlüğündeki `OutOfMemoryError: Java heap space` hatasına. Çökmeden önceki yığın süreleri normaldi, yani yalnızca hıza baksaydık geleceğini anlayamazdık.
+- **Gerçek sistemde ne yapardık?** RocksDB'yi baştan açar, bellek doluluğuna alarm kurardık. Saatler süren yükü ölçmedik.
+
 ## 11.2 Denemediklerimiz
 
-- **Tepe yük:** Senaryoda saniyede 1.200 istek var. Kafka tek bölümde bile saniyede 52.843 mesaj okuttu, o yüzden önce Spark'ın zorlanmasını bekliyoruz. Trafik de dengesiz: en dolu Kafka bölümü ortalamanın 1,409 katı yük alıyor. Bu bir tahmin, hattın tamamını ölçmedik.
 - **Elasticsearch'ün durması:** Akış sonuçları S3'e ve Elasticsearch'e ayrı ayrı yazılıyor. Elasticsearch durursa pano ile S3'teki sonuç birbirinden ayrılabilir.
 
 ## 11.3 Ne öğrendik?
 
-1. **Hata mesajı beklemek yetmiyor.** Deney 2, 3 ve 4'te sistem şikâyet etmedi. Alarm yalnızca hataya değil; iş süresine, satır sayısına ve kayıp olaya da kurulmalı.
+1. **Hata mesajı beklemek yetmiyor.** Deney 2, 3 ve 4'te sistem şikâyet etmedi, Deney 6'da da çökene kadar belirti vermedi. Alarm yalnızca hataya değil; iş süresine, satır sayısına, kayıp olaya ve belleğe de kurulmalı.
 2. **Checkpoint veriyi koruyor, zamanı korumuyor.** Kafka kesintisinde yazılan pencerelerde olay kaybolmadı ama 600 sn sınırı aşıldı. Eksik olan, işi kendiliğinden yeniden başlatacak bir denetleyici.
