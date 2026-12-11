@@ -53,7 +53,7 @@ def cover(commit):
 
 **BSM 461 · Büyük Veriye Giriş**
 
-**Rapor taslağı · ekip onayları ve teslim etiketi bekleniyor**
+{'' if commit else '**Rapor taslağı · ekip onayları ve teslim etiketi bekleniyor**'}
 
 | Alan | Bilgi |
 |---|---|
@@ -70,11 +70,43 @@ Kaynaklar. Ekip bilgileri için *Big Data Proje Roadmapi (v2)*, kapak. [Senaryo 
 """
 
 
+def ai_files(text):
+    """Dosya listelerini beyandan ayırır; listeler Ek E'ye gider."""
+    start = re.search(r"(?m)^\*\*Claude Code'un[^\n]*dosyalar:\*\*", text)
+    if not start:
+        return text, ""
+    stop = text.find("**YZ'siz:**", start.start())
+    stop = len(text) if stop < 0 else stop
+    kept = text[:start.start()].rstrip() + "\n\n" + text[stop:]
+    return kept.rstrip(), text[start.start():stop].strip()
+
+
+CODES = [(r"G12 Kafka kesintisinde", "Kafka durdurma deneyinde"), (r"\(G12\)", "(Kafka durdurma deneyi)"),
+         (r"\| G12: Kafka", "| Kafka"), (r"r1, r2 ve G12[’']de", "iki yeniden başlatma ve Kafka durdurma deneyinde"),
+         (r"\(r1, r2, G12 deneyleri\)", "(iki yeniden başlatma ve Kafka durdurma deneyi)"),
+         (r"G12[’']de", "Kafka durdurma deneyinde"), (r"\bG12\b", "Kafka durdurma deneyi"),
+         (r"G17 ile ", ""), (r"G17 günün", "Günün"), (r"G17, Spark", "Spark"), (r"Normal G10 akışında", "Normal akış koşusunda"),
+         (r"G10[’']da", "Normal akış koşusunda"), (r"K1'in Z4/Z7 kararı", "bkz. 5. bölüm"),
+         (r"\(K1'in `analiz", "(`analiz"), (r" ?\(K1[367]\)", ""), (r", K1[38]\)", ")"), (r", K13", "")]
+
+
+def plain_codes(text):
+    """Ekip içi iş kodlarını okuyucunun anlayacağı adlara çevirir."""
+    for pattern, name in CODES:
+        text = re.sub(pattern, name, text)
+    return text
+
+
 def declarations():
     entries = [("Alpcan Ekşi", "k1"), ("Ümit Çetin", "k2"), ("Hüseyin Yığcı", "k3")]
     ai = ["# 12. Yapay zekâ kullanım beyanı"]
+    lists = []
     for name, role in entries:
-        ai += [f"## {name}", body(read(f"12_yz_beyani_{role}.md"))]
+        statement, files = ai_files(body(read(f"12_yz_beyani_{role}.md")))
+        ai += [f"## {name}", statement]
+        if files:
+            lists += [f"### {name}", files]
+    ai.append("Yapay zekânın ilk hâlini yazdığı dosyaların listesi Ek E'dedir.")
     ai.append(
         "Son rapor hazırlığında Codex, yönerge, kaynak, CSV ve deney kanıtlarını karşılaştırdı; "
         "mimari şemayı sadeleştirdi, ısı haritasını gerçek Spark özetinden üretti, ölçüm betiğini "
@@ -95,7 +127,7 @@ def declarations():
         "bağladı. Deneylerin yürütücülüğü ilgili üyenin katkı beyanında yer alır.",
         "**Onay ve tarih:** [Üyenin onayı bekleniyor]",
     ]
-    return "\n\n".join(ai), "\n\n".join(contribution)
+    return "\n\n".join(ai), "\n\n".join(contribution), "\n\n".join(lists)
 
 
 REFERENCES = """# 14. Kaynakça
@@ -111,26 +143,67 @@ REFERENCES = """# 14. Kaynakça
 """
 
 
+STREAM_DIAGRAM = """```
+Üretici ──► Kafka web-loglari (6 bölüm, anahtar ip) ──► Spark akış işi
+
+JSON çöz ──► kirli mi? ──evet──► kirli/ (Parquet)
+                 │ hayır
+                 ▼
+watermark 2 dk + 8 alana göre tekrar ayıklama
+ ├─ Akış 1: kayan pencere 5 dk / 1 dk ──► 5xx oranı ≥ 0,20 ise uyarı
+ │      ──► hata_orani/ (Parquet) ve Elasticsearch akis-5xx
+ └─ Akış 2: sabit pencere 5 dk, yol kalıbı ──► en yavaş yol
+        ──► yavas_yol/ (Parquet) ve Elasticsearch akis-yavas-yol
+```"""
+
+SEPET = """**Akış 2'nin cevabı: `/sepet`.** Akış deneylerinin kanıt dosyalarındaki örnek pencerelerden 40'tan fazla olay içerenlerin hepsinde en yavaş yol `/sepet` çıktı (ortalama 199–250 ms, `kanit/akis-ozet-*.txt`). 14 günlük geçmiş veri de aynısını söylüyor: `/sepet` ortalama 229,5 ms, yolların ortancası 49,1 ms; 5 dakikalık pencerelerin %95,1'inde en yavaş o `[z8_yavas_yol_*]`.
+
+"""
+
+
+def layout(text):
+    """PDF'te bozulan yerler: listeden önce boş satır, tablo hücresindeki ölçüm adları, simgeler."""
+    out, fence = [], False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            fence = not fence
+        item = re.match(r"\s*(?:[-*]|\d+\.) ", line)
+        if not fence:
+            if item and not line.startswith(" ") and out and out[-1].strip() and not re.match(r"\s*(?:[-*]|\d+\.) |\s{2,}", out[-1]):
+                out.append("")
+            if re.match(r"  [-*] ", line):
+                line = "  " + line
+            if line.startswith("| Kaynak | `[z8_kafka"):
+                continue
+            if line.startswith("|"):
+                line = re.sub(r" ?`\[z\d+_[^\]]*\]`", "", line).replace("❌", "(sınır aşıldı)")
+        out.append(line)
+    return "\n".join(out)
+
+
 def integrate(commit=None):
     summary = read("02_ozet.md") if (HERE / "02_ozet.md").exists() else "# 2. Özet\n\n[Alpcan’ın özeti bekleniyor.]"
     summary = summary.replace(
         "Oran aşılınca uyarı, senaryo koşulunda en kötü 480 sn'de çıkıyor (sınır 600 sn).",
         "Senaryo koşusunda pencere başlangıcından Spark yazımına en çok 480 sn ölçüldü. Uyarının kullanıcıya ulaşma süresi ölçülmedi."
     ).replace("14 günün her birinde tam bir saat", "14 UTC günün her birinde bir saat")
-    architecture, guarantees = cut(read("03_mimari.md"), "**Tablo 3.1.**", "Kit tek fiziksel bilgisayarda")
-    architecture = architecture.replace("Laboratuvar mimarisi;", "Laboratuvar mimarisi.").rstrip()
-    architecture += "\n\nOk bazındaki garantiler ve ayrıntılı omurga Ek B’dedir."
-    guarantees = guarantees.replace("Tablo 3.1.", "Tablo B.1.", 1)
+    architecture, guarantees = cut(read("03_mimari.md"), "**Tablo B.1.**", "Kaynak: `docker-compose")
 
     batch, spark_ui = cut(read("07_toplu_hat.md"), "## 7.5 ", "## 7.6 ")
     batch = batch.replace("## 7.6 ", "## 7.5 ")
-    batch += "\n\nSpark UI ekran görüntüleri ve görev zaman çizelgesi Ek C’dedir."
+    batch += ("\n\n![Şekil 7.2 — Spark UI aşama listesi](../kanit/spark-ui-asamalar.png)\n\n"
+              "**Şekil 7.2.** Spark UI. Aynı okuma aşaması sort-merge ile 20,9 MiB (aşama 284), broadcast ile 3,0 KiB "
+              "(aşama 276) shuffle yazıyor. Görev süreleri dengeli: medyan ve en uzun görev 0,2 sn. Ayrıntısı Ek C’de.")
+    spark_ui = spark_ui.replace("![Spark UI aşama listesi](../kanit/spark-ui-asamalar.png)", "")
     spark_ui = re.sub(r"(?m)^\*\*Şekil 7\.[23]\..*\n+", "", body(spark_ui))
     spark_ui = (spark_ui.replace("![Spark UI aşama listesi]", "![Şekil C.1 — Spark UI aşama listesi]")
-                .replace("![Görev zaman çizelgesi]", "![Şekil C.2 — Spark görev zaman çizelgesi]")
-                .replace("![Görev özeti]", "![Şekil C.3 — Spark görev özeti]"))
+                .replace("![Görev zaman çizelgesi]", "![Şekil C.1 — Spark görev zaman çizelgesi]")
+                .replace("![Görev özeti]", "![Şekil C.2 — Spark görev özeti]"))
     streaming = streaming_terms(read("08_akis.md"))
     streaming = streaming.replace("## 8.7 Gecikme: kart sınırı 600 sn", "## 8.7 Pencere gecikmesi ve uyarı hedefi")
+    streaming = re.sub(r"(\*\*Şekil 8\.1[^\n]*\n+)```.*?```", lambda m: m.group(1) + STREAM_DIAGRAM, streaming, count=1, flags=re.S)
+    if "/sepet" not in streaming:
+        streaming = streaming.replace("**Seçilen eşik 0,20.**", SEPET + "**Seçilen eşik 0,20.**", 1)
     streaming += ("\n\nBu bölümdeki pencere ölçümleri Spark yazım zamanına aittir. "
                   "Gerçek tetikleyiciden kullanıcıya kadar olan süre ayrıca ölçülmelidir.")
 
@@ -142,10 +215,10 @@ def integrate(commit=None):
     search = re.sub(r"(?m)^- Toplama sorgusunun sonucu.*$",
                     "- Erken örnekte en çok 5xx üreten yol kalıbı `/urun/{n}`. Nihai Spark sıralaması, ayrı 14 günlük veriyle Bölüm 7.2’de verilmiştir.", search)
     screenshots_at = search.index("![Şekil 9b.1]")
-    screenshots = search[screenshots_at:].replace("Şekil 9b.1", "Şekil C.4").replace("Şekil 9b.2", "Şekil C.5")
+    screenshots = search[screenshots_at:].replace("Şekil 9b.1", "Şekil C.3").replace("Şekil 9b.2", "Şekil C.4")
     search = search[:screenshots_at].rstrip().replace("Tablo 9b.1", "Tablo 9.2")
     chapter9 = service + "\n\n## 9.2 Arama ve gösterge paneli (Z9)\n\n" + search + "\n\nPano ekran görüntüleri Ek C’dedir."
-    ai, contribution = declarations()
+    ai, contribution, ai_lists = declarations()
     failure = read("11_kirilma.md").replace("600 sn bütçesi aşılır.", "Pencere yazım göstergesi 600 sn sınırını aştı.")
     if "tam hat denenmedi" in failure:
         failure += "\n\n**Bekleyen entegrasyon.** Ümit’in 1.200 olay/s tam hat deneyine ait sonuç ve CSV kaydı doğrulanınca tepe yük satırı güncellenecektir."
@@ -174,9 +247,9 @@ def integrate(commit=None):
 
 {screenshots}
 
-![Şekil C.6 — Ortam doğrulama çıktısı](../kanit/ortam.png)
+![Şekil C.5 — Ortam doğrulama çıktısı](../kanit/ortam.png)
 
-**Şekil C.6.** {environment}. [Ortam bilgileri](../kanit/ortam.txt)
+**Şekil C.5.** {environment}. [Ortam bilgileri](../kanit/ortam.txt)
 
 ## Ek D — Veri sözlüğü ve deney dosyaları
 
@@ -190,6 +263,10 @@ IP boyut tablosunda ülke ve kurum türü bulunur. [Tam veri sözlüğü ve kusu
 - Akış: [Kafka kesintisi (G12)](../kanit/kirilma-deneyi-kafka.md), [r1 ve r2 yeniden başlatma koşuları](../kanit/yeniden-baslatma-deneyi.md), [watermark deneyi](../kanit/watermark-deneyi.md) ve [uyarı gösterimi](../kanit/uyari-gosterimi.md).
 - Servis deposu: [arama ve toplama sorguları](../kanit/es-sorgular.md). G17, Spark CSV’lerinin Elasticsearch özet indekslerine aktarımı ve günlük en yüksek 5xx saati sorgusudur.
 - [Tüm ölçümler](../kanit/olcumler.csv) ve [matematiksel hesaplar](../kanit/hesaplar.csv). Kaynak satırları rapordaki ölçüm anahtarlarıyla bulunabilir.
+
+## Ek E — Yapay zekânın ilk hâlini yazdığı dosyalar
+
+{ai_lists}
 """
     first = [cover(commit), summary, architecture, read("04_olcek.md"), read("05_depolama.md"),
              read("06_bolumleme.md").replace("(K16)", "(Kafka bölüm sayısı analizi)"),
@@ -197,7 +274,7 @@ IP boyut tablosunda ülke ve kurum türü bulunur. [Tam veri sözlüğü ve kusu
              failure, ai, contribution, REFERENCES]
     text = "\n\n".join(first) + "\n\n" + appendix
     text = re.sub(r"(?m)^>[^\n]*(?:Taslak \(K2\)|birleşecek)[^\n]*\n", "", text)
-    return re.sub(r"(?m)^# 9b\.", "# 9.2.", text)
+    return re.sub(r"(?m)^# 9b\.", "# 9.2.", layout(plain_codes(text)))
 
 
 def main():
@@ -208,7 +285,7 @@ def main():
         parser.error("Tam commit kimliği 40 onaltılık karakter olmalıdır.")
     text = integrate(args.teslim_commit)
     destination = HERE / "teslim_taslagi.md"
-    destination.write_text(text, encoding="utf-8", newline="\n")
+    destination.write_bytes(text.encode("utf-8"))
     cleaner = re.compile(r"<[^>]+>")
     main_text = text.split("# 15. Ekler", 1)[0]
     words = [len(re.findall(r"\b\w+(?:[.’-]\w+)*\b",

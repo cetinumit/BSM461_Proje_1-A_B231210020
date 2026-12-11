@@ -93,16 +93,16 @@ def architecture(output):
         ax.annotate("", xy=b, xytext=a, arrowprops=dict(
             arrowstyle="<->" if both else "->", color="#526b80", lw=1.3))
 
-    box(7, 8.18, 5.1, "Sentetik web logları\nPython üretici", height=1.04)
-    box(4, 6.63, 4.25, "SeaweedFS / S3\nHam JSONL + IP boyutu", teal)
-    box(10, 6.63, 4.25, "Kafka\nIP anahtarlı olay günlüğü", blue)
-    box(4, 5.10, 4.25, "Spark Batch\nTemizleme · JOIN · özet", teal)
-    box(10, 5.10, 4.25, "Spark Structured Streaming\nPencere · watermark", blue)
-    box(2.2, 3.24, 3.6, "S3 · Delta / Parquet\nTemiz veri ve karantina")
+    box(7, 8.18, 5.1, "Sentetik web logları\nPython 3.12 üretici", height=1.04)
+    box(4, 6.63, 4.25, "S3 · SeaweedFS 4.48\nHam JSONL + IP boyutu", teal)
+    box(10, 6.63, 4.25, "Kafka 4.0.0 · 6 bölüm\nIP anahtarlı olay günlüğü", blue)
+    box(4, 5.10, 4.25, "Spark Batch 3.5.3\nTemizleme · JOIN · özet", teal)
+    box(10, 5.10, 4.9, "Spark Structured Streaming 3.5.3\nPencere · watermark", blue)
+    box(2.2, 3.24, 3.6, "Delta Lake 3.2.1 · Parquet\nTemiz veri ve karantina")
     box(6.0, 3.24, 3.35, "Spark sonuç CSV’leri\nPython toplu yükleyici", teal)
     box(11.6, 3.24, 4.1, "S3 · Akış Parquet\nKarantina ve checkpoint", blue)
-    box(7, 1.25, 4.3, "Elasticsearch\nServis deposu ve arama", blue)
-    box(11.6, 1.25, 3.4, "Kibana\nGösterge paneli", blue)
+    box(7, 1.25, 4.3, "Elasticsearch 8.15.3\nServis deposu ve arama", blue)
+    box(11.6, 1.25, 3.4, "Kibana 8.15.3\nGösterge paneli", blue)
     for a, b in [((6.2, 7.67), (4.6, 7.13)), ((7.8, 7.67), (9.4, 7.13)),
                  ((4, 6.12), (4, 5.62)), ((10, 6.12), (10, 5.62)),
                  ((3.35, 4.58), (2.48, 3.75)), ((4.65, 4.58), (5.62, 3.75)),

@@ -8,13 +8,16 @@
 **Şekil 7.1. Toplu hattın adımları**
 
 ```
-S3 ham JSON ──► şemayla oku ──► kusurlu mu? ──evet──► karantina (Parquet)
-(3.000.000)                          │ hayır
-                                     ▼
-                   tekrarları ayıkla (8 alan) ──► temiz Parquet (zstd, tarih=…/)
-                                     │ 2.988.051 satır
-                                     ▼
-                   ip_bilgisi ile JOIN ──► toplulaştırma ──► Delta tablosu + CSV
+S3 ham JSON (3.000.000 satır)
+                     │
+                     ▼
+şemayla oku ──► kusurlu mu? ──evet──► karantina (Parquet)
+                     │ hayır
+                     ▼
+8 alana göre tekrarları ayıkla ──► temiz Parquet (zstd, tarih=…/)
+                     │ 2.988.051 satır
+                     ▼
+ip_bilgisi ile JOIN ──► toplulaştır ──► Delta tablosu + CSV
 ```
 
 - **Şemayı elle verdik.** Spark'a bıraksaydık sütun tiplerini bulmak için bütün JSON'u bir kez fazladan okurdu.
@@ -61,14 +64,14 @@ Seçtiğimiz planın kısaltılmış hâli aşağıda, tamamı `kanit/explain-1.
 
 ```
 Sort (13)
-+- Exchange (12)                 rangepartitioning(oran_5xx_yuzde DESC, 8)
-   +- HashAggregate (11)         son toplam
-      +- Exchange (10)           hashpartitioning(kurum_turu, 8)
-         +- HashAggregate (9)    ön-sayım (partial_count)
++- Exchange (12)           rangepartitioning(oran_5xx_yuzde DESC, 8)
+   +- HashAggregate (11)   son toplam
+      +- Exchange (10)     hashpartitioning(kurum_turu, 8)
+         +- HashAggregate (9)        ön-sayım (partial_count)
             +- BroadcastHashJoin (7)
-               :- Scan parquet (1)        ReadSchema: struct<ip, durum>
+               :- Scan parquet (1)       ReadSchema: ip, durum
                +- BroadcastExchange (6)
-                  +- Scan csv (4)         ReadSchema: struct<ip, kurum_turu>
+                  +- Scan csv (4)        ReadSchema: ip, kurum_turu
 ```
 
 **Tablo 7.2. Plandaki her Exchange neden var?**

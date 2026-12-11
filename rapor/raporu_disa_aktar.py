@@ -16,8 +16,10 @@ from PIL import Image
 
 
 HERE = Path(__file__).resolve().parent
-BASE = "BSM461_Proje_1-A_B231210020_TASLAK"
-CHROME = Path("C:/Program Files/Google/Chrome/Application/chrome.exe")
+BASE = "BSM461_Proje_1-A_B231210020"
+CHROME = next((p for p in (Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
+                            Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")) if p.exists()),
+              Path("google-chrome"))
 CSS = """
 @page { size: A4; margin: 16mm 17mm 17mm; @bottom-center { content: counter(page) " / " counter(pages); font: 11pt Arial; color: #43546a; } }
 * { box-sizing: border-box; }
@@ -33,14 +35,14 @@ li p { margin: 0; }
 a { color: #184c76; text-decoration: none; }
 code { font: inherit; overflow-wrap: anywhere; color: #163653; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f5f8; padding: 5pt; font: 11pt/1.17 Consolas, monospace; }
-table { border-collapse: collapse; width: 100%; table-layout: fixed; margin: .5em 0 .68em; }
+table { border-collapse: collapse; width: 100%; margin: .5em 0 .68em; }
 thead { display: table-header-group; }
-th,td { border: .5pt solid #c2d1df; text-align: left; padding: 3.5pt 4pt; vertical-align: top; overflow-wrap: anywhere; }
+th,td { border: .5pt solid #c2d1df; text-align: left; padding: 3.5pt 4pt; vertical-align: top; overflow-wrap: break-word; }
 th { background: #eaf1f8; color: #163653; }
 tr { break-inside: avoid; }
 figure { margin: 3mm auto; break-inside: avoid; text-align: center; }
 figure img { display:block; margin:auto; max-width:100%; max-height:75mm; object-fit:contain; }
-figure img[alt*="Sadeleştirilmiş"], figure img[alt*="hata oranı, UTC"] { max-height: 122mm; }
+figure img[alt*="Sadeleştirilmiş"], figure img[alt*="hata oranı, UTC"] { max-height: 100mm; }
 figcaption { margin: 1.5mm 0 0; color: #304b64; text-align: left; }
 .cover { padding-top: 25mm; break-after: page; }
 .cover h1 { font-size: 30pt; border: none; }
@@ -287,14 +289,15 @@ def main():
     parts = [parse(t, args.kaynak.resolve().parent)
              for t in [cover, "# 2. Özet" + main_text, "# 15. Ekler" + appendix]]
     output.mkdir(parents=True, exist_ok=True)
-    docx = output / f"{BASE}.docx"
+    name = BASE + ("_TASLAK" if "Rapor taslağı" in text else "")      # commit kimliği yazılınca asıl teslim adı
+    docx = output / f"{name}.docx"
     WordDocument().save(parts, docx)
     with tempfile.TemporaryDirectory(prefix="bsm461-rapor-") as tmp:
         directory = Path(tmp)
         counts = []
         for label in ("ana", "tum"):
             page = directory / f"{label}.html"
-            path = output / f"{BASE}.pdf" if label == "tum" else directory / "ana.pdf"
+            path = output / f"{name}.pdf" if label == "tum" else directory / "ana.pdf"
             page.write_text(markup(parts, label == "tum"), encoding="utf-8")
             counts.append(render_pdf(page, path, directory / f"profile-{label}", args.chrome))
     if counts[0] <= 0 or counts[1] <= counts[0]:
