@@ -414,3 +414,50 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 12:45,z8_esik_gece_pencere_olay_min,kanit/esik-hesabi.txt: 2026-12-09 00:48–00:50 eşik aşan 3 pencerenin en az olay sayısı,1,52,olay
 2026-12-11 12:45,z8_esik_gece_pencere_olay_max,aynı 3 pencerenin en çok olay sayısı,1,59,olay
 2026-12-11 12:45,z8_g12_yeniden_islenen_yigin_satir,kanit/akis-ilerleme-g12.jsonl: yeniden başlatmadan sonra hata_orani/kirli batch 6 numInputRows,1,1503,satır
+2026-12-11 13:00,z10_ham_satir,toplu_is.py: ham JSON count() (3M satır / 14 gün),1,3000000,satır
+2026-12-11 13:00,z10_kirli_satir,toplu_is.py: en az bir alanı eksik/null → karantina (3M satır / 14 gün),1,6027,satır
+2026-12-11 13:00,z10_kirli_orani,toplu_is.py: kirli / ham (3M satır / 14 gün),1,0.201,%
+2026-12-11 13:00,z10_kirli_eksik_alan,toplu_is.py: ham metinde alan adı hiç yok (3M satır / 14 gün),1,3036,satır
+2026-12-11 13:00,z10_kirli_null_deger,toplu_is.py: ham metinde değer null (3M satır / 14 gün),1,2991,satır
+2026-12-11 13:00,z10_tekrar_satir,toplu_is.py: ham − kirli − temiz (3M satır / 14 gün),1,5922,satır
+2026-12-11 13:00,z10_temiz_satir,toplu_is.py: temiz Parquet count() (3M satır / 14 gün),1,2988051,satır
+2026-12-11 13:00,z5_temizle_yaz_suresi,toplu_is.py: oku → karantina → dedup → Parquet (3M satır / 14 gün),1,11.5,sn
+2026-12-11 13:00,z5_join_broadcast_sure,toplu_is.py: broadcast JOIN ortalaması; tek tek: 0.434 / 0.312 / 0.350 / 0.317 / 0.330 (3M satır / 14 gün),5,0.349,sn
+2026-12-11 13:00,z5_join_sort_merge_sure,toplu_is.py: sort_merge JOIN ortalaması; tek tek: 0.585 / 0.514 / 0.482 / 0.501 / 0.529 (3M satır / 14 gün),5,0.522,sn
+2026-12-11 13:14,z2_json_boyut,"bicim_olcum.py: s3a://ham/log/ toplamı, 14 dosya (3M satır / 14 gün)",1,540.0,MB
+2026-12-11 13:14,z2_parquet_snappy_boyut,"bicim_olcum.py: Parquet snappy, 14 dosya (3M satır / 14 gün)",1,53.1,MB
+2026-12-11 13:14,z2_json_parquet_snappy_oran,bicim_olcum.py: JSON boyutu / Parquet snappy boyutu (3M satır / 14 gün),1,10.16,kat
+2026-12-11 13:14,z2_parquet_zstd_boyut,"bicim_olcum.py: Parquet zstd, 14 dosya (3M satır / 14 gün)",1,39.0,MB
+2026-12-11 13:14,z2_json_parquet_zstd_oran,bicim_olcum.py: JSON boyutu / Parquet zstd boyutu (3M satır / 14 gün),1,13.86,kat
+2026-12-11 13:14,z2_parquet_gzip_boyut,"bicim_olcum.py: Parquet gzip, 14 dosya (3M satır / 14 gün)",1,38.7,MB
+2026-12-11 13:14,z2_json_parquet_gzip_oran,bicim_olcum.py: JSON boyutu / Parquet gzip boyutu (3M satır / 14 gün),1,13.97,kat
+2026-12-11 13:14,z2_sorgu_json_sure,"bicim_olcum.py: yola göre 5xx sayımı, json; tek tek: 0.634 / 0.596 / 0.581 / 0.617 / 0.540 (3M satır / 14 gün)",5,0.593,sn
+2026-12-11 13:14,z2_sorgu_snappy_sure,"bicim_olcum.py: yola göre 5xx sayımı, snappy; tek tek: 0.174 / 0.141 / 0.120 / 0.117 / 0.124 (3M satır / 14 gün)",5,0.135,sn
+2026-12-11 13:14,z2_sorgu_zstd_sure,"bicim_olcum.py: yola göre 5xx sayımı, zstd; tek tek: 0.130 / 0.118 / 0.112 / 0.094 / 0.094 (3M satır / 14 gün)",5,0.11,sn
+2026-12-11 13:14,z2_sorgu_gzip_sure,"bicim_olcum.py: yola göre 5xx sayımı, gzip; tek tek: 0.129 / 0.128 / 0.125 / 0.107 / 0.110 (3M satır / 14 gün)",5,0.12,sn
+2026-12-11 13:14,z2_tam_okuma_json_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, json; tek tek: 0.839 / 1.036 / 0.840 / 0.885 / 0.843 (3M satır / 14 gün)",5,0.889,sn
+2026-12-11 13:14,z2_tam_okuma_snappy_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, snappy; tek tek: 0.131 / 0.194 / 0.162 / 0.145 / 0.145 (3M satır / 14 gün)",5,0.155,sn
+2026-12-11 13:14,z2_tam_okuma_zstd_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, zstd; tek tek: 0.141 / 0.208 / 0.143 / 0.132 / 0.188 (3M satır / 14 gün)",5,0.162,sn
+2026-12-11 13:14,z2_tam_okuma_gzip_sure,"bicim_olcum.py: 8 sütunun tamamını okuma, gzip; tek tek: 0.176 / 0.159 / 0.165 / 0.188 / 0.165 (3M satır / 14 gün)",5,0.17,sn
+2026-12-11 13:22,z4_once_dosya_sayisi,dosya_duzeni.py: once: veri dosyası (2.988.051 temiz satır / 14 gün),1,112,dosya
+2026-12-11 13:22,z4_once_ort_dosya,dosya_duzeni.py: once: toplam / dosya sayısı (2.988.051 temiz satır / 14 gün),1,0.607,MB
+2026-12-11 13:22,z4_once_toplam,dosya_duzeni.py: once: toplam boyut (2.988.051 temiz satır / 14 gün),1,68.0,MB
+2026-12-11 13:22,z4_sonra_dosya_sayisi,dosya_duzeni.py: sonra: veri dosyası (2.988.051 temiz satır / 14 gün),1,14,dosya
+2026-12-11 13:22,z4_sonra_ort_dosya,dosya_duzeni.py: sonra: toplam / dosya sayısı (2.988.051 temiz satır / 14 gün),1,4.336,MB
+2026-12-11 13:22,z4_sonra_toplam,dosya_duzeni.py: sonra: toplam boyut (2.988.051 temiz satır / 14 gün),1,60.7,MB
+2026-12-11 13:22,z4_once_listeleme_sure,dosya_duzeni.py: once: bütün dosyaları listeleme; tek tek: 0.033 / 0.037 / 0.049 / 0.029 / 0.029 (2.988.051 temiz satır / 14 gün),5,0.035,sn
+2026-12-11 13:22,z4_sonra_listeleme_sure,dosya_duzeni.py: sonra: bütün dosyaları listeleme; tek tek: 0.008 / 0.010 / 0.007 / 0.009 / 0.008 (2.988.051 temiz satır / 14 gün),5,0.008,sn
+2026-12-11 13:22,z4_once_sorgu_sure,dosya_duzeni.py: once: okuma + yol kalıbına göre 5xx sayımı; tek tek: 0.393 / 0.390 / 0.341 / 0.298 / 0.267 (2.988.051 temiz satır / 14 gün),5,0.338,sn
+2026-12-11 13:22,z4_sonra_sorgu_sure,dosya_duzeni.py: sonra: okuma + yol kalıbına göre 5xx sayımı; tek tek: 0.168 / 0.156 / 0.152 / 0.150 / 0.122 (2.988.051 temiz satır / 14 gün),5,0.149,sn
+2026-12-11 13:22,z4_tek_gun_klasorle_sure,"dosya_duzeni.py: tek gün 5xx sayımı, klasorle; tek tek: 0.042 / 0.041 / 0.044 / 0.041 / 0.040 (2.988.051 temiz satır / 14 gün)",5,0.041,sn
+2026-12-11 13:22,z4_tek_gun_klasorsuz_sure,"dosya_duzeni.py: tek gün 5xx sayımı, klasorsuz; tek tek: 0.140 / 0.132 / 0.150 / 0.142 / 0.137 (2.988.051 temiz satır / 14 gün)",5,0.14,sn
+2026-12-11 13:33,z7_surum0_satir,delta_deneyi.py: versionAsOf=0 count() (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:33,z7_surum0_farkli_ip,delta_deneyi.py: versionAsOf=0 farklı ip (2.988.051 temiz satır / 14 gün),1,2000,ip
+2026-12-11 13:33,z7_surum1_satir,delta_deneyi.py: versionAsOf=1 count() (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:33,z7_surum1_farkli_ip,delta_deneyi.py: versionAsOf=1 farklı ip (2.988.051 temiz satır / 14 gün),1,1976,ip
+2026-12-11 13:34,z7_kesme_delta_once,delta_deneyi.py: delta: kesmeden önce okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_delta_sonra,delta_deneyi.py: delta: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_parquet_yazarken_once,delta_deneyi.py: parquet_yazarken: kesmeden önce okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_parquet_yazarken_sonra,delta_deneyi.py: parquet_yazarken: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,0,satır
+2026-12-11 13:34,z7_kesme_parquet_tasirken_once,delta_deneyi.py: parquet_tasirken: kesmeden önce okunan (2.988.051 temiz satır / 14 gün),1,2988051,satır
+2026-12-11 13:34,z7_kesme_parquet_tasirken_sonra,delta_deneyi.py: parquet_tasirken: kesmeden sonra okunan (2.988.051 temiz satır / 14 gün),1,373506,satır

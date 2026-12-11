@@ -1,0 +1,101 @@
+##### Tek gün sorgusu, klasorle
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [durum#529, yol_kalibi#534, tarih#535]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/duzen/sonra]
+PartitionFilters: [isnotnull(tarih#535), (tarih#535 = 2026-12-10)]
+PushedFilters: [IsNotNull(durum), GreaterThanOrEqual(durum,500)]
+ReadSchema: struct<durum:int,yol_kalibi:string>
+
+(2) Filter
+Input [3]: [durum#529, yol_kalibi#534, tarih#535]
+Condition : (isnotnull(durum#529) AND (durum#529 >= 500))
+
+(3) Project
+Output [1]: [yol_kalibi#534]
+Input [3]: [durum#529, yol_kalibi#534, tarih#535]
+
+(4) HashAggregate
+Input [1]: [yol_kalibi#534]
+Keys [1]: [yol_kalibi#534]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#817L]
+Results [2]: [yol_kalibi#534, count#818L]
+
+(5) Exchange
+Input [2]: [yol_kalibi#534, count#818L]
+Arguments: hashpartitioning(yol_kalibi#534, 8), ENSURE_REQUIREMENTS, [plan_id=1624]
+
+(6) HashAggregate
+Input [2]: [yol_kalibi#534, count#818L]
+Keys [1]: [yol_kalibi#534]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#813L]
+Results [2]: [yol_kalibi#534, count(1)#813L AS count#814L]
+
+(7) AdaptiveSparkPlan
+Output [2]: [yol_kalibi#534, count#814L]
+Arguments: isFinalPlan=false
+
+
+
+##### Tek gün sorgusu, klasorsuz
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [olay_zamani#525, durum#529, yol_kalibi#534, tarih#535]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/duzen/sonra]
+PushedFilters: [IsNotNull(olay_zamani), IsNotNull(durum), GreaterThanOrEqual(durum,500)]
+ReadSchema: struct<olay_zamani:string,durum:int,yol_kalibi:string>
+
+(2) Filter
+Input [4]: [olay_zamani#525, durum#529, yol_kalibi#534, tarih#535]
+Condition : (((isnotnull(olay_zamani#525) AND isnotnull(durum#529)) AND (substring(olay_zamani#525, 1, 10) = 2026-12-10)) AND (durum#529 >= 500))
+
+(3) Project
+Output [1]: [yol_kalibi#534]
+Input [4]: [olay_zamani#525, durum#529, yol_kalibi#534, tarih#535]
+
+(4) HashAggregate
+Input [1]: [yol_kalibi#534]
+Keys [1]: [yol_kalibi#534]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#834L]
+Results [2]: [yol_kalibi#534, count#835L]
+
+(5) Exchange
+Input [2]: [yol_kalibi#534, count#835L]
+Arguments: hashpartitioning(yol_kalibi#534, 8), ENSURE_REQUIREMENTS, [plan_id=1641]
+
+(6) HashAggregate
+Input [2]: [yol_kalibi#534, count#835L]
+Keys [1]: [yol_kalibi#534]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#830L]
+Results [2]: [yol_kalibi#534, count(1)#830L AS count#831L]
+
+(7) AdaptiveSparkPlan
+Output [2]: [yol_kalibi#534, count#831L]
+Arguments: isFinalPlan=false
+
+
+

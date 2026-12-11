@@ -1,0 +1,22 @@
+# Yarıda kesilen yazma deneyi · 2026-12-11 13:33 UTC
+# 2.988.051 satırlık sağlam verinin üstüne overwrite başlatıldı, yazma sürerken iş kill -9 ile öldürüldü.
+
+## delta: yeni dosyalar yazılırken öldürüldü
+   yazma işi kill -9 ile öldürüldü (13:34:04 UTC)
+   klasörde: 24 yerinde dosya (önce 14), 0 yarım kalmış geçici dosya
+   · z7_kesme_delta_once: 2988051 satır
+   · z7_kesme_delta_sonra: 2988051 satır
+   Delta geçmişi: 1 sürüm → yarım yazma commit edilmedi, 10 sahipsiz dosyayı okuyucu görmüyor
+
+## parquet_yazarken: dosyalar _temporary'ye yazılırken öldürüldü
+   yazma işi kill -9 ile öldürüldü (13:34:18 UTC)
+   klasörde: 0 yerinde dosya (önce 14), 11 yarım kalmış geçici dosya
+   OKUMA HATASI: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+   · z7_kesme_parquet_yazarken_once: 2988051 satır
+   · z7_kesme_parquet_yazarken_sonra: 0 satır
+
+## parquet_tasirken: dosyalar _temporary'den yerine taşınırken (commit) öldürüldü
+   yazma işi kill -9 ile öldürüldü (13:34:36 UTC)
+   klasörde: 14 yerinde dosya (önce 14), 98 yarım kalmış geçici dosya
+   · z7_kesme_parquet_tasirken_once: 2988051 satır
+   · z7_kesme_parquet_tasirken_sonra: 373506 satır
