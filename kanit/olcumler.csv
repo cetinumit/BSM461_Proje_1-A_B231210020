@@ -1,2 +1,20 @@
 tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 10:18,akis_ort_olay_boyutu,analiz/olay_boyutu.py paylasim/ornek_loglar.jsonl (50 Kafka mesajı; JSON satırı UTF-8 bayt ortalaması),1,178.8,bayt
+2026-12-11 10:19,toplu_satir_sayisi,kusur_ornekleri.py: s3://ham/log/ satır sayımı,1,200000,satır
+2026-12-11 10:19,toplu_farkli_ip,kusur_ornekleri.py: Counter(ip),1,2000,ip
+2026-12-11 10:19,toplu_en_cok_ip_payi,kusur_ornekleri.py: en sık ip (10.124.113.62) / toplam,1,17.39,%
+2026-12-11 10:19,toplu_ilk10_ip_payi,kusur_ornekleri.py: en sık 10 ip / toplam,1,46.43,%
+2026-12-11 10:19,toplu_tekrar_fazlasi,kusur_ornekleri.py: Counter(satır) içinde (adet-1) toplamı,1,402,satır
+2026-12-11 10:19,toplu_tekrar_orani,kusur_ornekleri.py: tekrar_fazlasi / satır,1,0.201,%
+2026-12-11 10:19,toplu_kirli_kayit,kusur_ornekleri.py: eksik alan ya da null değer içeren satır,1,375,satır
+2026-12-11 10:19,toplu_kirli_eksik_alan,kusur_ornekleri.py: alanı hiç olmayan satır,1,193,satır
+2026-12-11 10:19,toplu_kirli_null_deger,kusur_ornekleri.py: alanı null olan satır,1,182,satır
+2026-12-11 10:19,toplu_kirli_orani,kusur_ornekleri.py: kirli / satır,1,0.188,%
+2026-12-11 10:19,toplu_ort_olay_boyutu,kusur_ornekleri.py: JSON satırı UTF-8 bayt ortalaması (toplu),1,179.0,bayt
+2026-12-11 10:19,akis_mesaj_sayisi,kusur_ornekleri.py: 'web-loglari' baştan sona okunan mesaj,1,1054,mesaj
+2026-12-11 10:19,akis_gec_olay,kusur_ornekleri.py: Kafka ts − olay_zamani ≥ 30 sn olan mesaj,1,14,mesaj
+2026-12-11 10:19,akis_gec_orani,kusur_ornekleri.py: geç / mesaj,1,1.33,%
+2026-12-11 10:19,akis_en_buyuk_gecikme,kusur_ornekleri.py: max(Kafka ts − olay_zamani),1,1.98,dk
+2026-12-11 10:19,akis_tekrar_fazlasi,kusur_ornekleri.py: Counter(mesaj) içinde (adet-1) toplamı,1,4,mesaj
+2026-12-11 10:19,akis_kirli_kayit,kusur_ornekleri.py: eksik alan ya da null değer içeren mesaj,1,5,mesaj
+2026-12-11 10:19,akis_en_cok_ip_payi,kusur_ornekleri.py: en sık anahtar (10.124.113.62) / mesaj,1,17.17,%
