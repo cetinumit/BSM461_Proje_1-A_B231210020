@@ -537,3 +537,15 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 17:36,z3_3m_ip_farkli_deger,ip_payi_3m.py: s3://ham/log/ 14 günlük 3000000 satır (uretici --toplu 3000000 --gun 14): count(DISTINCT ip),1,2000,ip
 2026-12-11 17:36,z3_3m_ip_en_buyuk_pay,ip_payi_3m.py: s3://ham/log/ 14 günlük 3000000 satır (uretici --toplu 3000000 --gun 14): max(count by ip) / ip'li satır,1,17.46,%
 2026-12-11 17:36,z3_3m_ip_ilk10_pay,ip_payi_3m.py: s3://ham/log/ 14 günlük 3000000 satır (uretici --toplu 3000000 --gun 14): ilk 10 ip / ip'li satır,1,46.37,%
+2026-12-11 18:05,z6_saatlik_trafik_p50,analiz/k3/servis_sorgu_olc.py: toplu-ozet-saatlik sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,4.619,ms
+2026-12-11 18:05,z6_saatlik_trafik_p95,analiz/k3/servis_sorgu_olc.py: toplu-ozet-saatlik sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,22.638,ms
+2026-12-11 18:05,z6_saatlik_trafik_p99,analiz/k3/servis_sorgu_olc.py: toplu-ozet-saatlik sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,27.727,ms
+2026-12-11 18:05,z6_5xx_yol_p50,analiz/k3/servis_sorgu_olc.py: toplu-ozet-5xx-yol sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,5.116,ms
+2026-12-11 18:05,z6_5xx_yol_p95,analiz/k3/servis_sorgu_olc.py: toplu-ozet-5xx-yol sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,21.304,ms
+2026-12-11 18:05,z6_5xx_yol_p99,analiz/k3/servis_sorgu_olc.py: toplu-ozet-5xx-yol sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,27.135,ms
+2026-12-11 18:05,z6_son_5xx_penceresi_p50,analiz/k3/servis_sorgu_olc.py: akis-5xx sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,5.048,ms
+2026-12-11 18:05,z6_son_5xx_penceresi_p95,analiz/k3/servis_sorgu_olc.py: akis-5xx sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,23.329,ms
+2026-12-11 18:05,z6_son_5xx_penceresi_p99,analiz/k3/servis_sorgu_olc.py: akis-5xx sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,27.318,ms
+2026-12-11 18:05,z6_son_yavas_yol_p50,analiz/k3/servis_sorgu_olc.py: akis-yavas-yol sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,4.754,ms
+2026-12-11 18:05,z6_son_yavas_yol_p95,analiz/k3/servis_sorgu_olc.py: akis-yavas-yol sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,23.26,ms
+2026-12-11 18:05,z6_son_yavas_yol_p99,analiz/k3/servis_sorgu_olc.py: akis-yavas-yol sorgusu; 10 ısınma hariç; hata 0 (kanit/z6-servis-olcum.txt),1000,27.131,ms
