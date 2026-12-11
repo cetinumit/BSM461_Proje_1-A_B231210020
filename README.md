@@ -1,5 +1,101 @@
-# BSM 461 Dönem Projesi — Başlangıç Kiti
+# BSM 461 Dönem Projesi — Web sunucu log analizi ve pano
 
+Grup **B231210020** · Şube 1-A · Şablon 1 (log) · Ümit Çetin, Alpcan Ekşi, Hüseyin Yığcı
+
+Toplu hat: üretici → S3 (JSON) → Spark → Parquet / Delta Lake.
+Akış hattı: üretici → Kafka → Spark Structured Streaming → S3 / Elasticsearch → Kibana.
+
+## Sıfırdan çalıştırma
+
+Gerekenler: Docker Desktop (en az 5 GB bellek, Elasticsearch ve Kibana için 7 GB) ve internet.
+Bütün komutlar depo kökünde çalıştırılır. Ölçümlerimizin hepsi `kanit/olcumler.csv` dosyasındadır;
+aşağıdaki komutlar bu dosyayı değiştirmez.
+
+### Adım 1: Kurulum (ilk seferde 10–20 dakika)
+
+```bash
+git clone https://github.com/cetinumit/BSM461_Proje_1-A_B231210020.git
+cd BSM461_Proje_1-A_B231210020
+docker compose build araclar        # önce bu: ilk "up" sırasında iki servis aynı imajı aynı anda kurmasın
+docker compose up -d
+bash dogrula.sh --tam               # sonda "🎉 Spark tarafı çalışıyor." yazmalı
+```
+
+Windows PowerShell'de son satır yerine:
+
+```bash
+docker compose exec araclar python araclar/dogrula.py
+docker compose exec spark spark-submit is/dogrula_spark.py
+```
+
+### Adım 2: Toplu hat (Z5), yaklaşık 2 dakika
+
+```bash
+docker compose exec araclar python araclar/uretici.py --grup B231210020 --sablon log --toplu 3000000 --gun 14
+docker compose exec spark spark-submit --driver-memory 2g is/toplu_is.py
+```
+
+Beklenen: 3.000.000 ham satır; kirli kayıtlar karantinaya, tekrarlar dışarı. İki toplu sorunun tabloları ekrana,
+`analiz/sonuc_*.csv` dosyalarına ve `s3a://tablolar/log_*` Delta tablolarına yazılır.
+İş sürerken Spark UI: http://localhost:4040 (sonra da açık kalsın diye komuta `--bekle 300` ekleyin).
+
+### Adım 3: Akış hattı (Z8), iki terminal, yaklaşık 12 dakika
+
+```bash
+# önce konu temiz açılır: 6 bölüm, anahtar ip
+docker compose exec araclar python analiz/konu_sifirla.py --konu web-loglari --bolum 6
+
+# 1. terminal: akış işi (720 saniye sonra kendisi durur)
+docker compose exec spark spark-submit is/akis_log.py --cikti s3 --deney deneme1 --sure 720
+
+# 2. terminal: üretici (saniyede 50 olay, 10 dakika)
+docker compose exec araclar python araclar/uretici.py --grup B231210020 --sablon log --hiz 50 --sure 600
+
+# ikisi de bitince: kayıp, çift sayım ve gecikme özeti
+docker compose exec spark spark-submit is/akis_ozet.py --deney deneme1 --gonderilen 30000
+```
+
+İlk pencere sonucu birkaç dakika sonra çıkar (5 dakikalık pencere + 2 dakikalık watermark).
+Yeniden denerken konuyu yine sıfırlayın ve yeni bir `--deney` adı verin.
+
+### Adım 4: Arama ve pano (Z9)
+
+```bash
+docker compose --profile arama --profile pano up -d
+docker compose exec araclar python araclar/uretici.py --grup B231210020 --sablon log --toplu 200000 --gun 2
+docker compose exec araclar python is/es_yukle.py
+docker compose exec araclar python is/es_sorgu_olcum.py
+docker compose exec araclar python is/kibana_pano.py
+```
+
+Pano: http://localhost:5601/app/dashboards#/view/bsm461-pano
+
+> ⚠️ Bu adımdaki üretici, 2. adımın 3 milyonluk **ham** verisini silip 200 bin satır yazar.
+> Toplu hattı yeniden çalıştıracaksanız önce 2. adımın üretici komutunu tekrarlayın.
+
+### Adım 5 (isteğe bağlı): ölçüm ve deneyler
+
+Önce 2. adım çalışmış ve ham veri 3 milyonluk olmalı. Aynı anda tek Spark işi çalıştırın.
+
+| Ne | Komut | Kanıt |
+|---|---|---|
+| JSON ↔ Parquet, kodekler (Z2) | `docker compose exec spark spark-submit --driver-memory 2g is/bicim_olcum.py` | `kanit/olcumler.csv`, `z2_*` |
+| Dosya düzeni (Z4) | `docker compose exec spark spark-submit --driver-memory 2g is/dosya_duzeni.py` | `z4_*`, `kanit/explain-3.txt` |
+| Delta sürümleri, yarıda kesilen yazma (Z7) | `docker compose exec spark spark-submit --driver-memory 2g is/delta_deneyi.py` | `kanit/delta-history.txt`, `kanit/atomik-yazma-deneyi.txt` |
+| S3 durursa (Z11), yaklaşık 4 dakika | `bash analiz/kirilma_s3.sh` | `kanit/kirilma-deneyi-s3.log` |
+| Kafka durursa, watermark, yeniden başlatma (Z8, Z11) | bu dosyanın sonundaki "Akış hattı ve arama" bölümü | `kanit/*.md` |
+
+### Kitte değiştirdiklerimiz
+
+- `docker-compose.yml`: S3 sağlık denetimi `localhost` yerine `127.0.0.1` (IPv6 sorunu).
+- `dogrula.sh` ve `bin/spark-submit`: çalıştırma izni eklendi.
+- `is/toplu_is.py`: iskelet yerine kendi toplu işimiz.
+
+---
+
+# Ek: Başlangıç kiti belgeleri
+
+> Aşağısı hazır kitin kendi belgesidir. Yukarıdaki adımları izlediyseniz gerekmez (`cd kit` adımı bizde yoktur).
 Bu kit, dönem projesinde kullanacağınız bütün altyapıyı **tek komutla** bilgisayarınızda ayağa kaldırır:
 olay günlüğü (Kafka), nesne deposu (S3), toplu ve akış işleme (Spark), arama (Elasticsearch), pano (Kibana)
 ve servis deposu örneği (MongoDB).
