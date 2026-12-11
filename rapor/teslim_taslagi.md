@@ -1074,4 +1074,10 @@ IP boyut tablosunda ülke ve kurum türü bulunur. [Tam veri sözlüğü ve kusu
 
 ### Hüseyin Yığcı
 
-**ChatGPT ve Codex'in ilk hâlini hazırladığı dosyalar:** `analiz/k3/grafikleri_uret.py`, `analiz/k3/rapor_gorselleri.py`, `analiz/k3/servis_sorgu_olc.py`, `analiz/k3/z0_mimari_ve_garantiler.md`, `analiz/k3/z1_olcek.md`, `analiz/k3/z6_servis_deposu.md`, `analiz/k3/z10_veri_kalitesi.md`, `analiz/k3/z11_kirilma_tablosu.md`, `kanit/hesaplar.csv`, `rapor/03_mimari.md`, `rapor/04_olcek.md`, `rapor/09a_servis_deposu.md`, `rapor/10_veri_kalitesi.md`, `rapor/raporu_birlestir.py`, `rapor/raporu_disa_aktar.py`, `rapor/temiz_kurulum_kontrol_listesi.md` ve bu dosya.
+**ChatGPT ve Codex'in ilk hâlini hazırladığı dosyalar:**
+
+- Analiz ve hesaplama: `analiz/k3/z0_mimari_ve_garantiler.md`, `analiz/k3/z1_olcek.md`, `analiz/k3/z6_servis_deposu.md`, `analiz/k3/z10_veri_kalitesi.md`, `analiz/k3/z11_kirilma_tablosu.md`, `analiz/k3/grafikleri_uret.py`, `analiz/k3/rapor_gorselleri.py`, `analiz/k3/servis_sorgu_olc.py`, `analiz/k3/grafikler/mimari.dot`, `kanit/hesaplar.csv`
+- Rapor ve rapor üretimi: `rapor/03_mimari.md`, `rapor/04_olcek.md`, `rapor/09a_servis_deposu.md`, `rapor/10_veri_kalitesi.md`, `rapor/11_kirilma.md`, `rapor/12_yz_beyani_k3.md`, `rapor/teslim_taslagi.md`, `rapor/temiz_kurulum_kontrol_listesi.md`, `rapor/raporu_birlestir.py`, `rapor/raporu_disa_aktar.py`
+- YZ yardımıyla hazırlanan betiklerden üretilen görseller (`analiz/k3/grafikler/`): `5xx_yollar.png`, `mimari.png`, `mimari.svg`, `mimari_sade.png`, `saatlik_trafik.png`, `saatlik_5xx_isi_haritasi.png`
+
+Z11'in (`rapor/11_kirilma.md`) sonraki düzenlemelerine Alpcan da katkı sağlamıştır.
