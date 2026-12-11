@@ -394,7 +394,7 @@ Aynı sorguyu iki stratejiyle beşer kez çalıştırdık. İlk turu ısınma sa
 | Shuffle sayısı (plandaki Exchange) | 4 | **2** |
 | Okuma aşamasının yazdığı shuffle | 20,9 MiB | **3,0 KiB** |
 
-**Karar: broadcast.** Sorgu yaklaşık %33 hızlandı. En yavaş broadcast çalıştırması bile en hızlı sort-merge'den kısa, yani fark rastlantı değil.
+**Karar: broadcast.** Sorgu yaklaşık %33 hızlandı. En yavaş broadcast çalıştırması bile en hızlı sort-merge'den kısa, yani fark tutarlı.
 
 **Neden hızlı?** Sort-merge'de iki tablo da IP'ye göre yeniden dağıtılıp sıralanıyor, bu da fazladan iki Exchange ve iki Sort demek. Broadcast'te 3 milyon satır yerinde kalıyor, yalnızca 2.000 satırlık tablo kopyalanıyor. İkinci kazanç: trafiğin büyük kısmını birkaç IP ürettiği için (6. bölüm) IP'ye göre dağıtım çarpık olurdu, broadcast bu dağıtımı hiç yapmıyor.
 
@@ -731,14 +731,14 @@ Bu bölümdeki işlerde **Claude (sohbet)** ve **Claude Code** kullanıldı.
 
 **Alpcan'ın yaptıkları:**
 
-- **Kurulum ve veri:** Docker ortamını kendi bilgisayarında kurdu, çıkan hataları giderdi, 3 milyon satırlık veriyi üretti.
+- **Kurulum ve veri:** Docker ortamını kendi bilgisayarında kurdu, çıkan hataları Claude Code'un yardımıyla giderdi, 3 milyon satırlık veriyi üretti.
 - **Kod:** Claude Code'un dosyaları doğrudan yazması yerine, neyin nerede olduğunu öğrenmek için kodları depoya kendisi ekledi.
 - **Deneyler:** Kayda geçen kendi bölümündeki bütün deneyleri kendi bilgisayarında çalıştırdı: toplu iş, biçim ve dosya düzeni ölçümleri, yarıda kesilen yazma, S3 durdurma, tepe yük. Toplu hattı ve biçim ölçümünü önce kaydetmeden denedi, sonuçlar beklenenle tutunca kaydetti.
-- **Kanıt:** Spark UI'da ilgili aşamayı bulup görev sürelerini gösteren ekran görüntülerini aldı.
+- **Kanıt:** Spark UI'dan görev sürelerini gösteren ekran görüntülerini aldı.
 - **Karar:** Önerilen kararları inceleyip kabul etti.
 - **Ekip:** Dal, commit ve main'e birleştirme işlerini yürüttü; bölümler arasındaki tutarsızlıkları ekip arkadaşlarına iletip düzeltilmelerini takip etti.
 
-Rapordaki bu ölçümler bu çalıştırmalardan gelir. `olcumler.csv`'deki `z5_ui_*`, `z5_s1_*`, `z5_s2_*`, `z5_genel_*`, `z5_patlama_*` ve `z5_normal_*` satırları, ekran görüntülerinden ve `analiz/sonuc_*.csv` dosyalarından Claude Code yardımıyla çıkarıldı.
+Rapordaki bu ölçümler bu çalıştırmalardan gelir; tepe yük deneyinin son üç değerini Claude Code aynı deneyin verisinden hesapladı. `olcumler.csv`'deki `z5_ui_*`, `z5_s1_*`, `z5_s2_*`, `z5_genel_*`, `z5_patlama_*` ve `z5_normal_*` satırları, ekran görüntülerinden ve `analiz/sonuc_*.csv` dosyalarından Claude Code yardımıyla çıkarıldı.
 
 ## Ümit Çetin
 

@@ -117,7 +117,7 @@ Aynı sorguyu iki stratejiyle beşer kez çalıştırdık. İlk turu ısınma sa
 | Shuffle sayısı (plandaki Exchange) | 4 | **2** |
 | Okuma aşamasının yazdığı shuffle | 20,9 MiB | **3,0 KiB** |
 
-**Karar: broadcast.** Sorgu yaklaşık %33 hızlandı. En yavaş broadcast çalıştırması bile en hızlı sort-merge'den kısa, yani fark rastlantı değil.
+**Karar: broadcast.** Sorgu yaklaşık %33 hızlandı. En yavaş broadcast çalıştırması bile en hızlı sort-merge'den kısa, yani fark tutarlı.
 
 **Neden hızlı?** Sort-merge'de iki tablo da IP'ye göre yeniden dağıtılıp sıralanıyor, bu da fazladan iki Exchange ve iki Sort demek. Broadcast'te 3 milyon satır yerinde kalıyor, yalnızca 2.000 satırlık tablo kopyalanıyor. İkinci kazanç: trafiğin büyük kısmını birkaç IP ürettiği için (6. bölüm) IP'ye göre dağıtım çarpık olurdu, broadcast bu dağıtımı hiç yapmıyor.
 
