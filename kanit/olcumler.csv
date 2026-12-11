@@ -407,3 +407,10 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 12:44,z8_uyari-demo2_spark_watermark_dusen_dedup,akis-ilerleme-uyari-demo2.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
 2026-12-11 12:44,z8_uyari-demo2_spark_watermark_dusen_agg,akis-ilerleme-uyari-demo2.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
 2026-12-11 12:44,z8_uyari-demo2_spark_tekrar_dusen,akis-ilerleme-uyari-demo2.jsonl: numDroppedDuplicateRows toplamı,1,26,satır
+2026-12-11 12:45,z8_bolumleyici_murmur2_tutan,"kanit/kafka-konu.txt: murmur2 varsayımıyla eski 3 bölümlü konuda bölümü doğru tahmin edilen mesaj (G9, kafka_bolum_dagilimi.py --dogrula'nın murmur2'li ilk sürümü)",1,278,mesaj
+2026-12-11 12:45,z8_bolumleyici_murmur2_toplam,aynı ölçümde konudaki mesaj,1,1054,mesaj
+2026-12-11 12:45,z3_en_cok_5xx_yol_dedupsuz,"kanit/bolumleme.txt: /static/logo.png 5xx sayısı, tekilleştirmesiz",2,720,istek
+2026-12-11 12:45,z3_en_cok_5xx_yol_dedupli,"kanit/bolumleme.txt: /static/logo.png 5xx sayısı, 8 alanla tekilleştirmeli",2,716,istek
+2026-12-11 12:45,z8_esik_gece_pencere_olay_min,kanit/esik-hesabi.txt: 2026-12-09 00:48–00:50 eşik aşan 3 pencerenin en az olay sayısı,1,52,olay
+2026-12-11 12:45,z8_esik_gece_pencere_olay_max,aynı 3 pencerenin en çok olay sayısı,1,59,olay
+2026-12-11 12:45,z8_g12_yeniden_islenen_yigin_satir,kanit/akis-ilerleme-g12.jsonl: yeniden başlatmadan sonra hata_orani/kirli batch 6 numInputRows,1,1503,satır
