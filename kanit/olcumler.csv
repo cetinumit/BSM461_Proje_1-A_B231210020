@@ -52,3 +52,36 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 10:42,z8_akis_konudaki_mesaj,kafka-get-offsets.sh toplamı (6 bölüm),1,3007,mesaj
 2026-12-11 10:42,z8_akis_bolum_en_dolu_ort,kafka-get-offsets.sh: en dolu (706) / ortalama (501.17),1,1.409,oran
 2026-12-11 10:42,z8_bolumleyici_dogrulama,kafka_bolum_dagilimi.py --dogrula web-loglari: crc32(ip)%6 ile gerçek bölümü tutan mesaj,1,3007,mesaj
+2026-12-11 10:46,z8_esik_pencere_sayisi,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay",1,2874,pencere
+2026-12-11 10:46,z8_esik_5xx_p50,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay · approxQuantile p50 (kesin, hata 0)",1,0.0574,oran
+2026-12-11 10:46,z8_esik_5xx_p90,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay · approxQuantile p90 (kesin, hata 0)",1,0.0923,oran
+2026-12-11 10:46,z8_esik_5xx_p95,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay · approxQuantile p95 (kesin, hata 0)",1,0.1045,oran
+2026-12-11 10:46,z8_esik_5xx_p99,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay · approxQuantile p99 (kesin, hata 0)",1,0.7596,oran
+2026-12-11 10:46,z8_esik_5xx_max,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay",1,0.8442,oran
+2026-12-11 10:46,z8_esik_p99_asan_pencere,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay",1,28,pencere
+2026-12-11 10:46,z8_esik_secilen,"esik_hesapla.py --esik: 2 × p95 (0,1045) ≈ 0,209 → 0,20",1,0.2,oran
+2026-12-11 10:46,z8_esik_asan_pencere,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay · oran >= 0.2",1,51,pencere
+2026-12-11 10:46,z8_esik_yanlis_alarm_adayi,"esik_hesapla.py: s3a://ham/log/ temiz+tekil, window(5 min, 1 min), oran=5xx/olay · oran >= 0.2 ve saat 04–05 UTC dışı",1,3,pencere
+2026-12-11 11:10,z8_g10_uretici_gonderilen,uretici.py çıktısı '✓ toplam N olay' (tekrarlar hariç),1,36000,olay
+2026-12-11 11:10,z8_g10_kafka_mesaj,spark.read kafka earliest→latest count(),1,36065,mesaj
+2026-12-11 11:10,z8_g10_kafka_kirli,eksik alan / null içeren mesaj,1,78,mesaj
+2026-12-11 11:10,z8_g10_kafka_temiz_tekil,temiz mesajların dropDuplicates(8 alan) sonrası,1,35922,olay
+2026-12-11 11:10,z8_g10_kafka_tekrar,temiz − tekil (birebir aynı mesaj fazlası),1,65,mesaj
+2026-12-11 11:10,z8_g10_kafka_gec_30sn,temiz mesajda kafka_zamani − olay_zamani ≥ 30 sn,1,324,mesaj
+2026-12-11 11:10,z8_g10_kafka_gec_120sn_ustu,temiz mesajda kafka_zamani − olay_zamani > 120 sn (watermark'tan geç),1,0,mesaj
+2026-12-11 11:10,z8_g10_yazilan_sabit_pencere,yol_ortalama'daki farklı pencere,1,2,pencere
+2026-12-11 11:10,z8_g10_sabit_pencere_beklenen,yazılan pencerelerde Kafka'daki temiz+tekil olay,1,20432,olay
+2026-12-11 11:10,z8_g10_sabit_pencere_sayilan,yazılan pencerelerde akış çıktısındaki olay_sayisi toplamı,1,20432,olay
+2026-12-11 11:10,z8_g10_sabit_pencere_kacan,beklenen − sayılan,1,0,olay
+2026-12-11 11:10,z8_g10_sabit_pencere_kacan_oran,(beklenen − sayılan) / beklenen,1,0.0,%
+2026-12-11 11:10,z8_g10_hata_orani_pencere,hata_orani çıktısındaki satır,1,12,pencere
+2026-12-11 11:10,z8_g10_gecikme_bitis_min,min(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 11:10,z8_g10_gecikme_bitis_medyan,medyan(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 11:10,z8_g10_gecikme_bitis_max,max(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 11:10,z8_g10_gecikme_baslangic_max,max(yazilma_zamani − pencere_baslangic) — en kötü durum olay→cevap,1,480.0,sn
+2026-12-11 11:10,z8_g10_uyari_pencere,uyari=true pencere,1,0,pencere
+2026-12-11 11:10,z8_g10_oran_5xx_max,max(oran_5xx),1,0.0769,oran
+2026-12-11 11:10,z8_g10_akis_kirli,kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı),1,78,satır
+2026-12-11 11:10,z8_g10_spark_watermark_dusen_dedup,akis-ilerleme-g10.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 11:10,z8_g10_spark_watermark_dusen_agg,akis-ilerleme-g10.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 11:10,z8_g10_spark_tekrar_dusen,akis-ilerleme-g10.jsonl: numDroppedDuplicateRows toplamı,1,65,satır

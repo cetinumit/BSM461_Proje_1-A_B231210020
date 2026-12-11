@@ -1,0 +1,52 @@
+# Akış deneyi g10 — komut: docker compose exec spark spark-submit is/akis_ozet.py --deney g10 --gonderilen 36000
+=== Deney g10 · Kafka 'web-loglari' (toplu okuma) ===
+   · uretici_gonderilen: 36000 olay
+   · kafka_mesaj: 36065 mesaj
+   · kafka_kirli: 78 mesaj
+   · kafka_temiz_tekil: 35922 olay
+   · kafka_tekrar: 65 mesaj
+   · kafka_gec_30sn: 324 mesaj
+   · kafka_gec_120sn_ustu: 0 mesaj
+
+[Akış 2 tabanı — 5 dk sabit pencereler: beklenen (Kafka) ↔ sayılan (akış)]
+   2026-12-11 10:50:00  beklenen 5460  sayılan 5460  kaçan 0
+   2026-12-11 10:55:00  beklenen 14972  sayılan 14972  kaçan 0
+   · yazilan_sabit_pencere: 2 pencere
+   · sabit_pencere_beklenen: 20432 olay
+   · sabit_pencere_sayilan: 20432 olay
+   · sabit_pencere_kacan: 0 olay
+   · sabit_pencere_kacan_oran: 0.0 %
+
+[Akış 1 — 5xx oranı, kayan pencere]
+   · hata_orani_pencere: 12 pencere
+   · gecikme_bitis_min: 180.0 sn
+   · gecikme_bitis_medyan: 180.0 sn
+   · gecikme_bitis_max: 180.0 sn
+   · gecikme_baslangic_max: 480.0 sn
+   · uyari_pencere: 0 pencere
+   · oran_5xx_max: 0.0769 oran
+   · akis_kirli: 78 satır
+
+[Örnek — hata_orani (ilk 8 pencere)]
+   {"pencere_baslangic": "2026-12-11 10:47:00", "pencere_bitis": "2026-12-11 10:52:00", "olay_sayisi": "6", "hata_5xx": "0", "oran_5xx": "0.0", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 10:53:27.844000", "yazilma_zamani": "2026-12-11 10:55:00.006000"}
+   {"pencere_baslangic": "2026-12-11 10:48:00", "pencere_bitis": "2026-12-11 10:53:00", "olay_sayisi": "31", "hata_5xx": "0", "oran_5xx": "0.0", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 10:54:40.017000", "yazilma_zamani": "2026-12-11 10:56:00.005000"}
+   {"pencere_baslangic": "2026-12-11 10:49:00", "pencere_bitis": "2026-12-11 10:54:00", "olay_sayisi": "2522", "hata_5xx": "94", "oran_5xx": "0.0373", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 10:55:47.175000", "yazilma_zamani": "2026-12-11 10:57:00.007000"}
+   {"pencere_baslangic": "2026-12-11 10:50:00", "pencere_bitis": "2026-12-11 10:55:00", "olay_sayisi": "5460", "hata_5xx": "215", "oran_5xx": "0.0394", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 10:56:41.312000", "yazilma_zamani": "2026-12-11 10:58:00.005000"}
+   {"pencere_baslangic": "2026-12-11 10:51:00", "pencere_bitis": "2026-12-11 10:56:00", "olay_sayisi": "8459", "hata_5xx": "339", "oran_5xx": "0.0401", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 10:57:35.441000", "yazilma_zamani": "2026-12-11 10:59:00.009000"}
+   {"pencere_baslangic": "2026-12-11 10:52:00", "pencere_bitis": "2026-12-11 10:57:00", "olay_sayisi": "11456", "hata_5xx": "446", "oran_5xx": "0.0389", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 10:58:33.584000", "yazilma_zamani": "2026-12-11 11:00:00.006000"}
+   {"pencere_baslangic": "2026-12-11 10:53:00", "pencere_bitis": "2026-12-11 10:58:00", "olay_sayisi": "14427", "hata_5xx": "570", "oran_5xx": "0.0395", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 10:59:40.749000", "yazilma_zamani": "2026-12-11 11:01:00.005000"}
+   {"pencere_baslangic": "2026-12-11 10:54:00", "pencere_bitis": "2026-12-11 10:59:00", "olay_sayisi": "14927", "hata_5xx": "585", "oran_5xx": "0.0392", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 11:00:50.938000", "yazilma_zamani": "2026-12-11 11:02:00.006000"}
+
+[Örnek — yavas_yol (pencere başına en yavaş yol kalıbı)]
+   {"pencere_baslangic": "2026-12-11 10:50:00", "pencere_bitis": "2026-12-11 10:55:00", "yol_kalibi": "/sepet", "olay_sayisi": "290", "ort_sure_ms": "217.5", "p95_sure_ms": "573.3", "yazilma_zamani": "2026-12-11 10:58:11.729978", "batch_id": "10"}
+   {"pencere_baslangic": "2026-12-11 10:55:00", "pencere_bitis": "2026-12-11 11:00:00", "yol_kalibi": "/sepet", "olay_sayisi": "737", "ort_sure_ms": "212.8", "p95_sure_ms": "553.5", "yazilma_zamani": "2026-12-11 11:03:10.932375", "batch_id": "20"}
+
+[Örnek — kirli (ilk 3)]
+   {"olay_zamani": "2026-12-11T10:53:10.808Z", "ip": "10.107.165.14", "yontem": "GET", "yol": "/hesabim", "durum": 200, "bayt": 28326, "sure_ms": 57.0, "ajan": null}
+   {"olay_zamani": "2026-12-11T10:53:11.809Z", "ip": "10.95.73.84", "yontem": "GET", "durum": 200, "bayt": 1308, "sure_ms": 136.3, "ajan": "Mozilla/5.0 (Macintosh)"}
+   {"olay_zamani": "2026-12-11T10:53:12.811Z", "ip": "10.146.197.231", "yontem": "GET", "yol": null, "durum": 200, "bayt": 6080, "sure_ms": 16.3, "ajan": "Mozilla/5.0 (Windows NT 10.0)"}
+
+[Spark ilerleme sayaçları — yavas_yol sorgusu]
+   · spark_watermark_dusen_dedup: 0 satır
+   · spark_watermark_dusen_agg: 0 satır
+   · spark_tekrar_dusen: 65 satır
