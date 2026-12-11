@@ -488,3 +488,13 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 13:00,z5_patlama_oran_min,analiz/sonuc_gun_saat.csv: patlama saatlerinde en düşük 5xx oranı,1,28.719,%
 2026-12-11 13:00,z5_patlama_oran_max,analiz/sonuc_gun_saat.csv: patlama saatlerinde en yüksek 5xx oranı,1,33.333,%
 2026-12-11 13:00,z5_normal_saat_oran_max,analiz/sonuc_gun_saat.csv: kalan 322 saatte en yüksek 5xx oranı,1,6.952,%
+2026-12-11 15:46,z9_toplu_saatlik_belge,is/es_toplu_yukle.py: analiz/sonuc_saatlik.csv (24 satır) → toplu-ozet-saatlik count,1,24,belge
+2026-12-11 15:46,z9_toplu_5xx_yol_belge,is/es_toplu_yukle.py: analiz/sonuc_5xx_yol.csv (13 satır) → toplu-ozet-5xx-yol count,1,13,belge
+2026-12-11 15:46,z9_toplu_5xx_kurum_belge,is/es_toplu_yukle.py: analiz/sonuc_5xx_kurum.csv (4 satır) → toplu-ozet-5xx-kurum count,1,4,belge
+2026-12-11 15:46,z9_toplu_gun_saat_belge,is/es_toplu_yukle.py: analiz/sonuc_gun_saat.csv (336 satır) → toplu-ozet-gun-saat count,1,336,belge
+2026-12-11 15:46,z9_es_toplu_patlama_istemci_p50,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false · perf_counter",100,5.6,ms
+2026-12-11 15:46,z9_es_toplu_patlama_istemci_p99,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false · perf_counter (sıralı listede 0,99 konumu)",100,10.16,ms
+2026-12-11 15:46,z9_es_toplu_patlama_istemci_max,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false · perf_counter",100,13.5,ms
+2026-12-11 15:46,z9_es_toplu_patlama_took_p50,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false · yanıttaki took",100,3.0,ms
+2026-12-11 15:46,z9_es_toplu_patlama_took_p99,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false · yanıttaki took",100,6,ms
+2026-12-11 15:46,z9_es_toplu_patlama_gun_sayisi,"es_toplu_yukle.py: toplu-ozet-gun-saat, terms gün + top_hits (her günün en yüksek 5xx saati), 100 çağrı, request_cache=false: dönen gün kovası",1,15,gün
