@@ -1,0 +1,42 @@
+14:37:04 UTC  HAZIRLIK: sağlam tablo yazılıyor (kesintisiz süre ölçülüyor)
+14:37:18 UTC    ÖLÇÜM z11_s3_kesintisiz_yazma = 14 sn
+14:37:18 UTC  
+14:37:18 UTC  === DENEY: varsayilan (--conf spark.hadoop.fs.s3a.attempts.maximum=20)
+14:37:18 UTC  önce: 1 sürüm, 2988051 satır
+14:37:18 UTC  yazma işi başladı (overwrite)
+14:37:30 UTC  S3 DURDURULUYOR: docker compose stop s3
+14:37:31 UTC  S3 durdu, 60 sn bekleniyor
+14:38:31 UTC  S3 BAŞLATILIYOR: docker compose start s3
+14:38:42 UTC  S3 healthy (denetim yalnızca ana sunucuya bakıyor)
+14:38:44 UTC  S3 istek kabul ediyor
+14:39:22 UTC  yazma işi bitti: çıkış kodu 0
+14:39:22 UTC  sonra: 2 sürüm, 2988051 satır
+14:39:22 UTC    ÖLÇÜM z11_s3_varsayilan_kapali = 74 sn
+14:39:22 UTC    ÖLÇÜM z11_s3_varsayilan_cikis = 0 kod
+14:39:22 UTC    ÖLÇÜM z11_s3_varsayilan_bitis = 112 sn
+14:39:22 UTC    ÖLÇÜM z11_s3_varsayilan_yeni_surum = 1 sürüm
+14:39:22 UTC    ÖLÇÜM z11_s3_varsayilan_satir = 2988051 satır
+14:39:22 UTC  
+14:39:22 UTC  === DENEY: hizli_hata (--conf spark.hadoop.fs.s3a.attempts.maximum=1 --conf spark.hadoop.fs.s3a.retry.limit=1)
+14:39:22 UTC  önce: 2 sürüm, 2988051 satır
+14:39:22 UTC  yazma işi başladı (overwrite)
+14:39:34 UTC  S3 DURDURULUYOR: docker compose stop s3
+14:39:35 UTC  S3 durdu, 60 sn bekleniyor
+14:40:35 UTC  S3 BAŞLATILIYOR: docker compose start s3
+14:40:46 UTC  S3 healthy (denetim yalnızca ana sunucuya bakıyor)
+14:40:55 UTC  S3 istek kabul ediyor
+14:40:55 UTC  yazma işi bitti: çıkış kodu 1
+14:40:55 UTC    HATA: org.apache.hadoop.fs.s3a.AWSClientIOException: Writing Object on deney_s3/tarih=2026-12-01/part-00000-c0592530-ce7d-4346-a550-0ce408e74fbc.c000.zstd.parquet: com.amazonaws.SdkClientException: Unable to execute HTTP request: Broken pipe: Unable to execute HTTP request: Broken pipe
+14:40:55 UTC    HATA: Caused by: com.amazonaws.SdkClientException: Unable to execute HTTP request: Broken pipe
+14:40:55 UTC    HATA: Caused by: org.apache.hadoop.fs.s3a.AWSClientIOException: Writing Object on deney_s3/tarih=2026-12-01/part-00000-c0592530-ce7d-4346-a550-0ce408e74fbc.c000.zstd.parquet: com.amazonaws.SdkClientException: Unable to execute HTTP request: Broken pipe: Unable to execute HTTP request: Broken pipe
+14:40:57 UTC  sonra: 2 sürüm, 2988051 satır
+14:40:57 UTC    ÖLÇÜM z11_s3_hizli_hata_kapali = 81 sn
+14:40:57 UTC    ÖLÇÜM z11_s3_hizli_hata_cikis = 1 kod
+14:40:57 UTC    ÖLÇÜM z11_s3_hizli_hata_bitis = 1 sn
+14:40:57 UTC    ÖLÇÜM z11_s3_hizli_hata_yeni_surum = 0 sürüm
+14:40:57 UTC    ÖLÇÜM z11_s3_hizli_hata_satir = 2988051 satır
+14:40:57 UTC  
+14:40:57 UTC  === TOPARLANMA: çöken iş elle yeniden çalıştırılıyor
+14:41:11 UTC  çıkış kodu 0
+14:41:12 UTC  son durum: 3 sürüm, 2988051 satır
+14:41:12 UTC    ÖLÇÜM z11_s3_toparlanma_satir = 2988051 satır

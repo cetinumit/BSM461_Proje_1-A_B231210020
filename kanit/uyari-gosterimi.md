@@ -3,7 +3,7 @@
 > **Bu dosyadaki `uyari-demo` ve `uyari-demo2` koşuları gerçek eşikle (0,20) yapılmadı.** Amaç yalnızca uyarı yolunun çalıştığını göstermek: oran hesaplanıyor, eşikle karşılaştırılıyor, `uyari=true` S3'e yazılıyor.
 > Bu koşuların sayıları raporda gerçek eşikli sonuçlarla **karıştırılmamalı**. Ölçüm adları `z8_uyari-demo_*`, `z8_uyari-demo2_*`.
 
-**Neden gerekli?** Gerçek eşik 0,20 (K17). Toplu veride bu eşiği aşan pencerelerin 48/51'i günlük büyük 5xx patlamasında, o da her gün **05:00–05:20 UTC**'de. Üretici olay zamanını "şimdi" olarak verdiği için bu patlama ancak o saatte canlı akışa düşer. Teslim günü (2026-12-11) gündüz canlı akışta gerçek eşikle patlamayı göstermek **mümkün değil**.
+**Neden gerekli?** Gerçek eşik 0,20 (K17). Toplu veride bu eşiği aşan pencerelerin 48/51'i büyük 5xx patlamasında. Eşik hesabında kullandığımız iki günde (12-09, 12-10) patlama 05:00–05:20 UTC'deydi; 14 günlük veride patlama her gün bir saat sürüyor ama saati değişiyor (7.2). Üretici olay zamanını "şimdi" olarak verdiği için patlama ancak kendi saatinde canlı akışa düşer, ve o saati önceden bilemiyoruz. Bu yüzden gerçek eşikle patlamayı canlı göstermek **mümkün olmadı**.
 
 ## Gerçek eşikle görülen uyarı (gösterim değil)
 
@@ -52,6 +52,6 @@ bash analiz/akis_deneyi.sh uyari-demo2 web-loglari-u2 300 "" 0 <klasör> "--esik
 - Uyarı yolunun çalıştığının kanıtı **gerçek eşikle** iki koşudan geliyor (es1, r2):
   1. Oran eşiği aşınca `uyari=true` yazılıyor, hem S3'e hem ES'ye (`akis-5xx`).
   2. Kafka'nın tamamıyla karşılaştırmada hiçbir koşuda yanlış ya da kaçan uyarı yok (`z8_*_yanlis_uyari`, `z8_*_kacan_uyari`, 9 koşunun hepsinde 0).
-- Asıl soru, büyük patlamada (05:00–05:20 UTC) uyarının kaç saniyede çıktığı. Bu canlı ölçülmedi.
-  - **Nasıl yapılırdı:** akış işini ve üreticiyi 04:50 UTC'de başlatmak (Türkiye saatiyle 07:50).
+- Asıl soru, büyük patlamada uyarının kaç saniyede çıktığı. Bu canlı ölçülmedi.
+  - **Nasıl yapılırdı:** akış işini ve üreticiyi bir gün boyunca açık bırakmak. Patlama saati değiştiği için belirli bir saatte başlatmak yetmez.
   - Alternatif olarak üreticiye bir "saat kaydırma" seçeneği eklemek. Bu, üreticiyi değiştirmek demek, plan gereği önce sorulmalı.

@@ -97,12 +97,12 @@ G12'de iş, `kirli` sorgusunun batch 6'sını yazarken Kafka'ya ulaşamayınca h
 3. **Yazma idempotent / atomik:**
    - Parquet dosya hedefi (`hata_orani`, `kirli`) bir yığının dosyalarını `_spark_metadata/N` kaydı yazılınca görünür kılar. Aynı N ikinci kez işlenirse kayıt zaten vardır ve yığın atlanır.
    - `yavas_yol` (foreachBatch) her yığını `batch_id=N` klasörüne `overwrite` ile yazar.
-   - Elasticsearch'e `_id = deney|pencere` ile yazılır.
+   - Elasticsearch'e `_id = deney|pencere` ile yazılır (bu deneylerde ES'ye yazılmadı).
 
    Yeniden işleme sonucu değiştirmiyor.
 4. **Mantıksal tekrarlar** (üreticinin bilerek gönderdiği) `dropDuplicatesWithinWatermark(8 alan)` ile düşüyor: 63 ↔ 63.
 
-**Sonuç: çıktı için tam bir kez.** Üç deney de bunu gösteriyor: yığınlar arasında `kill -9` (r1), yığın ortasında `kill -9` (r2), yığın ortasında Kafka hatası (g12). Kafka'dan okuma en az bir kez, ama yazma tarafı idempotent olduğu için sonuç bir kez.
+**Sonuç:** S3'teki pencere sonuçlarında tam bir kez gösterdik (r1, r2, G12 deneyleri); Elasticsearch dahil bütün hat için bu iddiayı kurmuyoruz — ES ile S3 ortak commit kullanmıyor. Üç deney: yığınlar arasında `kill -9` (r1), yığın ortasında `kill -9` (r2), yığın ortasında Kafka hatası (g12). Kafka'dan okuma en az bir kez, ama S3'e yazma idempotent/atomik olduğu için S3'teki sonuç bir kez. Bu deneyler `--es` olmadan yapıldı. ES'ye yazma idempotent (`_id`) ama deneyle doğrulanmadı.
 
 **Sınırlar:**
 - `_spark_metadata`'yı okumayan bir okuyucu (ör. S3 klasörünü doğrudan glob'layan DuckDB) yarım kalmış bir yığının dosyalarını görebilir. r1 ve r2'de böyle dosya oluşmadı (kayıtsız 0). r2'de iş, yığın dosyaları yazmaya başlamadan öldü. Yazma sırasında ölseydi kayıtsız dosya kalabilirdi. Bunu denemedik.

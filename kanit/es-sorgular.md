@@ -233,3 +233,76 @@ Yanıt özeti:
 
 Gecikme (100 çağrı): istemci p50 **6.93 ms** · p99 **93.26 ms** · en çok 98.63 ms · ES took p50 4.0 ms · p99 90 ms. Kartın sınırı p99 ≤ 200 ms.
 
+
+## Toplu sonuçlar Elasticsearch'te (G17)
+
+Komut: `docker compose exec araclar python is/es_toplu_yukle.py --kaydet --md kanit/es-sorgular.md` · ölçüm zamanı (UTC) 2026-12-11 15:46
+
+K1'in toplu hat sonuçları (`analiz/sonuc_*.csv`) dört indekse açık eşlemeyle (`dynamic: strict`) yüklendi; `_id` = tablonun anahtar sütunları (yeniden yüklemede aynı belgeler).
+
+| İndeks | CSV satırı = belge |
+|---|---|
+| `toplu-ozet-saatlik` | 24 |
+| `toplu-ozet-5xx-yol` | 13 |
+| `toplu-ozet-5xx-kurum` | 4 |
+| `toplu-ozet-gun-saat` | 336 |
+
+Sorgu — her günün en yüksek 5xx oranlı saati (Toplu 1 bulgusunun servis deposundan okunması):
+
+```json
+{
+ "size": 0,
+ "aggs": {
+  "gun": {
+   "terms": {
+    "field": "gun_tr",
+    "size": 31,
+    "order": {
+     "_key": "asc"
+    }
+   },
+   "aggs": {
+    "tepe": {
+     "top_hits": {
+      "size": 1,
+      "sort": [
+       {
+        "oran_5xx_yuzde": "desc"
+       }
+      ],
+      "_source": [
+       "saat_tr",
+       "oran_5xx_yuzde",
+       "istek"
+      ]
+     }
+    }
+   }
+  }
+ }
+}
+```
+
+Gecikme (100 çağrı, request_cache=false, 5 ısınma): istemci p50 **5.6 ms** · p99 **10.16 ms** · en çok 13.5 ms · ES took p50 3.0 ms · p99 6 ms. Kartın sınırı p99 ≤ 200 ms.
+
+Yanıt özeti (gün → en yüksek saat, TR saati):
+
+| Gün | Saat (TR) | 5xx oranı % | İstek |
+|---|---|---|---|
+| 2026-11-27 | 5 | 31.433 | 1368 |
+| 2026-11-28 | 19 | 30.602 | 12862 |
+| 2026-11-29 | 13 | 30.746 | 11917 |
+| 2026-11-30 | 5 | 33.333 | 1338 |
+| 2026-12-01 | 14 | 30.833 | 10424 |
+| 2026-12-02 | 5 | 31.843 | 1297 |
+| 2026-12-03 | 3 | 28.719 | 1358 |
+| 2026-12-04 | 11 | 30.137 | 10293 |
+| 2026-12-05 | 21 | 30.539 | 16949 |
+| 2026-12-06 | 6 | 29.73 | 2627 |
+| 2026-12-07 | 8 | 29.892 | 6363 |
+| 2026-12-08 | 22 | 30.136 | 17295 |
+| 2026-12-09 | 8 | 29.572 | 6425 |
+| 2026-12-10 | 8 | 30.165 | 6544 |
+| 2026-12-11 | 0 | 6.114 | 7933 |
+
+Not: Tablo Türkiye saatiyle; 14 UTC günü 15 TR gününe yayılıyor: 2026-11-27 21 saat (03–23), 2026-12-11 3 saat (00–02), arası 24'er saat. 12-11'in 3 saatinde patlama yok (en yüksek %6,114). Diğer günlerin her birinde en yüksek saat %28,719–33,333 aralığında ve saat günden güne değişiyor (rapor 7.2 ile aynı).
