@@ -1,0 +1,70 @@
+# Akış deneyi r1 — komut: docker compose exec spark spark-submit is/akis_ozet.py --deney r1 --gonderilen 30000
+=== Deney r1 · Kafka 'web-loglari-r1' (toplu okuma) ===
+   · uretici_gonderilen: 30000 olay
+   · kafka_mesaj: 30063 mesaj
+   · kafka_kirli: 64 mesaj
+   · kafka_temiz_tekil: 29936 olay
+   · kafka_tekrar: 63 mesaj
+   · kafka_gec_30sn: 275 mesaj
+   · kafka_gec_120sn_ustu: 0 mesaj
+
+[Akış 2 tabanı — 5 dk sabit pencereler: beklenen (Kafka) ↔ sayılan (akış)]
+   2026-12-11 11:55:00  beklenen 3278  sayılan 3278  kaçan 0
+   2026-12-11 12:00:00  beklenen 14863  sayılan 14863  kaçan 0
+   · yazilan_sabit_pencere: 2 pencere
+   · sabit_pencere_beklenen: 18141 olay
+   · sabit_pencere_sayilan: 18141 olay
+   · sabit_pencere_kacan: 0 olay
+   · sabit_pencere_kacan_oran: 0.0 %
+
+[Akış 1 — 5xx oranı, kayan pencere]
+   · hata_orani_pencere: 10 pencere
+   · gecikme_bitis_min: 154.5 sn
+   · gecikme_bitis_medyan: 180.0 sn
+   · gecikme_bitis_max: 255.4 sn
+   · gecikme_baslangic_max: 555.4 sn
+   · uyari_pencere: 0 pencere
+   · oran_5xx_max: 0.1219 oran
+
+[Akış 1 — kayan pencereler: beklenen (Kafka) ↔ sayılan (akış)]
+   2026-12-11 11:53:00  beklenen 12  sayılan 12  fark 0  ·  oran beklenen 0.0  akış 0.0  uyarı False
+   2026-12-11 11:54:00  beklenen 285  sayılan 285  fark 0  ·  oran beklenen 0.0316  akış 0.0316  uyarı False
+   2026-12-11 11:55:00  beklenen 3278  sayılan 3278  fark 0  ·  oran beklenen 0.0381  akış 0.0381  uyarı False
+   2026-12-11 11:56:00  beklenen 6260  sayılan 6260  fark 0  ·  oran beklenen 0.1219  akış 0.1219  uyarı False
+   2026-12-11 11:57:00  beklenen 9262  sayılan 9262  fark 0  ·  oran beklenen 0.0948  akış 0.0948  uyarı False
+   2026-12-11 11:58:00  beklenen 12204  sayılan 12204  fark 0  ·  oran beklenen 0.081  akış 0.081  uyarı False
+   2026-12-11 11:59:00  beklenen 14920  sayılan 14920  fark 0  ·  oran beklenen 0.0731  akış 0.0731  uyarı False
+   2026-12-11 12:00:00  beklenen 14863  sayılan 14863  fark 0  ·  oran beklenen 0.0738  akış 0.0738  uyarı False
+   2026-12-11 12:01:00  beklenen 14324  sayılan 14324  fark 0  ·  oran beklenen 0.0392  akış 0.0392  uyarı False
+   2026-12-11 12:02:00  beklenen 14319  sayılan 14319  fark 0  ·  oran beklenen 0.0394  akış 0.0394  uyarı False
+   · kayan_pencere_beklenen_toplam: 89727 olay
+   · kayan_pencere_sayilan_toplam: 89727 olay
+   · kayan_pencere_max_fark: 0 olay
+   · yanlis_uyari: 0 pencere
+   · kacan_uyari: 0 pencere
+   · oran_max_fark: 0.0 oran
+   · akis_kirli: 64 satır
+
+[Örnek — hata_orani (ilk 8 pencere)]
+   {"pencere_baslangic": "2026-12-11 11:53:00", "pencere_bitis": "2026-12-11 11:58:00", "olay_sayisi": "12", "hata_5xx": "0", "oran_5xx": "0.0", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 11:59:50.625000", "yazilma_zamani": "2026-12-11 12:01:00.009000"}
+   {"pencere_baslangic": "2026-12-11 11:54:00", "pencere_bitis": "2026-12-11 11:59:00", "olay_sayisi": "285", "hata_5xx": "9", "oran_5xx": "0.0316", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 12:00:43.747000", "yazilma_zamani": "2026-12-11 12:02:00.006000"}
+   {"pencere_baslangic": "2026-12-11 11:55:00", "pencere_bitis": "2026-12-11 12:00:00", "olay_sayisi": "3278", "hata_5xx": "125", "oran_5xx": "0.0381", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 12:01:43.894000", "yazilma_zamani": "2026-12-11 12:04:15.423000"}
+   {"pencere_baslangic": "2026-12-11 11:56:00", "pencere_bitis": "2026-12-11 12:01:00", "olay_sayisi": "6260", "hata_5xx": "763", "oran_5xx": "0.1219", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 12:02:28.019000", "yazilma_zamani": "2026-12-11 12:04:34.485000"}
+   {"pencere_baslangic": "2026-12-11 11:57:00", "pencere_bitis": "2026-12-11 12:02:00", "olay_sayisi": "9262", "hata_5xx": "878", "oran_5xx": "0.0948", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 12:03:25.171000", "yazilma_zamani": "2026-12-11 12:04:34.485000"}
+   {"pencere_baslangic": "2026-12-11 11:58:00", "pencere_bitis": "2026-12-11 12:03:00", "olay_sayisi": "12204", "hata_5xx": "989", "oran_5xx": "0.081", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 12:04:50.582000", "yazilma_zamani": "2026-12-11 12:06:00.015000"}
+   {"pencere_baslangic": "2026-12-11 11:59:00", "pencere_bitis": "2026-12-11 12:04:00", "olay_sayisi": "14920", "hata_5xx": "1090", "oran_5xx": "0.0731", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 12:05:29.027000", "yazilma_zamani": "2026-12-11 12:07:00.005000"}
+   {"pencere_baslangic": "2026-12-11 12:00:00", "pencere_bitis": "2026-12-11 12:05:00", "olay_sayisi": "14863", "hata_5xx": "1097", "oran_5xx": "0.0738", "uyari": "False", "esik": "0.2", "son_kafka_zamani": "2026-12-11 12:06:45.602000", "yazilma_zamani": "2026-12-11 12:08:00.132000"}
+
+[Örnek — yavas_yol (pencere başına en yavaş yol kalıbı)]
+   {"pencere_baslangic": "2026-12-11 11:55:00", "pencere_bitis": "2026-12-11 12:00:00", "yol_kalibi": "/sepet", "olay_sayisi": "170", "ort_sure_ms": "217.4", "p95_sure_ms": "509.2", "yazilma_zamani": "2026-12-11 12:04:37.351324", "batch_id": "9"}
+   {"pencere_baslangic": "2026-12-11 12:00:00", "pencere_bitis": "2026-12-11 12:05:00", "yol_kalibi": "/sepet", "olay_sayisi": "742", "ort_sure_ms": "240.2", "p95_sure_ms": "668.0", "yazilma_zamani": "2026-12-11 12:08:14.991981", "batch_id": "17"}
+
+[Örnek — kirli (ilk 3)]
+   {"olay_zamani": "2026-12-11T11:58:55.499Z", "ip": "10.107.165.14", "yontem": "GET", "yol": "/hesabim", "durum": 200, "bayt": 28326, "sure_ms": 57.0, "ajan": null}
+   {"olay_zamani": "2026-12-11T11:58:56.500Z", "ip": "10.95.73.84", "yontem": "GET", "durum": 200, "bayt": 1308, "sure_ms": 136.3, "ajan": "Mozilla/5.0 (Macintosh)"}
+   {"olay_zamani": "2026-12-11T11:58:57.503Z", "ip": "10.146.197.231", "yontem": "GET", "yol": null, "durum": 200, "bayt": 6080, "sure_ms": 16.3, "ajan": "Mozilla/5.0 (Windows NT 10.0)"}
+
+[Spark ilerleme sayaçları — yavas_yol sorgusu]
+   · spark_watermark_dusen_dedup: 0 satır
+   · spark_watermark_dusen_agg: 0 satır
+   · spark_tekrar_dusen: 63 satır

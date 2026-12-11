@@ -219,3 +219,89 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 12:00,z3_saat_farkli_deger,is/bolumleme_olcum.py (kanit/bolumleme.txt): countDistinct,2,24,değer
 2026-12-11 12:00,z3_tarih_farkli_deger,is/bolumleme_olcum.py (kanit/bolumleme.txt): countDistinct,2,2,değer
 2026-12-11 12:00,z3_ip_tuzlu_farkli_deger,is/bolumleme_olcum.py (kanit/bolumleme.txt): countDistinct,2,13548,değer
+2026-12-11 12:08,z9_es_kirli_atilan,is/es_yukle.py: s3://ham/log/ → temiz + tekil + ip_bilgisi join + ip maskeli → helpers.bulk(chunk 5000),1,375,satır
+2026-12-11 12:08,z9_es_tekrar_atilan,is/es_yukle.py: s3://ham/log/ → temiz + tekil + ip_bilgisi join + ip maskeli → helpers.bulk(chunk 5000),1,402,satır
+2026-12-11 12:08,z9_es_yuklenen_belge,is/es_yukle.py: s3://ham/log/ → temiz + tekil + ip_bilgisi join + ip maskeli → helpers.bulk(chunk 5000) · es.count(),1,199223,belge
+2026-12-11 12:08,z9_es_bulk_suresi,is/es_yukle.py: s3://ham/log/ → temiz + tekil + ip_bilgisi join + ip maskeli → helpers.bulk(chunk 5000) · perf_counter (refresh dahil),1,16.5,sn
+2026-12-11 12:08,z9_es_bulk_hizi,is/es_yukle.py: s3://ham/log/ → temiz + tekil + ip_bilgisi join + ip maskeli → helpers.bulk(chunk 5000),1,12106,belge/s
+2026-12-11 12:08,z9_es_indeks_boyutu,indices.stats store.size_in_bytes (primaries),1,29.7,MB
+2026-12-11 12:08,z9_es_arama_istemci_p50,"es_sorgu_olcum.py arama: 100 çağrı, request_cache=false · perf_counter",100,8.46,ms
+2026-12-11 12:08,z9_es_arama_istemci_p99,"es_sorgu_olcum.py arama: 100 çağrı, request_cache=false · perf_counter (sıralı listede 0,99 konumu)",100,115.99,ms
+2026-12-11 12:08,z9_es_arama_istemci_max,"es_sorgu_olcum.py arama: 100 çağrı, request_cache=false · perf_counter",100,116.53,ms
+2026-12-11 12:08,z9_es_arama_took_p50,"es_sorgu_olcum.py arama: 100 çağrı, request_cache=false · yanıttaki took",100,4.0,ms
+2026-12-11 12:08,z9_es_arama_took_p99,"es_sorgu_olcum.py arama: 100 çağrı, request_cache=false · yanıttaki took",100,112,ms
+2026-12-11 12:08,z9_es_toplama_istemci_p50,"es_sorgu_olcum.py toplama: 100 çağrı, request_cache=false · perf_counter",100,6.93,ms
+2026-12-11 12:08,z9_es_toplama_istemci_p99,"es_sorgu_olcum.py toplama: 100 çağrı, request_cache=false · perf_counter (sıralı listede 0,99 konumu)",100,93.26,ms
+2026-12-11 12:08,z9_es_toplama_istemci_max,"es_sorgu_olcum.py toplama: 100 çağrı, request_cache=false · perf_counter",100,98.63,ms
+2026-12-11 12:08,z9_es_toplama_took_p50,"es_sorgu_olcum.py toplama: 100 çağrı, request_cache=false · yanıttaki took",100,4.0,ms
+2026-12-11 12:08,z9_es_toplama_took_p99,"es_sorgu_olcum.py toplama: 100 çağrı, request_cache=false · yanıttaki took",100,90,ms
+2026-12-11 12:11,z9_es_arama_eslesen,kanit/es-sorgular.md yanıt özeti (es_sorgu_olcum.py): arama sorgusu hits.total,1,5,belge
+2026-12-11 12:11,z9_es_toplama_ilk_yol_5xx,kanit/es-sorgular.md yanıt özeti (es_sorgu_olcum.py): toplama sorgusu /urun/{n} kovası doc_count,1,5086,istek
+2026-12-11 12:11,z9_es_toplama_ilk_yol_veri_merkezi,kanit/es-sorgular.md yanıt özeti (es_sorgu_olcum.py): /urun/{n} → kurum_turu=veri-merkezi,1,2576,istek
+2026-12-11 12:11,z9_es_toplama_logo_5xx,kanit/es-sorgular.md yanıt özeti (es_sorgu_olcum.py): /static/logo.png kovası doc_count,1,716,istek
+2026-12-11 12:15,z8_r1_uretici_gonderilen,uretici.py çıktısı '✓ toplam N olay' (tekrarlar hariç),1,30000,olay
+2026-12-11 12:15,z8_r1_kafka_mesaj,spark.read kafka earliest→latest count(),1,30063,mesaj
+2026-12-11 12:15,z8_r1_kafka_kirli,eksik alan / null içeren mesaj,1,64,mesaj
+2026-12-11 12:15,z8_r1_kafka_temiz_tekil,temiz mesajların dropDuplicates(8 alan) sonrası,1,29936,olay
+2026-12-11 12:15,z8_r1_kafka_tekrar,temiz − tekil (birebir aynı mesaj fazlası),1,63,mesaj
+2026-12-11 12:15,z8_r1_kafka_gec_30sn,temiz mesajda kafka_zamani − olay_zamani ≥ 30 sn,1,275,mesaj
+2026-12-11 12:15,z8_r1_kafka_gec_120sn_ustu,temiz mesajda kafka_zamani − olay_zamani > 120 sn (watermark'tan geç),1,0,mesaj
+2026-12-11 12:15,z8_r1_yazilan_sabit_pencere,yol_ortalama'daki farklı pencere,1,2,pencere
+2026-12-11 12:15,z8_r1_sabit_pencere_beklenen,yazılan pencerelerde Kafka'daki temiz+tekil olay,1,18141,olay
+2026-12-11 12:15,z8_r1_sabit_pencere_sayilan,yazılan pencerelerde akış çıktısındaki olay_sayisi toplamı,1,18141,olay
+2026-12-11 12:15,z8_r1_sabit_pencere_kacan,beklenen − sayılan,1,0,olay
+2026-12-11 12:15,z8_r1_sabit_pencere_kacan_oran,(beklenen − sayılan) / beklenen,1,0.0,%
+2026-12-11 12:15,z8_r1_hata_orani_pencere,hata_orani çıktısındaki satır,1,10,pencere
+2026-12-11 12:15,z8_r1_gecikme_bitis_min,min(yazilma_zamani − pencere_bitis),1,154.5,sn
+2026-12-11 12:15,z8_r1_gecikme_bitis_medyan,medyan(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:15,z8_r1_gecikme_bitis_max,max(yazilma_zamani − pencere_bitis),1,255.4,sn
+2026-12-11 12:15,z8_r1_gecikme_baslangic_max,max(yazilma_zamani − pencere_baslangic) — en kötü durum olay→cevap,1,555.4,sn
+2026-12-11 12:15,z8_r1_uyari_pencere,uyari=true pencere,1,0,pencere
+2026-12-11 12:15,z8_r1_oran_5xx_max,max(oran_5xx),1,0.1219,oran
+2026-12-11 12:15,z8_r1_kayan_pencere_beklenen_toplam,hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür),1,89727,olay
+2026-12-11 12:15,z8_r1_kayan_pencere_sayilan_toplam,hata_orani olay_sayisi toplamı,1,89727,olay
+2026-12-11 12:15,z8_r1_kayan_pencere_max_fark,max |beklenen − sayılan| (pencere başına),1,0,olay
+2026-12-11 12:15,z8_r1_yanlis_uyari,akış uyarı verdi ama Kafka'nın tamamına göre oran ≤ eşik (pencere),1,0,pencere
+2026-12-11 12:15,z8_r1_kacan_uyari,Kafka'nın tamamına göre oran > eşik ama akış uyarı vermedi (pencere),1,0,pencere
+2026-12-11 12:15,z8_r1_oran_max_fark,max |beklenen_oran − akış oran_5xx| (pencere başına),1,0.0,oran
+2026-12-11 12:15,z8_r1_akis_kirli,kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı),1,64,satır
+2026-12-11 12:15,z8_r1_spark_watermark_dusen_dedup,akis-ilerleme-r1.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:15,z8_r1_spark_watermark_dusen_agg,akis-ilerleme-r1.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:15,z8_r1_spark_tekrar_dusen,akis-ilerleme-r1.jsonl: numDroppedDuplicateRows toplamı,1,63,satır
+2026-12-11 12:16,z8_r1_hata_orani_parquet_dosya,S3 list_objects akis/log/r1/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,30,dosya
+2026-12-11 12:16,z8_r1_hata_orani_kayitsiz_dosya,S3 list_objects akis/log/r1/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,0,dosya
+2026-12-11 12:16,z8_r1_kirli_parquet_dosya,S3 list_objects akis/log/r1/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,63,dosya
+2026-12-11 12:16,z8_r1_kirli_kayitsiz_dosya,S3 list_objects akis/log/r1/<sorgu>/ ↔ _spark_metadata/* içindeki path'ler (boto3),1,0,dosya
+2026-12-11 12:16,z8_r1_olu_sure,analiz/akis_deneyi.sh olaylar.log: kill -9 12:02:55 → yeniden başlatma 12:03:57,1,62,sn
+2026-12-11 12:16,z8_r1_ilk_yigin_satir,kanit/akis-ilerleme-r1.jsonl: hata_orani batch 9 (yeniden başlatma sonrası ilk) numInputRows,1,5310,satır
+2026-12-11 12:16,z8_r1_ilk_yigin_sure,kanit/akis-ilerleme-r1.jsonl: hata_orani batch 9 durationMs.triggerExecution,1,20343,ms
+2026-12-11 12:16,z8_r1_son_yigin_oncesi,kanit/akis-ilerleme-r1.jsonl: öldürülmeden önce tamamlanan son batchId,1,8,batch
+2026-12-11 12:21,z8_es1_uretici_gonderilen,uretici.py çıktısı '✓ toplam N olay' (tekrarlar hariç),1,15000,olay
+2026-12-11 12:21,z8_es1_kafka_mesaj,spark.read kafka earliest→latest count(),1,15024,mesaj
+2026-12-11 12:21,z8_es1_kafka_kirli,eksik alan / null içeren mesaj,1,32,mesaj
+2026-12-11 12:21,z8_es1_kafka_temiz_tekil,temiz mesajların dropDuplicates(8 alan) sonrası,1,14968,olay
+2026-12-11 12:21,z8_es1_kafka_tekrar,temiz − tekil (birebir aynı mesaj fazlası),1,24,mesaj
+2026-12-11 12:21,z8_es1_kafka_gec_30sn,temiz mesajda kafka_zamani − olay_zamani ≥ 30 sn,1,130,mesaj
+2026-12-11 12:21,z8_es1_kafka_gec_120sn_ustu,temiz mesajda kafka_zamani − olay_zamani > 120 sn (watermark'tan geç),1,0,mesaj
+2026-12-11 12:21,z8_es1_yazilan_sabit_pencere,yol_ortalama'daki farklı pencere,1,1,pencere
+2026-12-11 12:21,z8_es1_sabit_pencere_beklenen,yazılan pencerelerde Kafka'daki temiz+tekil olay,1,12,olay
+2026-12-11 12:21,z8_es1_sabit_pencere_sayilan,yazılan pencerelerde akış çıktısındaki olay_sayisi toplamı,1,12,olay
+2026-12-11 12:21,z8_es1_sabit_pencere_kacan,beklenen − sayılan,1,0,olay
+2026-12-11 12:21,z8_es1_sabit_pencere_kacan_oran,(beklenen − sayılan) / beklenen,1,0.0,%
+2026-12-11 12:21,z8_es1_hata_orani_pencere,hata_orani çıktısındaki satır,1,4,pencere
+2026-12-11 12:21,z8_es1_gecikme_bitis_min,min(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:21,z8_es1_gecikme_bitis_medyan,medyan(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:21,z8_es1_gecikme_bitis_max,max(yazilma_zamani − pencere_bitis),1,180.0,sn
+2026-12-11 12:21,z8_es1_gecikme_baslangic_max,max(yazilma_zamani − pencere_baslangic) — en kötü durum olay→cevap,1,480.0,sn
+2026-12-11 12:21,z8_es1_uyari_pencere,uyari=true pencere,1,1,pencere
+2026-12-11 12:21,z8_es1_oran_5xx_max,max(oran_5xx),1,0.2456,oran
+2026-12-11 12:21,z8_es1_kayan_pencere_beklenen_toplam,hata_orani pencerelerinde Kafka'daki temiz+tekil olay toplamı (pencereler örtüşür),1,9821,olay
+2026-12-11 12:21,z8_es1_kayan_pencere_sayilan_toplam,hata_orani olay_sayisi toplamı,1,9821,olay
+2026-12-11 12:21,z8_es1_kayan_pencere_max_fark,max |beklenen − sayılan| (pencere başına),1,0,olay
+2026-12-11 12:21,z8_es1_yanlis_uyari,akış uyarı verdi ama Kafka'nın tamamına göre oran ≤ eşik (pencere),1,0,pencere
+2026-12-11 12:21,z8_es1_kacan_uyari,Kafka'nın tamamına göre oran > eşik ama akış uyarı vermedi (pencere),1,0,pencere
+2026-12-11 12:21,z8_es1_oran_max_fark,max |beklenen_oran − akış oran_5xx| (pencere başına),1,0.0,oran
+2026-12-11 12:21,z8_es1_akis_kirli,kirli çıktısındaki satır (Kafka'daki kirli ile aynı olmalı),1,32,satır
+2026-12-11 12:21,z8_es1_spark_watermark_dusen_dedup,akis-ilerleme-es1.jsonl: dedupeWithinWatermark numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:21,z8_es1_spark_watermark_dusen_agg,akis-ilerleme-es1.jsonl: toplama operatörü numRowsDroppedByWatermark toplamı,1,0,satır
+2026-12-11 12:21,z8_es1_spark_tekrar_dusen,akis-ilerleme-es1.jsonl: numDroppedDuplicateRows toplamı,1,24,satır
