@@ -1,0 +1,40 @@
+# Z3 bölüm anahtarı ölçümü — 2026-12-11 10:38 UTC
+# Komut: docker compose exec spark spark-submit is/bolumleme_olcum.py --kaydet   (iki kez çalıştırıldı, çıktılar aynı)
+# Veri: s3a://ham/log/ — uretici.py --grup B231210020 --sablon log --toplu 200000 --gun 2
+
+toplam satır: 200,000
+   · z3_toplam_satir: 200000 satır
+[ip] 2000 farklı değer · 199,940 satır (null hariç) · 8 bölüm: [55587, 12917, 19543, 38673, 14591, 9617, 17277, 31735]
+   en büyük anahtar: 10.124.113.62 (34,772 satır)
+   · z3_ip_en_buyuk_pay: 17.39 %
+   · z3_ip_en_dolu_ort: 2.224 oran
+   · z3_ip_bos_bolum: 0 bölüm
+[yol] 1011 farklı değer · 199,934 satır (null hariç) · 8 bölüm: [11822, 31212, 20555, 40262, 20917, 41447, 11706, 22013]
+   en büyük anahtar: /static/app.js (10,429 satır)
+   · z3_yol_en_buyuk_pay: 5.22 %
+   · z3_yol_en_dolu_ort: 1.658 oran
+   · z3_yol_bos_bolum: 0 bölüm
+[saat] 24 farklı değer · 200,000 satır (null hariç) · 8 bölüm: [45744, 47710, 17116, 23295, 0, 39128, 8725, 18282]
+   en büyük anahtar: 19 (16,014 satır)
+   · z3_saat_en_buyuk_pay: 8.01 %
+   · z3_saat_en_dolu_ort: 1.908 oran
+   · z3_saat_bos_bolum: 1 bölüm
+[tarih] 2 farklı değer · 200,000 satır (null hariç) · 8 bölüm: [0, 0, 0, 0, 0, 100000, 0, 100000]
+   en büyük anahtar: 2026-12-09 (100,000 satır)
+   · z3_tarih_en_buyuk_pay: 50.0 %
+   · z3_tarih_en_dolu_ort: 4.0 oran
+   · z3_tarih_bos_bolum: 6 bölüm
+[ip_tuzlu] 13548 farklı değer · 199,940 satır (null hariç) · 8 bölüm: [16486, 32876, 24035, 23412, 33791, 24647, 27433, 17260]
+   en büyük anahtar: 10.124.113.62#0 (4,453 satır)
+   · z3_ip_tuzlu_en_buyuk_pay: 2.23 %
+   · z3_ip_tuzlu_en_dolu_ort: 1.352 oran
+   · z3_ip_tuzlu_bos_bolum: 0 bölüm
+   (ip_tuzlu = ip + '#' + tuz, tuz = pmod(hash(8 alan), 8); okurken aynı ip'nin 8 parçası birleştirilir)
+[tekrar] dedup anahtarı: 8 alanın tamamı (K13)
+   · z3_tekrar_fazlasi: 402 satır
+   · z3_5xx_dedupsuz: 13209 satır
+   · z3_5xx_dedupli: 13176 satır
+   · z3_5xx_orani_dedupsuz: 6.6045 %
+   · z3_5xx_orani_dedupli: 6.6013 %
+   en çok 5xx üreten 3 yol (dedupsuz): [('/static/logo.png', 720), ('/kampanya', 704), ('/hesabim', 701)]
+   en çok 5xx üreten 3 yol (dedupli): [('/static/logo.png', 716), ('/kampanya', 703), ('/hesabim', 699)]

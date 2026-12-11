@@ -18,3 +18,24 @@ tarih,ne,komut_yontem,tekrar_sayisi,sonuc,birim
 2026-12-11 10:19,akis_tekrar_fazlasi,kusur_ornekleri.py: Counter(mesaj) içinde (adet-1) toplamı,1,4,mesaj
 2026-12-11 10:19,akis_kirli_kayit,kusur_ornekleri.py: eksik alan ya da null değer içeren mesaj,1,5,mesaj
 2026-12-11 10:19,akis_en_cok_ip_payi,kusur_ornekleri.py: en sık anahtar (10.124.113.62) / mesaj,1,17.17,%
+2026-12-11 10:38,z3_toplam_satir,bolumleme_olcum.py: s3a://ham/log/ count(),2,200000,satır
+2026-12-11 10:38,z3_ip_en_buyuk_pay,bolumleme_olcum.py: max(count by ip) / satır,2,17.39,%
+2026-12-11 10:38,z3_ip_en_dolu_ort,"bolumleme_olcum.py: pmod(hash(ip),8) en dolu / ortalama",2,2.224,oran
+2026-12-11 10:38,z3_ip_bos_bolum,bolumleme_olcum.py: 8 bölümden boş kalan,2,0,bölüm
+2026-12-11 10:38,z3_yol_en_buyuk_pay,bolumleme_olcum.py: max(count by yol) / satır,2,5.22,%
+2026-12-11 10:38,z3_yol_en_dolu_ort,"bolumleme_olcum.py: pmod(hash(yol),8) en dolu / ortalama",2,1.658,oran
+2026-12-11 10:38,z3_yol_bos_bolum,bolumleme_olcum.py: 8 bölümden boş kalan,2,0,bölüm
+2026-12-11 10:38,z3_saat_en_buyuk_pay,bolumleme_olcum.py: max(count by saat) / satır,2,8.01,%
+2026-12-11 10:38,z3_saat_en_dolu_ort,"bolumleme_olcum.py: pmod(hash(saat),8) en dolu / ortalama",2,1.908,oran
+2026-12-11 10:38,z3_saat_bos_bolum,bolumleme_olcum.py: 8 bölümden boş kalan,2,1,bölüm
+2026-12-11 10:38,z3_tarih_en_buyuk_pay,bolumleme_olcum.py: max(count by tarih) / satır,2,50.0,%
+2026-12-11 10:38,z3_tarih_en_dolu_ort,"bolumleme_olcum.py: pmod(hash(tarih),8) en dolu / ortalama",2,4.0,oran
+2026-12-11 10:38,z3_tarih_bos_bolum,bolumleme_olcum.py: 8 bölümden boş kalan,2,6,bölüm
+2026-12-11 10:38,z3_ip_tuzlu_en_buyuk_pay,bolumleme_olcum.py: max(count by ip_tuzlu) / satır,2,2.23,%
+2026-12-11 10:38,z3_ip_tuzlu_en_dolu_ort,"bolumleme_olcum.py: pmod(hash(ip_tuzlu),8) en dolu / ortalama",2,1.352,oran
+2026-12-11 10:38,z3_ip_tuzlu_bos_bolum,bolumleme_olcum.py: 8 bölümden boş kalan,2,0,bölüm
+2026-12-11 10:38,z3_tekrar_fazlasi,bolumleme_olcum.py: count() − dropDuplicates(8 alan).count(),2,402,satır
+2026-12-11 10:38,z3_5xx_dedupsuz,bolumleme_olcum.py: durum>=500 (ham),2,13209,satır
+2026-12-11 10:38,z3_5xx_dedupli,bolumleme_olcum.py: durum>=500 (dropDuplicates sonrası),2,13176,satır
+2026-12-11 10:38,z3_5xx_orani_dedupsuz,bolumleme_olcum.py: 5xx / satır (ham),2,6.6045,%
+2026-12-11 10:38,z3_5xx_orani_dedupli,bolumleme_olcum.py: 5xx / satır (dedup),2,6.6013,%
