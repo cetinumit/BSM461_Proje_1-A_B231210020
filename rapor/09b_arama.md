@@ -65,4 +65,10 @@ Her sorgu 100 kez çalıştırıldı (`request_cache=false`, önce 5 ısınma ç
 - **Verisini nereden alıyor:** Görsel 1–2 toplu yükleme, görsel 3 akış işinin ES'ye yazdığı pencereler.
 - **Ne sıklıkla güncelleniyor:** Panonun otomatik yenilemesi 30 sn (kayıtlı panoda açık). Akış verisi 30 sn'lik tetikle ve pencere kapandıktan ~180 sn sonra geliyor (bkz. 8.7).
 
-Ekran görüntüsü: `kanit/kibana-pano.png`.
+![Şekil 9b.1](../kanit/kibana-pano.png)
+
+**Şekil 9b.1 — Kibana panosu `bsm461-pano` (son 3 gün).** Üstte saatlik istek sayısı durum sınıfına göre: iki günün gündüz/gece döngüsü ve 5xx'in (mavi) arttığı saatler görünüyor. Altta solda 5xx'lerin yol kalıbına göre dağılımı (`/urun/{n}` açık ara önde), sağda akış paneli.
+
+![Şekil 9b.2](../kanit/kibana-pano-akis.png)
+
+**Şekil 9b.2 — Akış paneli, es1 koşusu (eşik 0,20, yatay çizgi).** 5 dk'lık kayan pencerelerin 5xx oranı akış işinden Elasticsearch'e yazıldı. 12:06 UTC penceresi (eksende Türkiye saatiyle 15:06) 0,2456 ile eşiği geçti ve `uyari=true` yazıldı. Bu, üretici başlarken oluşan 281 olaylık bir kenar pencere (bkz. 8.1).
